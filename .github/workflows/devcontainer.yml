@@ -1,0 +1,67 @@
+# =============================================================================
+# Devcontainer prüfen
+# =============================================================================
+# Baut die Codespaces-Umgebung (.devcontainer/) genau so, wie GitHub sie baut,
+# führt die Einrichtung samt Demo-Daten aus und ruft die Anmeldeseite ab.
+# Läuft nur, wenn sich am Devcontainer oder an der Einrichtung etwas ändert.
+#
+# Bewusst ohne Image-Cache in ghcr.io: Der Workflow läuft selten (nur bei
+# Änderungen an den Pfaden unten), die gesparten 2 Minuten lohnen das nicht.
+# Beschreibung: docs/technik/devcontainer.md, Minuten: docs/technik/ci-und-deploy.md
+# =============================================================================
+
+name: Devcontainer
+
+on:
+  pull_request:
+    # Wie in ci.yml: nicht für Entwürfe, erst wenn der PR "bereit" gestellt ist
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.devcontainer/**'
+      - 'database/seeders/**'
+      - 'docker/postgres/**'
+      - '.github/workflows/devcontainer.yml'
+  workflow_dispatch:
+
+# Ein neuer Push bricht den noch laufenden Lauf desselben Zweigs ab
+concurrency:
+  group: devcontainer-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  devcontainer:
+    name: Devcontainer bauen und starten
+    if: ${{ github.event.pull_request.draft != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca  # v0.3.1900000450
+        with:
+          push: never
+          runCmd: |
+            set -ex
+            bash .devcontainer/starten.sh | tee /tmp/start.log
+            grep -q 'Fundus ist bereit' /tmp/start.log
+            # Seite erst in eine Datei: "curl | grep -q" bricht mit pipefail ab (curl 23),
+            # weil grep nach dem ersten Treffer aufhört zu lesen
+            curl -fsS -o /tmp/login.html http://localhost:8000/verwaltung/login
+            grep -q 'Fundus' /tmp/login.html
+            # Demo-Anmeldung muss im Container wirklich aktiv sein (Kurzname statt E-Mail, ohne 2FA)
+            grep -q 'Kurzname' /tmp/login.html || { echo "Anmeldeseite ohne Kurzname: Demo-Anmeldung nicht aktiv"; env | grep -E 'FUNDUS|AUTH_DEMO' || echo "keine FUNDUS-/AUTH_DEMO-Variable in der Umgebung"; grep -n 'AUTH_DEMO' .env || echo ".env ohne AUTH_DEMO_ANMELDUNG"; php artisan tinker --execute='var_dump(config("auth.demo_anmeldung"), config("auth.devcontainer"), App\Zugang\DemoAnmeldung::aktiv(), app()->environment());'; ls bootstrap/cache; exit 1; }
+            php artisan tinker --execute='echo App\Models\User::count();' | grep -q '^5$'
+            # Xdebug nur auf Anforderung: artisan meldet keinen fehlenden Debugger
+            if php artisan --version 2>&1 | grep -q 'Xdebug'; then echo "Xdebug meldet sich noch:"; php --ini; php -i | grep -i 'start_with_request'; exit 1; fi
+            # psql: Version 18, Voreinstellung nur lesen (Sicherungsrolle)
+            psql --version | grep -q ' 18\.'
+            test "$(psql -Atc 'select current_user')" = fundus_sicherung
+            test "$(psql -Atc 'select count(*) from users')" = 5
+            test "$(psql -Atc 'select count(*) from partner')" = 12
+            test "$(psql -Atc 'select count(*) from mitgliedschaft')" = 6
+            if psql -Atc 'delete from users' 2>/dev/null; then echo "psql darf nicht schreiben"; exit 1; fi
+            # Claude Code ist installiert
+            claude --version
+            echo "Devcontainer läuft, Anmeldeseite und Demo-Konten vorhanden."

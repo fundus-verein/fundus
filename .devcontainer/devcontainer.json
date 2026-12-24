@@ -1,0 +1,74 @@
+// Entwicklungs- und Testumgebung für GitHub Codespaces und VS Code (Dev Containers).
+// Startet Fundus mit PostgreSQL 18 und Demo-Konten. Anleitung: docs/technik/devcontainer.md
+{
+  "name": "Fundus (Test und Entwicklung)",
+  "dockerComposeFile": "compose.yaml",
+  "service": "arbeitsplatz",
+  "workspaceFolder": "/workspaces/fundus",
+  "shutdownAction": "stopCompose",
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:2": { "version": "26" },
+    // Claude Code als Kommandozeile (claude) im Terminal
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/node",
+    "ghcr.io/anthropics/devcontainer-features/claude-code"
+  ],
+
+  // Fundus läuft auf Port 8000; Codespaces leitet ihn weiter (privat, nur für dich sichtbar).
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Fundus", "onAutoForward": "openBrowser" }
+  },
+
+  // Einmal beim Anlegen: Abhängigkeiten, .env, Datenbank, Demo-Konten
+  "postCreateCommand": "bash .devcontainer/einrichten.sh",
+  // Bei jedem Start: Webserver im Hintergrund
+  "postStartCommand": "bash .devcontainer/starten.sh",
+
+  "customizations": {
+    "vscode": {
+      // Begründung je Erweiterung: docs/technik/devcontainer.md, Abschnitt „Erweiterungen“
+      "extensions": [
+        "anthropic.claude-code",
+        "bmewburn.vscode-intelephense-client",
+        "laravel.vscode-laravel",
+        "SanderRonde.phpstan-vscode",
+        "open-southeners.laravel-pint",
+        "shufo.vscode-blade-formatter",
+        "mtxr.sqltools",
+        "mtxr.sqltools-driver-pg",
+        "EditorConfig.EditorConfig",
+        "DavidAnson.vscode-markdownlint",
+        "eamodio.gitlens"
+      ],
+      "settings": {
+        // Datenbank im Seitenbereich „SQLTools“: als Voreinstellung nur lesen
+        "sqltools.connections": [
+          {
+            "name": "Fundus (nur lesen)",
+            "driver": "PostgreSQL",
+            "server": "datenbank",
+            "port": 5432,
+            "database": "fundus",
+            "username": "fundus_sicherung",
+            "password": "sicherung-dev",
+            "previewLimit": 50
+          }
+        ],
+        "sqltools.autoConnectTo": ["Fundus (nur lesen)"],
+        "intelephense.environment.phpVersion": "8.4.0",
+        "phpstan.configFile": "phpstan.neon",
+        "[php]": { "editor.defaultFormatter": "open-southeners.laravel-pint" },
+        "[blade]": { "editor.defaultFormatter": "shufo.vscode-blade-formatter" }
+      }
+    },
+    "codespaces": {
+      "openFiles": ["docs/technik/devcontainer.md"]
+    }
+  },
+
+  "hostRequirements": { "cpus": 2, "memory": "4gb" }
+}

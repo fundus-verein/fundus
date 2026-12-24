@@ -1,0 +1,696 @@
+# =============================================================================
+# Fundus: CI-Pipeline
+# =============================================================================
+# Läuft bei jedem Pull Request und bei Push auf main und Tags. Erst die Prüfungen (sie stellen
+# auch fest, was sich geändert hat), dann Tests, Stückliste und Image, im PR nur, wenn betroffen.
+# Sparsam mit Minuten: GitHub rechnet jeden Job auf volle Minuten auf.
+#
+#   pruefungen       Code-Stil (Pint), statische Analyse (PHPStan Stufe 8), bekannte
+#                    Sicherheitslücken (composer/npm audit), Lizenzen, Stückliste im Repo
+#                    aktuell, Dokumentationspflichten; auf main nur PHPStan und Doku, wenn der
+#                    PR genau diesen Stand schon grün geprüft hat
+#   tests            PHPUnit gegen echtes PostgreSQL 18, in zwei Teilen gleichzeitig (Matrix); entfällt
+#                    im PR, wenn nur Doku geändert ist, und auf main, wenn der PR genau diesen Stand
+#                    schon grün getestet hat; Gruppe "langsam" im PR nur, wenn betroffen
+#   sbom             nur im PR, wenn sich Pakete ändern: Software-Stückliste (CycloneDX) +
+#                    Schwachstellenprüfung (Schritte in .github/actions/stueckliste)
+#   sbom-main        dasselbe auf main und bei Tags, immer und sofort
+#   image            nur im PR, wenn sich am Bau etwas ändert: Image bauen, lädt nichts hoch
+#   bauen            nur main/Tags, sofort: Image bauen und als sha-<commit> nach ghcr.io;
+#                    auch bei Start von Hand auf main (nach einem ausgefallenen Push-Lauf)
+#   bank-bauen       wie bauen, gleichzeitig: Bank-Container (docker/bank) als
+#                    ghcr.io/fundus-verein/fundus-bank:sha-<commit> (seit 13.12.2026)
+#   veroeffentlichen wie bauen, wenn Prüfungen, Tests und Bau grün sind (wartet nicht auf sbom-main):
+#                    Tag main (bzw. Version) auf beide gebauten Images setzen, ohne neuen Bau; dann alte
+#                    Versionen aufräumen
+#
+# Auf main laufen alle Jobs gleichzeitig los (26.11.2026); das Image steht nach gut 2 Minuten.
+# Entwürfe: In einem PR, der noch Entwurf ist, läuft kein Job. Erst "Ready for review" startet die CI.
+#
+# Ausführliche Beschreibung: docs/technik/ci-und-deploy.md
+# =============================================================================
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    # ready_for_review: Ein Entwurf wird "bereit" gestellt. Solange ein PR Entwurf ist, laufen
+    # Prüfungen und Tests nicht (siehe "if" an den Jobs): Zwischenstände kosten keine Minuten.
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+# Abbrechen veralteter Läufe: Ein neuer Push auf einen PR-Zweig bricht die noch laufenden Jobs
+# des vorherigen Laufs ab (spart Actions-Minuten). Auf main wird NICHT abgebrochen (seit
+# 18.11.2026): Bei mehreren Merges in Folge wurden sonst alle Läufe außer dem letzten abgebrochen,
+# bevor sie ein Image veröffentlichten. Ohne Abbruch läuft der laufende Lauf zu Ende, und von den
+# wartenden bleibt nur der neueste (Standardverhalten von GitHub).
+# Das steht je Job und nicht hier für den ganzen Workflow, damit jeder Job seine eigene Gruppe hat.
+# Ausgeliefert wird nicht mehr aus der CI (E-21 aufgehoben, 21.11.2026): Updates spielt ein Mensch
+# mit ./fundus aktualisieren ein (docs/technik/ci-und-deploy.md, Abschnitt Auslieferung).
+
+# Grundsatz: so wenig Rechte wie möglich. Jobs, die mehr brauchen, sagen es selbst.
+permissions:
+  contents: read
+
+env:
+  PHP_VERSION: '8.4'
+  NODE_VERSION: '26'
+  PHP_EXTENSIONS: pdo_pgsql, intl, zip, gd, bcmath
+  # Ereignis und Zielzweig nur über Umgebungsvariablen in run-Zeilen, nie als Ausdruck direkt im Skript: Ein
+  # Ausdruck wird vor dem Start in das Skript eingesetzt, eine Variable nicht (Sicherheitsprüfung 19.11.2026, N9)
+  EREIGNIS: ${{ github.event_name }}
+  ZIELZWEIG: ${{ github.base_ref }}
+
+jobs:
+  # ---------------------------------------------------------------------------
+  pruefungen:
+    # Stil, Analyse, Abhängigkeiten und Doku in EINEM Job: GitHub rechnet jeden Job auf volle
+    # Minuten auf. Vier kleine Jobs à 10–30 s kosteten 4 Minuten, zusammen ist es eine.
+    name: Prüfungen (Stil, Analyse, Abhängigkeiten, Doku)
+    concurrency:
+      group: ci-${{ github.ref }}-pruefungen
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    # Nicht für Entwürfe (19.11.2026): Am 18.11. hatte ein Zweig 17 Läufe für Zwischenstände.
+    # Stückliste und Image hängen an diesem Job und entfallen damit auch.
+    if: ${{ github.event.pull_request.draft != true }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read   # scripts/ci-aenderungen.sh fragt auf main nach dem PR-Lauf (für den Job tests)
+    outputs:
+      pakete: ${{ steps.aenderungen.outputs.pakete }}
+      image: ${{ steps.aenderungen.outputs.image }}
+      code: ${{ steps.aenderungen.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0   # ganze Historie, für den Vergleich mit dem Zielzweig (Doku, Änderungen)
+      - name: Was hat sich geändert? (entscheidet, ob Stückliste und Image laufen)
+        id: aenderungen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci-aenderungen.sh "$EREIGNIS" "$ZIELZWEIG"
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a  # 2.41.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      # Reine Doku-PRs (code=false): nur die Doku-Prüfung läuft; Stil, Analyse, Pakete und Lizenzen
+      # entfallen, weil sich an Code und Sperrdateien nichts geändert hat (spart rund 40 s).
+      # Kein setup-node: "npm audit" liest nur package-lock.json, dafür reicht das npm des Runners
+      # (sparte 5–11 s je Lauf).
+      # Auf main entfällt alles außer PHPStan, wenn der PR genau diesen Stand schon grün geprüft hat
+      # (im_pr_geprueft, 26.11.2026). PHPStan bleibt, weil nur main seinen Cache schreibt.
+      - name: composer.json und composer.lock passen zusammen
+        if: ${{ steps.aenderungen.outputs.code != 'false' && steps.aenderungen.outputs.im_pr_geprueft != 'true' }}
+        run: composer validate --strict
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda  # 4.0.0
+        if: ${{ steps.aenderungen.outputs.code != 'false' }}
+      # Jede Prüfung läuft auch, wenn eine frühere scheitert (always), damit ein Lauf alle Fehler zeigt
+      # Im PR nur die Dateien, die der PR gegenüber dem Zielzweig ändert (alle Dateien: 26–33 s).
+      # Ändert der PR die Regeln (pint.json) oder Pint selbst (composer.lock), dann alle Dateien.
+      # Auf main immer alle, mit einem Prozess je Kern.
+      - name: Code-Stil prüfen (Pint, ändert nichts)
+        if: ${{ steps.aenderungen.outputs.code != 'false' && steps.aenderungen.outputs.im_pr_geprueft != 'true' }}
+        run: |
+          if [ "$EREIGNIS" = "pull_request" ] && ! grep -qE '^(pint\.json|composer\.lock)$' /tmp/geaendert.txt; then
+            vendor/bin/pint --test --diff="origin/$ZIELZWEIG"
+          else
+            vendor/bin/pint --test --parallel
+          fi
+      # PHPStan merkt sich sein Ergebnis in /tmp/phpstan und prüft beim nächsten Mal nur geänderte
+      # Dateien und was von ihnen abhängt (ohne: 22–29 s). Den Stand schreibt nur main; PRs lesen
+      # ihn. Sonst legte jeder PR-Lauf einen eigenen Cache-Eintrag an und verdrängte die anderen
+      # Caches (10 GB je Repository).
+      - name: PHPStan-Ergebnis des letzten main-Laufs holen
+        if: ${{ !cancelled() && steps.aenderungen.outputs.code != 'false' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: /tmp/phpstan
+          key: phpstan-${{ hashFiles('composer.lock', 'phpstan.neon') }}-${{ github.sha }}
+          restore-keys: phpstan-${{ hashFiles('composer.lock', 'phpstan.neon') }}-
+      - name: Statische Analyse (PHPStan mit Larastan)
+        if: ${{ !cancelled() && steps.aenderungen.outputs.code != 'false' }}
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
+      - name: PHPStan-Ergebnis für die nächsten Läufe ablegen (nur main)
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.aenderungen.outputs.code != 'false' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: /tmp/phpstan
+          key: phpstan-${{ hashFiles('composer.lock', 'phpstan.neon') }}-${{ github.sha }}
+      - name: Bekannte Sicherheitslücken in PHP-Paketen
+        if: ${{ !cancelled() && steps.aenderungen.outputs.code != 'false' && steps.aenderungen.outputs.im_pr_geprueft != 'true' }}
+        run: composer audit --locked
+      - name: Bekannte Sicherheitslücken in npm-Paketen
+        if: ${{ !cancelled() && steps.aenderungen.outputs.code != 'false' && steps.aenderungen.outputs.im_pr_geprueft != 'true' }}
+        # high/critical sind rot, außer einer benannten, befristeten Ausnahme
+        # (docs/sbom/schwachstellen-ausnahmen.json, Entscheidung 17.11.2026). npm audit
+        # selbst endet bei Funden mit Fehler; entscheidend ist das Ergebnis des Skripts.
+        run: (npm audit --json || true) | php scripts/npm-audit-pruefen.php
+      - name: Lizenzen aller Pakete erlaubt (EUPL-1.2-verträglich)
+        if: ${{ !cancelled() && steps.aenderungen.outputs.code != 'false' && steps.aenderungen.outputs.im_pr_geprueft != 'true' }}
+        run: php scripts/lizenzen-pruefen.php
+      - name: Stückliste im Repository passt zu den Sperrdateien (docs/sbom/fundus-sbom.cdx.json)
+        # Nicht für PRs von Dependabot (er kann sie nicht erzeugen) und nicht auf main: Dort schreibt der Job "sbom-main"
+        # sie nach dem Merge selbst neu (22.12.2026). Bekannte Lücken prüft Grype weiter in jedem PR mit Paketänderung.
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && steps.aenderungen.outputs.code != 'false' && steps.aenderungen.outputs.im_pr_geprueft != 'true' }}
+        # Fachkonzept 19.1: Die Stückliste liegt versioniert im Repository. Ändert ein PR
+        # composer.lock oder package-lock.json, muss er sie mit "composer sbom" neu erzeugen.
+        run: php scripts/sbom-erzeugen.php --pruefen
+      - name: Dokumentationspflichten (Pflichtdokumente vorhanden)
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: php scripts/doku-pruefen.php
+      - name: Dokumentationspflichten (passend zu den Änderungen)
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          # Ausnahme: Label "doku-nicht-betroffen", oder der PR ist von Dependabot (reine
+          # Versionssprünge; die Stückliste dokumentiert sie, das CHANGELOG folgt beim Release)
+          DOKU_AUSNAHME: ${{ (contains(github.event.pull_request.labels.*.name, 'doku-nicht-betroffen') || github.event.pull_request.user.login == 'dependabot[bot]') && '1' || '0' }}
+        run: php scripts/doku-pruefen.php "origin/$ZIELZWEIG"
+
+  # ---------------------------------------------------------------------------
+  tests:
+    # Zwei Teile gleichzeitig (30.11.2026): Die Testsuite war auf 2 Kernen bei 8 bis 9 Minuten.
+    # scripts/tests-aufteilen.php verteilt die Testdateien nach Zahl der Tests; jeder Teil hat seine
+    # eigene Datenbank und seinen eigenen Runner. Kostet je Lauf gut eine Minute mehr (zweimal Einrichtung),
+    # halbiert aber die Wartezeit. scripts/ci-schon-getestet.sh verlangt alle Teile grün.
+    # Der Name beginnt mit "Tests (PostgreSQL 18)"; daran erkennt ci-schon-getestet.sh die Teile.
+    name: Tests (PostgreSQL 18) ${{ matrix.teil }}/2
+    strategy:
+      # Beide Teile laufen zu Ende, damit ein Lauf alle Fehler zeigt
+      fail-fast: false
+      matrix:
+        teil: [1, 2]
+    concurrency:
+      group: ci-${{ github.ref }}-tests-${{ matrix.teil }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    # Startet gleichzeitig mit den Prüfungen (vorher wartete er gut 1 Minute auf sie). Ob ein reiner
+    # Doku-PR die Tests sparen kann, stellt der erste Schritt selbst fest (scripts/ci-aenderungen.sh);
+    # dann entfallen alle weiteren Schritte. Scheitert eine Prüfung, laufen die Tests trotzdem.
+    # Nicht für Entwürfe, wie die Prüfungen.
+    if: ${{ github.event.pull_request.draft != true }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read   # scripts/ci-schon-getestet.sh fragt, ob der PR-Kopf schon grün getestet ist
+    # Ein hängender Test (z. B. zwei Verbindungen warten auf dieselbe Sperre) soll nicht stundenlang laufen
+    timeout-minutes: 15
+    services:
+      postgres:
+        # Gleicher Digest wie in compose.yaml (M9); bei einem Dependabot-Update dort hier mitziehen
+        image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fundus
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+          --tmpfs /var/lib/postgresql
+      # Test-Mailserver mit SMTP und IMAP für den IMAP-Treiber des Vereinspostfachs (Fachkonzept 11.6).
+      # Jeder Benutzer bekommt beim ersten Anmelden ein Postfach, ein Kennwort wird nicht geprüft.
+      imap:
+        image: greenmail/standalone:2.1.18@sha256:11ba29c211422f2fcceeec22b963fa7cec888a6737a754bfefaf45ea5098a73a
+        env:
+          GREENMAIL_OPTS: -Dgreenmail.setup.test.all -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.auth.disabled
+        ports: ['3143:3143', '3025:3025']
+    env:
+      FUNDUS_TEST_IMAP_HOST: 127.0.0.1
+      # Nur für diesen Testlauf, keine echten Geheimnisse
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: fundus
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: fundus
+      DB_USERNAME: fundus_app
+      DB_PASSWORD: ci-app
+      DB_OWNER_USERNAME: fundus_owner
+      DB_OWNER_PASSWORD: ci-owner
+      DB_SICHERUNG_PASSWORD: ci-sicherung
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0   # ganze Historie, für den Vergleich mit dem Zielzweig
+      # Entfällt bei reinen Doku-PRs und auf main, wenn der gemergte Stand im PR schon grün getestet ist
+      - name: Müssen die Tests laufen? (nicht bei reinen Doku-Änderungen, nicht doppelt auf main)
+        id: aenderungen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci-aenderungen.sh "$EREIGNIS" "$ZIELZWEIG"
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a  # 2.41.0
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda  # 4.0.0
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Oberfläche bauen (die Testseiten brauchen das Vite-Manifest)
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+        run: npm ci && npm run build
+      - name: Laravel vorbereiten
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      # Typst für die Briefstapel-Tests (E-14): dieselbe gepinnte Version wie im Dockerfile, aus dem
+      # offiziellen Image kopiert (ein paar Sekunden, kein Rust-Bau)
+      # Poppler für die Stapel-Tests (PDF-Seiten als Bild und als Auszug, Fachkonzept 11.7), qpdf für
+      # geschützte PDF-Dateien (Kennwortschutz entfernen, 11.7), Tesseract (deutsch) und eine Schrift
+      # für die Texterkennungs-Tests.
+      # Die .deb-Dateien liegen im Cache (23.11.2026): "apt-get update" und Herunterladen kosteten
+      # 15–25 s je Lauf, Einspielen aus dem Cache dauert wenige Sekunden. Der Schlüssel hängt am
+      # Runner-Image (neue Ubuntu-Pakete, neuer Eintrag); geschrieben wird er nur auf main, wie PHPStan.
+      # Auf main auch dann, wenn die Tests entfallen: Nur main schreibt den Cache, und die Tests
+      # laufen dort selten (nur wenn der Stand nicht schon im PR getestet ist). Ohne das bekäme
+      # nach einem neuen Runner-Image kein PR mehr einen Treffer.
+      # ImageOS und ImageVersion sind Umgebungsvariablen des Runners, nicht im env-Kontext;
+      # darum erst in eine Ausgabe schreiben (sonst wäre der Schlüssel immer gleich)
+      - name: Stand des Runner-Images (Schlüssel für den Paket-Cache)
+        if: ${{ steps.aenderungen.outputs.tests != 'false' || github.ref == 'refs/heads/main' }}
+        id: runner-image
+        run: echo "stand=${ImageOS:-unbekannt}-${ImageVersion:-unbekannt}" >> "$GITHUB_OUTPUT"
+      - name: Systempakete aus dem Cache holen
+        if: ${{ steps.aenderungen.outputs.tests != 'false' || github.ref == 'refs/heads/main' }}
+        id: apt-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/apt-pakete
+          key: apt-${{ steps.runner-image.outputs.stand }}-poppler-qpdf-tesseract-zstd-tiff-v3
+      - name: Poppler, qpdf, Tesseract, zstd und libtiff bereitstellen
+        if: ${{ steps.aenderungen.outputs.tests != 'false' || (github.ref == 'refs/heads/main' && steps.apt-cache.outputs.cache-hit != 'true') }}
+        run: |
+          pakete="poppler-utils qpdf tesseract-ocr tesseract-ocr-deu fonts-dejavu-core zstd libtiff-tools"
+          if ! ls ~/apt-pakete/*.deb >/dev/null 2>&1 || ! sudo dpkg -i ~/apt-pakete/*.deb >/dev/null; then
+            mkdir -p ~/apt-pakete/partial
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends --download-only -o Dir::Cache::archives="$HOME/apt-pakete" $pakete
+            sudo apt-get install -y --no-install-recommends -o Dir::Cache::archives="$HOME/apt-pakete" $pakete
+            sudo chown -R "$(id -u)" ~/apt-pakete
+          fi
+          pdftoppm -v 2>&1 | head -1; qpdf --version | head -1; tesseract --list-langs | grep -x deu; zstd --version; command -v tiff2pdf
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+      - name: Systempakete für die nächsten Läufe ablegen (nur main)
+        if: ${{ steps.apt-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main' && matrix.teil == 1 }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/apt-pakete
+          # Derselbe Schlüssel wie beim Holen oben; bis 30.11.2026 stand hier noch der alte ohne zstd, der
+          # Cache traf darum nie. Nur Teil 1 schreibt, sonst stritten beide Teile um denselben Eintrag.
+          key: apt-${{ steps.runner-image.outputs.stand }}-poppler-qpdf-tesseract-zstd-tiff-v3
+      - name: Typst bereitstellen
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+        run: |
+          id=$(docker create ghcr.io/typst/typst:0.15.1@sha256:032e292249bcd378480cc7c142cfa324b63ef8aadeb88d7e7230320c4c9c422f)
+          sudo docker cp "$id:/bin/typst" /usr/local/bin/typst
+          docker rm "$id" >/dev/null
+          typst --version
+      # Nur für die CI-Datenbank, die nach dem Lauf verschwindet: Die Daten liegen im Arbeitsspeicher
+      # (--tmpfs oben), und PostgreSQL wartet nicht mehr auf das Schreiben auf Platte. Die Tests
+      # schreiben viel (Trigger mit Hash-Kette bei jeder Änderung). NIE für eine echte Installation.
+      # jit=off dagegen gilt auch auf dem Server (compose.yaml). Mit JIT braucht allein GesperrtePersonenTest
+      # über 9 statt 1 Minute (gemessen 22.12.2026).
+      - name: PostgreSQL für den Testlauf beschleunigen (fsync und Sofort-Commit aus) und ohne JIT wie auf dem Server
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET fsync = off" -c "ALTER SYSTEM SET synchronous_commit = off" \
+               -c "ALTER SYSTEM SET full_page_writes = off" -c "ALTER SYSTEM SET jit = off" -c "SELECT pg_reload_conf()"
+      - name: Rollen, Schema und Migrationen (wie auf dem Server)
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+        run: scripts/datenbank-neu-aufsetzen.sh
+      # Die ER-Diagramme in der Doku entstehen aus dem migrierten Schema (scripts/er-diagramme.php).
+      # Ändert eine Migration Tabellen oder Fremdschlüssel, muss der PR sie neu erzeugen.
+      - name: ER-Diagramme passen zum Schema (docs/technik/datenmodell-diagramme.md und -diagramme/)
+        if: ${{ steps.aenderungen.outputs.tests != 'false' && matrix.teil == 1 }}
+        run: php scripts/er-diagramme.php --pruefen
+      # Parallel: ein Testprozess je Prozessorkern und einer mehr, jeder mit eigener Datenbank. Der
+      # eine mehr (30.11.2026): PostgreSQL läuft auf demselben Runner, die PHP-Prozesse warten oft auf
+      # die Datenbank, ein dritter Prozess nutzt die Wartezeit (ci-und-deploy.md).
+      # Die Datenbanken legt das Skript als Superuser an, nicht Laravel (E-06).
+      - name: Testprozesse festlegen
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+        id: prozesse
+        run: echo "anzahl=$(( $(nproc) + 1 ))" >> "$GITHUB_OUTPUT"
+      - name: Testdatenbanken je Prozess
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+        run: scripts/testdatenbanken-parallel.sh "${{ steps.prozesse.outputs.anzahl }}"
+      # Gruppe "langsam" (Werkzeuge, große Dateien, Handbuch-Daten) im PR nur, wenn der PR etwas
+      # ändert, das sie betrifft (Ausgabe "langsam" von scripts/ci-aenderungen.sh, 30.11.2026)
+      - name: Testdateien dieses Teils
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+        env:
+          TEIL: ${{ matrix.teil }}
+          LANGSAM: ${{ steps.aenderungen.outputs.langsam }}
+        run: php scripts/tests-aufteilen.php "$TEIL" 2 $([ "$LANGSAM" = "false" ] && echo --ohne-langsam)
+      # --without-databases muss vor --processes stehen: Laravel liest Optionen
+      # nach einer ihm unbekannten (--processes ist eine von ParaTest) nicht mehr.
+      - name: Tests
+        if: ${{ steps.aenderungen.outputs.tests != 'false' }}
+        env:
+          PROZESSE: ${{ steps.prozesse.outputs.anzahl }}
+          LANGSAM: ${{ steps.aenderungen.outputs.langsam }}
+        # --log-junit: Zeiten je Test für die Liste der langsamsten (nächster Schritt)
+        run: |
+          mkdir -p build
+          php artisan test --parallel --without-databases --processes="$PROZESSE" --configuration=phpunit.teil.xml \
+            --log-junit=build/junit.xml $([ "$LANGSAM" = "false" ] && echo --exclude-group=langsam)
+      - name: Langsamste Tests (Zusammenfassung des Laufs)
+        if: ${{ !cancelled() && steps.aenderungen.outputs.tests != 'false' }}
+        run: php scripts/langsamste-tests.php build/junit.xml 20
+
+  # ---------------------------------------------------------------------------
+  # Stückliste im PR: nur wenn sich Pakete ändern; wartet dafür auf die Prüfungen.
+  # Die Schritte stehen in .github/actions/stueckliste (gemeinsam mit "sbom-main").
+  sbom:
+    name: Software-Stückliste (SBOM)
+    concurrency:
+      group: ci-${{ github.ref }}-sbom
+      cancel-in-progress: true
+    needs: [pruefungen]
+    if: github.event_name == 'pull_request' && needs.pruefungen.outputs.pakete == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: ./.github/actions/stueckliste
+
+  # ---------------------------------------------------------------------------
+  # Stückliste auf main und bei Tags: immer, und sofort, ohne auf die Prüfungen zu warten
+  # (26.11.2026). Vorher hielt das Warten das Image gut eine Minute auf.
+  sbom-main:
+    name: Software-Stückliste (SBOM)
+    concurrency:
+      group: ci-${{ github.ref }}-sbom
+      cancel-in-progress: false
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # Schreibrecht nur für die Änderungshistorie unten. Unbedenklich, weil dieser Job nie für
+    # einen PR läuft, also keinen fremden Code mit dem Schreibrecht ausführt.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0   # ganze Historie für die Änderungshistorie
+      - uses: ./.github/actions/stueckliste
+      # Änderungshistorie nach jedem Merge neu erzeugen und auf main committen (2.12.2026). Hängt an diesem Job statt an einem eigenen, weil GitHub jeden Job auf volle
+      # Minuten aufrundet; der Schritt braucht nur wenige Sekunden. Nutzt das PHP des Runners.
+      # Ein Push mit dem GITHUB_TOKEN startet keinen neuen CI-Lauf. Kam inzwischen ein weiterer
+      # Merge, wird auf dessen Stand neu erzeugt (bis zu drei Versuche).
+      - name: Änderungshistorie (CHANGELOG.md) und Stückliste im Repository neu erzeugen
+        if: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for versuch in 1 2 3; do
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+            php scripts/changelog-erzeugen.php --bis=origin/main
+            # Stückliste nach einem Dependabot-Update: gleiche Sperrdateien ergeben byte-gleich dieselbe Datei
+            php scripts/sbom-erzeugen.php
+            if git diff --quiet -- CHANGELOG.md docs/sbom/fundus-sbom.cdx.json; then
+              echo "CHANGELOG.md und Stückliste sind schon aktuell."
+              exit 0
+            fi
+            git commit --quiet -m 'Änderungshistorie neu erzeugt [skip ci]' -- CHANGELOG.md docs/sbom/fundus-sbom.cdx.json
+            if git push --quiet origin HEAD:main; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::CHANGELOG.md und Stückliste konnten nicht gepusht werden; der nächste Merge holt es nach."
+
+  # ---------------------------------------------------------------------------
+  # Nur im PR, wenn sich am Bau etwas ändert: Bauen, ob der Bau gelingt. Hochgeladen wird nichts.
+  # Den Cache dieses Jobs kann main nicht lesen (GitHub gibt Caches eines PR-Zweigs nicht an main
+  # weiter); main baut aus seinem eigenen Cache vom letzten main-Lauf.
+  image:
+    name: Container-Image
+    concurrency:
+      group: ci-${{ github.ref }}-image
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    needs: [pruefungen]
+    if: github.event_name == 'pull_request' && needs.pruefungen.outputs.image == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+      # Kalenderwoche als DEBIAN_STAND: bricht den Docker-Cache vor apt-get upgrade einmal je Woche (Dockerfile)
+      - name: Kalenderwoche für die Debian-Updates
+        id: woche
+        run: echo "stand=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Bauen (ohne Hochladen)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            FUNDUS_COMMIT=${{ github.event.pull_request.head.sha || github.sha }}
+            FUNDUS_VERSION=
+            DEBIAN_STAND=${{ steps.woche.outputs.stand }}
+      # Bank-Container (docker/bank) im selben Job: klein, mit eigenem Cache meist in wenigen Sekunden
+      - name: Bank-Container bauen (ohne Hochladen)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: docker/bank
+          push: false
+          build-args: DEBIAN_STAND=${{ steps.woche.outputs.stand }}
+          cache-from: type=gha,scope=bank
+          cache-to: type=gha,scope=bank,mode=max
+
+  # ---------------------------------------------------------------------------
+  # Auf main und bei Tags: sofort bauen, gleichzeitig mit Prüfungen, Tests und Stückliste
+  # (26.11.2026), und nur unter dem Tag sha-<commit> hochladen. Auf dieses Image zeigt noch
+  # kein "main": Installationen ziehen es erst, wenn "veroeffentlichen" es nach Prüfungen, Tests und Bau
+  # umbenennt. Vorher wartete der Bau auf alle anderen Jobs, das Image stand rund 3 Minuten später.
+  bauen:
+    name: Image bauen (ghcr.io, noch ohne Tag main)
+    concurrency:
+      group: ci-${{ github.ref }}-bauen
+      cancel-in-progress: false
+    # Auch beim Start von Hand auf main (workflow_dispatch): Fiel bei einer GitHub-Störung der
+    # Push-Lauf eines Merges aus, kommt das Image so ohne neuen Merge nach (2.12.2026).
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write   # zum Hochladen nach ghcr.io
+    outputs:
+      digest: ${{ steps.bauen.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+      # Kalenderwoche als DEBIAN_STAND: bricht den Docker-Cache vor apt-get upgrade einmal je Woche (Dockerfile)
+      - name: Kalenderwoche für die Debian-Updates
+        id: woche
+        run: echo "stand=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Bei der GitHub Container Registry anmelden
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Alle späteren Tags hier schon festlegen, damit die Labels im Image dieselben sind wie
+      # vorher (Version "main" oder "1.2.0"); hochgeladen wird aber nur der sha-Tag.
+      - name: Image-Namen, Labels und Tags festlegen
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/fundus
+          tags: |
+            type=sha,format=long
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+      - name: Nur den sha-Tag auswählen
+        id: tag
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: echo "sha=$(printf '%s\n' "$TAGS" | grep -m1 ':sha-')" >> "$GITHUB_OUTPUT"
+      - name: Bauen (mit Docker-Cache des letzten main-Laufs) und als sha-Tag hochladen
+        id: bauen
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.tag.outputs.sha }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Stand des Codes für die Anzeige in der Oberfläche; Release nur bei einem Tag v*
+          build-args: |
+            FUNDUS_COMMIT=${{ github.sha }}
+            FUNDUS_VERSION=${{ github.ref_type == 'tag' && github.ref_name || '' }}
+            DEBIAN_STAND=${{ steps.woche.outputs.stand }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          # Stückliste und Herkunftsnachweis direkt ins Image schreiben
+          sbom: true
+          provenance: mode=max
+
+  # ---------------------------------------------------------------------------
+  # Bank-Container (Bankabruf, Profil „bank“, Fachkonzept 10.7) wie das Fundus-Image in der CI bauen (13.12.2026).
+  # Vorher baute ihn der Server aus dem Bauplan im Fundus-Image; nach einem „docker system prune“ fehlte das Image, und
+  # „docker compose up“ scheiterte. Jetzt holt „docker compose pull“ es mit. Gleichzeitig mit „bauen“, damit der Lauf
+  # nicht länger dauert; eigener Cache (scope=bank), damit er den des Fundus-Images nicht verdrängt.
+  # Ohne Stückliste und Herkunftsnachweis und mit festen Labels: Ändert sich am Bauplan nichts, kommt aus dem Cache
+  # Schicht für Schicht dasselbe Image mit demselben Digest heraus, und ghcr.io hängt nur einen weiteren Tag an.
+  # Ausnahme: Der erste Bau einer Woche holt die Debian-Updates neu (DEBIAN_STAND), höchstens ein neues Image je Woche.
+  # So kostet es kaum Speicher (private Pakete: 500 MB). Grype prüft es wöchentlich (image-pruefen.yml).
+  bank-bauen:
+    name: Bank-Image bauen (ghcr.io, noch ohne Tag main)
+    concurrency:
+      group: ci-${{ github.ref }}-bank-bauen
+      cancel-in-progress: false
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write   # zum Hochladen nach ghcr.io
+    outputs:
+      digest: ${{ steps.bauen.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+      # Kalenderwoche als DEBIAN_STAND: bricht den Docker-Cache vor apt-get upgrade einmal je Woche (Dockerfile)
+      - name: Kalenderwoche für die Debian-Updates
+        id: woche
+        run: echo "stand=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Bei der GitHub Container Registry anmelden
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Bauen (mit eigenem Docker-Cache) und als sha-Tag hochladen
+        id: bauen
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: docker/bank
+          push: true
+          # ghcr.io verlangt Kleinbuchstaben, darum fest statt github.repository_owner
+          tags: ghcr.io/fundus-verein/fundus-bank:sha-${{ github.sha }}
+          build-args: DEBIAN_STAND=${{ steps.woche.outputs.stand }}
+          # source verbindet das Paket mit dem Repository (Rechte, Anzeige); bewusst ohne Commit und Datum, s. o.
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.title=fundus-bank
+            org.opencontainers.image.description=Bank-Container für den Bankabruf von Fundus (AqBanking, FinTS)
+            org.opencontainers.image.licenses=GPL-2.0-or-later AND EUPL-1.2
+          cache-from: type=gha,scope=bank
+          cache-to: type=gha,scope=bank,mode=max
+          sbom: false
+          provenance: false
+
+  # ---------------------------------------------------------------------------
+  # Erst wenn Prüfungen, Tests und Bau grün sind: Das schon hochgeladene Image bekommt den Tag "main" (bei einem
+  # Versions-Tag dessen Nummer). Kein zweiter Bau: "imagetools create" legt nur neue Namen auf
+  # denselben Digest, samt Stückliste und Herkunftsnachweis (etwa 15 s).
+  veroeffentlichen:
+    name: Image veröffentlichen (ghcr.io)
+    concurrency:
+      group: ci-${{ github.ref }}-veroeffentlichen
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    # Ohne "sbom-main" (24.12.2026): Der Schwachstellen-Scan hielt das Image im Median 45 s auf. Er läuft weiter und
+    # macht den Lauf bei einem Fund rot. Neue Pakete hat Grype schon im PR geprüft (Job "sbom"), und das veröffentlichte
+    # Image prüft image-pruefen.yml jede Woche; ein Fund hier träfe also Pakete, die schon ausgeliefert sind.
+    needs: [pruefungen, tests, bauen, bank-bauen]
+    if: >-
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && !cancelled()
+      && needs.pruefungen.result == 'success' && needs.tests.result == 'success'
+      && needs.bauen.result == 'success'
+      && needs.bank-bauen.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write   # Tags setzen und aufräumen auf ghcr.io
+    outputs:
+      digest: ${{ needs.bauen.outputs.digest }}
+    steps:
+      - name: Bei der GitHub Container Registry anmelden
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image-Namen und Tags festlegen
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/fundus
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+      # Tags und Digest nur über Umgebungsvariablen ins Skript (Sicherheitsprüfung 19.11.2026, N9).
+      # Der Tag main wandert nur vorwärts: Zwei Merges kurz nacheinander könnten in umgekehrter Reihenfolge
+      # fertig werden, dann setzte der ältere Lauf main zurück. Darum liest der Job, auf welchem Commit das
+      # Image mit dem Tag main heute steht (dieselbe Paketversion trägt den Tag sha-<commit>), und setzt den
+      # Tag nur, wenn dieser Lauf gleich oder neuer ist. Ein älterer Lauf lässt ihn stehen (sein Image bleibt
+      # als sha-Tag). So braucht es keine Ausnahme für Commits ohne Bau wie die Änderungshistorie (4.12.2026).
+      - name: Tag main (oder Versionsnummer) auf die gebauten Images setzen
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ needs.bauen.outputs.digest }}
+          BANK_DIGEST: ${{ needs.bank-bauen.outputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+          EIGENTUEMER: ${{ github.repository_owner }}
+        run: |
+          set -eu
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            alt=$(gh api "orgs/$EIGENTUEMER/packages/container/fundus/versions?per_page=100" \
+              --jq '[.[] | select(.metadata.container.tags | index("main")) | .metadata.container.tags[] | select(startswith("sha-"))][0] // "" | ltrimstr("sha-")' || true)
+            if [ -n "$alt" ] && [ "$alt" != "$GITHUB_SHA" ]; then
+              stand=$(gh api "repos/$GITHUB_REPOSITORY/compare/$alt...$GITHUB_SHA" --jq .status)
+              if [ "$stand" != "ahead" ]; then
+                echo "Tag main steht auf $alt, dieser Lauf ($GITHUB_SHA) ist nicht neuer ($stand): Tag main bleibt."
+                exit 0
+              fi
+            fi
+            echo "Tag main kommt auf $GITHUB_SHA (bisher: ${alt:-unbekannt})."
+          fi
+          name=$(printf '%s\n' "$TAGS" | head -n1 | cut -d: -f1)
+          argumente=""
+          for tag in $TAGS; do argumente="$argumente -t $tag"; done
+          # shellcheck disable=SC2086
+          docker buildx imagetools create $argumente "$name@$DIGEST"
+          docker buildx imagetools inspect "$name@$DIGEST" | head -n 5
+          # Bank-Container: dieselben Tags unter ghcr.io/fundus-verein/fundus-bank (seit 13.12.2026). Main wandert mit dem
+          # Fundus-Image, die Prüfung oben gilt für beide.
+          bank="${name}-bank"
+          argumente=""
+          for tag in $TAGS; do argumente="$argumente -t ${bank}:${tag##*:}"; done
+          # shellcheck disable=SC2086
+          docker buildx imagetools create $argumente "$bank@$BANK_DIGEST"
+          docker buildx imagetools inspect "$bank@$BANK_DIGEST" | head -n 5
+      # Übersicht behalten: Aufgehoben werden die
+      # 10 neuesten Versionen mit Tag (zum Zurückrollen) und alles, was zu ihnen gehört
+      # (Stückliste, Herkunftsnachweis). Dieses Werkzeug kennt diese Abhängigkeiten; ein
+      # einfaches Löschen unbenannter Versionen würde die behaltenen Images beschädigen.
+      - name: Alte Image-Versionen auf ghcr.io aufräumen
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b  # v1.3.0
+        with:
+          package: fundus
+          keep-n-tagged: 10
+          exclude-tags: main
+          delete-untagged: true
+          delete-orphaned-images: true
+          delete-partial-images: true
+      # Bank-Container: Unverändert gebaute Stände teilen sich eine Version (nur weitere sha-Tags), darum reichen 5
+      - name: Alte Versionen des Bank-Images aufräumen
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b  # v1.3.0
+        with:
+          package: fundus-bank
+          keep-n-tagged: 5
+          exclude-tags: main
+          delete-untagged: true
+          delete-orphaned-images: true
+          delete-partial-images: true

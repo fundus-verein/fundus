@@ -1,0 +1,31 @@
+# =============================================================================
+# Grype: begründete Ausnahmen für die wöchentliche Image-Prüfung (.github/workflows/image-pruefen.yml) und die
+# Prüfung der Stückliste im PR (.github/actions/stueckliste)
+# =============================================================================
+# Jede Ausnahme gilt nur für eine Lücke in genau einem Programm und hat einen Grund und ein Ende.
+# AGENTS.md: keine Prüfung abschalten, um die CI grün zu bekommen. Darum nie pauschal (ganze Pakete,
+# ganze Schweregrade), sondern so eng wie möglich, und sobald es den Fix gibt: Ausnahme löschen.
+
+ignore:
+  # GO-2026-7051 (CVE-2026-97044): golang.org/x/net/idna prüft die Länge von DNS-Labels nicht, ein sehr langer,
+  # ungültiger Hostname kostet viel CPU. Betroffen ist rclone 1.76.1 (x/net v0.62.0).
+  # Warum vertretbar: rclone baut nur Verbindungen zu den Ablage- und Sicherungszielen auf, die der Verein selbst
+  # eingerichtet hat (docs/technik/ablage.md); fremde Hostnamen kommen dort nicht an. Schlimmstenfalls hängt ein
+  # Sicherungslauf, Daten sind nicht in Gefahr.
+  # Fix: rclone master hat x/net v0.64.0, ein Release gab es am 21.12.2026 noch nicht (21.12.2026: mit Ausnahme).
+  # Entfernen, sobald rclone 1.76.2 oder 1.77 im Dockerfile steht.
+  - vulnerability: GO-2026-7051
+    package:
+      name: golang.org/x/net
+      version: v0.62.0
+      location: /usr/local/bin/rclone
+
+  # GHSA-84qc-g7hh-cwgg: Der XLSX-/ODS-Leser von OpenSpout braucht bei einer präparierten Datei beliebig viel Speicher.
+  # Warum vertretbar: Fundus liest Tabellen mit PhpSpreadsheet. OpenSpout kommt nur über filament/actions mit, und dort
+  # nur im Export; sein Leser wird nie aufgerufen.
+  # Fix: ab 5.16.1; filament/actions 5.12.7 verlangt noch ^4.23. Dieselbe Ausnahme steht für `composer audit` in
+  # composer.json (23.12.2026: mit Ausnahme). Beide entfernen, sobald Filament OpenSpout 5 zulässt.
+  - vulnerability: GHSA-84qc-g7hh-cwgg
+    package:
+      name: openspout/openspout
+      version: v4.33.0

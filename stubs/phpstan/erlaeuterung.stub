@@ -1,0 +1,47 @@
+<?php
+
+// Makros aus App\Filament\Erlaeuterung und App\Filament\Rechtehinweis, damit PHPStan sie kennt (Larastan erkennt nur
+// Laravel-Makros, nicht die von Filament).
+
+namespace Filament\Forms\Components;
+
+/**
+ * @method static erlaeuterung(string|\Closure|null $text)
+ */
+class Field {}
+
+namespace Filament\Tables\Columns;
+
+/**
+ * @method static erlaeuterung(string|\Closure|null $text)
+ */
+class TextColumn {}
+
+namespace Filament\Actions;
+
+/**
+ * Makro aus App\Filament\Rechtehinweis: ausgegraut mit Hinweis, wenn das Recht fehlt oder $hindernis einen Text liefert. Der
+ * Parameter ist ein App\Zugang\Recht; hier steht \BackedEnum, weil PHPStan Stubs ohne die
+ * Klassen der Anwendung prüft (sonst „unknown class“). Die Closure des Makros prüft den Typ.
+ *
+ * @method static recht(\BackedEnum $recht, ?string $sonst = null, ?\Closure $hindernis = null)
+ *
+ * Makro aus App\Filament\Vorbelegung: wie fillForm(), behält aber die ->default()-Werte der Felder.
+ *
+ * @method static endgueltig() Makro aus App\Filament\Dialogknopf: Hauptknopf im Dialog rot
+ *
+ * @method static vorbelegen(array<string, mixed>|\Closure $werte)
+ */
+class Action {}
+
+namespace Filament\Support\Concerns;
+
+trait Macroable
+{
+    /**
+     * Im Makro ist $this die Komponente, an der es aufgerufen wird.
+     *
+     * @param-closure-this static $macro
+     */
+    public static function macro(string $name, callable $macro): void {}
+}

@@ -1,0 +1,46 @@
+# Zwei Dienste für die Entwicklung: der Arbeitsplatz (PHP 8.4, Node, Composer)
+# und PostgreSQL 18. Kennwörter sind feste Testwerte: Diese Datenbank enthält
+# nur Demo-Daten und ist nur innerhalb des Codespaces erreichbar.
+name: fundus-dev
+
+services:
+  arbeitsplatz:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/workspaces/fundus:cached
+    command: sleep infinity
+    environment:
+      FUNDUS_DEVCONTAINER: "1"
+      # Voreinstellung für psql im Terminal: nur lesen (Sicherungsrolle).
+      # Kennwörter stehen in ~/.pgpass (einrichten.sh); andere Rolle mit psql -U.
+      PGHOST: datenbank
+      PGDATABASE: fundus
+      PGUSER: fundus_sicherung
+    depends_on:
+      datenbank:
+        condition: service_healthy
+
+  datenbank:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fundus
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      DB_OWNER_PASSWORD: owner-dev
+      DB_PASSWORD: app-dev
+      DB_SICHERUNG_PASSWORD: sicherung-dev
+    volumes:
+      - datenbank:/var/lib/postgresql
+      - ../docker/postgres/10-rollen.sh:/docker-entrypoint-initdb.d/10-rollen.sh:ro
+      - ../docker/postgres/rollen.sql:/fundus/rollen.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fundus"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  datenbank:

@@ -1,0 +1,251 @@
+# =============================================================================
+# Fundus mit Docker Compose
+# =============================================================================
+# Zwei Dienste: die Anwendung (FrankenPHP) und die Datenbank (PostgreSQL 18).
+# Vor der Anwendung läuft bei jedem Start einmal der Dienst "migration": Er führt ausstehende Migrationen
+# mit der Eigentümer-Rolle aus und gleicht die Kataloge ab, dann endet er. Nur er bekommt die
+# Eigentümer-Kennwörter aus .env.owner; Anwendung und Hintergrund kennen nur das Kennwort der
+# eingeschränkten Rolle fundus_app (E-06, Sicherheitsprüfung 19.11.2026, H3).
+# Ein dritter Dienst "hintergrund" arbeitet Hintergrundaufgaben ab (Warteschlange: Exporte, E-Mails)
+# und stößt wiederkehrende Aufgaben an (Zeitplan: z. B. den Abruf des Vereinspostfachs alle fünf
+# Minuten).
+# Die Adressprüfung braucht keinen eigenen Dienst: Das Adressverzeichnis liegt in der Datenbank, der
+# Hintergrund lädt es monatlich (Fachkonzept 18.7, E-55; docs/technik/installation.md, Abschnitt 6).
+# Wahlweise das Sprachmodell "ki" (Ollama, Fachkonzept 11.9) für die KI-Vorbelegung, nur mit COMPOSE_PROFILES=ki
+# in der .env (docs/technik/installation.md, Abschnitt 6a).
+#
+# Neueinrichtung in drei Schritten (Anleitung: docs/technik/installation.md, Abschnitt 2):
+#   1. docker run --rm --user root -v "$PWD":/ziel ghcr.io/fundus-verein/fundus \
+#          php artisan fundus:installieren https://fundus.meinverein.de
+#      (legt diese Datei, docker/, eine fertige .env und .env.owner mit erzeugten Kennwörtern an)
+#   2. docker compose up -d         # richtet beim ersten Start die Datenbank ein
+#   3. docker compose exec app php artisan fundus:ersteinrichtung
+#
+# Ausführlich: docs/technik/installation.md
+# =============================================================================
+
+name: fundus
+
+# Härtung für alle Dienste (Audit 20.11.2026, B-05), als zweite Schicht, falls doch einmal Code in einem
+# Container ausgeführt wird:
+#   - no-new-privileges: kein Prozess gewinnt über setuid-Programme Rechte dazu
+#   - cap_drop ALL: keine Linux-Sonderrechte (die Datenbank bekommt die wenigen zurück, die ihr Start braucht)
+#   - pids_limit und mem_limit: Ein entgleister Prozess reißt nicht die ganze VM mit. Die Grenzen sind
+#     großzügig und über die .env änderbar (FUNDUS_MEM_APP, FUNDUS_MEM_HINTERGRUND, FUNDUS_MEM_DATENBANK,
+#     FUNDUS_MEM_KI). Rootless Docker setzt sie nur durch, wenn dem Benutzer die cgroup-Kontrolle
+#     übertragen ist; sonst warnt Docker und startet ohne Grenze (docs/technik/installation.md).
+#   - logging: Docker hebt je Dienst höchstens 5 × 10 MB Log auf (Löschfrist der technischen Logs, B-02)
+x-haertung: &haertung
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  pids_limit: 512
+  logging:
+    driver: local
+    options:
+      max-size: 10m
+      max-file: "5"
+
+# Die Anwendung schreibt nur in ihre Volumes und in diese flüchtigen Ordner; der Rest des Containers ist
+# nur lesbar (read_only). uid/gid 1000 ist der Benutzer "fundus" des Images.
+x-nur-lesen: &nur-lesen
+  read_only: true
+  tmpfs:
+    - /tmp:size=1g
+    - /app/storage/framework/cache:uid=1000,gid=1000,mode=0755
+    - /app/storage/framework/sessions:uid=1000,gid=1000,mode=0755
+    - /app/storage/framework/views:uid=1000,gid=1000,mode=0755
+    - /app/storage/logs:uid=1000,gid=1000,mode=0755
+    - /app/bootstrap/cache:uid=1000,gid=1000,mode=0755
+    - /data:uid=1000,gid=1000,mode=0755
+    - /config:uid=1000,gid=1000,mode=0755
+
+services:
+  # Einmal-Dienst: Migrationen als Eigentümer (fundus_owner) und Katalogabgleich, danach Ende. Startet
+  # bei jedem "docker compose up" mit; die Anwendung startet erst, wenn er erfolgreich war. Schlägt er
+  # fehl, bleibt die alte Anwendung stehen bzw. die neue startet nicht (docker compose logs migration).
+  # Weitere Befehle als Eigentümer: docker compose run --rm migration php artisan fundus:neu-verschluesseln
+  migration:
+    image: ${FUNDUS_IMAGE:-ghcr.io/fundus-verein/fundus:main}
+    restart: "no"
+    <<: [*haertung, *nur-lesen]
+    mem_limit: ${FUNDUS_MEM_APP:-1536m}
+    networks: [intern]
+    env_file:
+      - .env
+      # Nur hier: Kennwörter der Eigentümer-Rollen (POSTGRES_PASSWORD, DB_OWNER_PASSWORD, DB_SICHERUNG_PASSWORD).
+      # Mit dem Superuser legt fundus:erststart Rollen und Schema an und gleicht ihre Kennwörter an.
+      - .env.owner
+    environment:
+      DB_HOST: datenbank
+      DB_PORT: 5432
+    command: ["php", "artisan", "fundus:erststart"]
+    depends_on:
+      datenbank:
+        condition: service_healthy
+
+  app:
+    image: ${FUNDUS_IMAGE:-ghcr.io/fundus-verein/fundus:main}
+    build: .
+    restart: unless-stopped
+    <<: [*haertung, *nur-lesen]
+    mem_limit: ${FUNDUS_MEM_APP:-1536m}
+    networks: [intern]
+    # Nur .env: Die Anwendung kennt kein Eigentümer-Kennwort (E-06, H3)
+    env_file: .env
+    environment:
+      DB_HOST: datenbank
+      DB_PORT: 5432
+    ports:
+      # Vorgabe nur auf localhost: Davor sitzt der Reverse-Proxy der VM, der TLS beendet.
+      # Sitzt der Proxy auf einem anderen Rechner, FUNDUS_BIND auf die Adresse dieser VM im
+      # internen Netz setzen (nie 0.0.0.0 ohne Firewall).
+      - "${FUNDUS_BIND:-127.0.0.1}:${FUNDUS_PORT:-8080}:8080"
+    volumes:
+      - speicher:/app/storage/app
+      # Exportdateien für fundus:import; Prüflisten landen ebenfalls hier (Doku: altdatenimport.md)
+      - ./import:/app/storage/import
+      # Austausch mit dem Bank-Container (Bankabruf, 10.7): Anforderung, Status, abgerufene camt-Dateien. Leer, solange das
+      # Profil „bank“ aus ist.
+      - bankabruf:/app/storage/bankabruf
+    depends_on:
+      datenbank:
+        condition: service_healthy
+      migration:
+        condition: service_completed_successfully
+
+  # Warteschlange (queue:work) und Zeitplan (schedule:work, routes/console.php) in einem Container,
+  # gestartet von docker/frankenphp/hintergrund.sh. Der Zeitplan ruft heute das Vereinspostfach ab
+  # (Fachkonzept 11.6); ohne POSTFACH_HOST in der .env tut er nichts Sichtbares.
+  hintergrund:
+    image: ${FUNDUS_IMAGE:-ghcr.io/fundus-verein/fundus:main}
+    restart: unless-stopped
+    <<: [*haertung, *nur-lesen]
+    mem_limit: ${FUNDUS_MEM_HINTERGRUND:-1536m}
+    # "ki" nur für den Hintergrund: Er liest die Beitrittserklärungen für die KI-Vorbelegung (E-15).
+    # "intern" ist nicht abgeschottet: Der Hintergrund lädt darüber monatlich den OpenStreetMap-Auszug (E-55).
+    networks: [intern, ki]
+    env_file: .env
+    environment:
+      DB_HOST: datenbank
+      DB_PORT: 5432
+    command: ["fundus-hintergrund"]
+    # Die Gesundheitsprüfung des Images fragt den Webserver ab (/up); den gibt es in diesem Dienst nicht, er
+    # stünde sonst immer auf "unhealthy". Ein beendeter Zeitplan startet den Container ohnehin neu (hintergrund.sh).
+    healthcheck:
+      disable: true
+    # Zeit, damit ein laufender Auftrag beim Stoppen zu Ende kommt
+    stop_grace_period: 60s
+    volumes:
+      - speicher:/app/storage/app
+      - bankabruf:/app/storage/bankabruf
+    depends_on:
+      datenbank:
+        condition: service_healthy
+      migration:
+        condition: service_completed_successfully
+      app:
+        condition: service_healthy
+
+  datenbank:
+    # Tag und Digest (M9); Dependabot (docker-compose) zieht beides nach
+    image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    restart: unless-stopped
+    # Ohne JIT (Messung 22.12.2026): PostgreSQL übersetzt sonst Abfragen, die es für teuer hält, vor dem Ausführen in
+    # Maschinencode. Das lohnt sich erst bei Millionen Zeilen; bei Fundus kostete es die Partnerliste ein Drittel bis
+    # die Hälfte mehr Zeit. Nachsehen: docker compose exec datenbank psql -U postgres -c 'show jit'
+    command: ["postgres", "-c", "jit=off"]
+    <<: *haertung
+    # Der Start des Postgres-Images läuft als root, übergibt das Datenverzeichnis an "postgres" und wechselt
+    # dann den Benutzer; dafür braucht er genau diese Rechte zurück.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    mem_limit: ${FUNDUS_MEM_DATENBANK:-2g}
+    # Gemeinsamer Speicher für parallele Abfragen; die Docker-Vorgabe von 64 MB ist für PostgreSQL knapp
+    shm_size: 256m
+    networks: [intern]
+    # Gebraucht wird nur POSTGRES_PASSWORD (Superuser, beim allerersten Start). Rollen, Schema und Erweiterungen legt
+    # danach der Dienst "migration" an (fundus:erststart, App\Betrieb\Datenbankrollen; seit 4.12.2026). Darum braucht
+    # dieser Container keine Dateien vom Server: ein unverändertes PostgreSQL-Image.
+    env_file: .env.owner
+    environment:
+      POSTGRES_DB: fundus
+      POSTGRES_USER: postgres
+    volumes:
+      - datenbank:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fundus"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Kein "ports": Die Datenbank ist nur im internen Compose-Netz erreichbar.
+
+  # Sprachmodell für die KI-Vorbelegung (Fachkonzept 11.9 Stufe 3, E-15; 21.11.2026): Ollama mit Qwen3 4B
+  # (Apache 2.0) auf der CPU. Nur der Dienst "hintergrund" fragt ihn, und nur, wenn in der .env
+  # KI_URL=http://ki:11434 steht und der Vereinsparameter „KI-Vorbelegung der Aufnahme“ an ist. Ohne Anfrage hält
+  # Ollama kein Modell im Speicher (wenige MB); während des Rechnens gut 3 GB, danach gibt es den Speicher nach
+  # KI_HALTEZEIT (Vorgabe 2 Minuten) wieder frei. Das Netz "ki" ist intern: Der Container erreicht weder die Datenbank
+  # noch das Internet, die Texte verlassen den Server nicht. Das Modell lädt darum einmal ./fundus ki-modell
+  # (docs/technik/installation.md, Abschnitt 6a).
+  # Wahlweise (4.12.2026): Das Image ist rund 8,5 GB groß. Compose holt und startet den Dienst nur, wenn in der
+  # .env COMPOSE_PROFILES=ki steht; wer Mistral oder gar keine KI nutzt, hat ihn nicht auf dem Server.
+  ki:
+    profiles: [ki]
+    # Tag und Digest (M9); Dependabot (docker-compose) zieht beides nach
+    image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
+    restart: unless-stopped
+    <<: *haertung
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    mem_limit: ${FUNDUS_MEM_KI:-4g}
+    networks: [ki]
+    environment:
+      # Ein Modell und eine Anfrage zur Zeit: Mehr bringt auf der CPU nichts und kostet nur Speicher
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: ${KI_HALTEZEIT:-2m}
+    volumes:
+      - kimodelle:/root/.ollama
+    # Kein "ports": nur der Hintergrunddienst fragt, im internen Netz "ki".
+
+  # Bankabruf (Fachkonzept 10.7, 8.12.2026): holt die Kontoumsätze per FinTS (PIN/TAN) als camt von der Bank, mit
+  # AqBanking und dessen eigener FinTS-Registrierung. Fundus spricht nicht selbst mit der Bank; es legt nur eine Anforderung
+  # in das Volume „bankabruf“ und liest dort die Dateien (App\Kassenbuch\Bankabruf). Die PIN liegt nur im Volume
+  # „bankdaten“, das kein anderer Dienst sieht. Netz „bank“: nur hinaus ins Internet, keine Datenbank, keine Anwendung.
+  # Wahlweise wie die KI: nur mit COMPOSE_PROFILES=bank in der .env. Das Image baut die CI aus docker/bank, gleichzeitig mit
+  # dem Fundus-Image und mit denselben Tags (seit 13.12.2026; vorher auf dem Server gebaut, nach „docker system prune“
+  # fehlte es). So holt es ein einfaches „docker compose pull“ mit. FUNDUS_BANK_IMAGE trägt ./fundus aktualisieren passend
+  # zu FUNDUS_IMAGE ein, wenn dort eine Version steht. Einrichten einmal im Terminal: ./fundus bank einrichten
+  # (installation.md, Abschnitt 6b).
+  bank:
+    profiles: [bank]
+    image: ${FUNDUS_BANK_IMAGE:-ghcr.io/fundus-verein/fundus-bank:main}
+    restart: unless-stopped
+    <<: *haertung
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,uid=1000,gid=1000
+    mem_limit: ${FUNDUS_MEM_BANK:-256m}
+    networks: [bank]
+    volumes:
+      - bankdaten:/daten
+      - bankabruf:/austausch
+    # Kein "ports": Niemand spricht den Container an, er liest nur den Austauschordner.
+
+# Getrennte Netze: Im Netz "intern" liegen Anwendung, Hintergrund, Migration und Datenbank. Das
+# Sprachmodell hängt nur im Netz "ki", das keinen Weg nach draußen hat (internal). Der Bank-Container hängt nur im
+# Netz "bank": hinaus zur Bank, aber ohne Weg zu Datenbank und Anwendung.
+networks:
+  intern:
+  ki:
+    internal: true
+  bank:
+
+volumes:
+  datenbank:
+  speicher:
+  kimodelle:
+  # Bankabruf: Zugang und PIN (nur der Bank-Container) und der Austauschordner (Bank-Container, Anwendung, Hintergrund)
+  bankdaten:
+  bankabruf:

@@ -1,0 +1,25 @@
+{
+    "_hinweis": "Lizenzen, die Fundus (EUPL-1.2) für Abhängigkeiten erlaubt. Geprüft von scripts/lizenzen-pruefen.php. Neue Einträge nur mit Begründung. Keine Rechtsberatung.",
+    "erlaubt": {
+        "MIT": "freizügig, nur Lizenzhinweis erhalten",
+        "BSD-2-Clause": "freizügig",
+        "BSD-3-Clause": "freizügig",
+        "0BSD": "freizügig, ohne Bedingungen",
+        "ISC": "freizügig, entspricht MIT",
+        "Apache-2.0": "freizügig mit Patentklausel; mit EUPL-1.2 vereinbar",
+        "Unlicense": "gemeinfrei",
+        "CC0-1.0": "gemeinfrei",
+        "Python-2.0": "freizügig (einzelne npm-Werkzeuge)",
+        "BlueOak-1.0.0": "freizügig (einzelne npm-Werkzeuge)",
+        "MPL-2.0": "schwaches Copyleft auf Dateiebene; in der Kompatibilitätsliste der EUPL-1.2",
+        "LGPL-2.1-only": "schwaches Copyleft; in der Kompatibilitätsliste der EUPL-1.2",
+        "LGPL-2.1-or-later": "schwaches Copyleft; in der Kompatibilitätsliste der EUPL-1.2",
+        "LGPL-3.0-only": "schwaches Copyleft; in der Kompatibilitätsliste der EUPL-1.2",
+        "LGPL-3.0-or-later": "schwaches Copyleft; in der Kompatibilitätsliste der EUPL-1.2",
+        "EUPL-1.2": "dieselbe Lizenz wie Fundus",
+        "OFL-1.1": "SIL Open Font License für Schriften (Hausschrift Inter, E-56): Einbetten und Weitergabe mit Software erlaubt, nur nicht der Verkauf der Schrift allein"
+    },
+    "ausnahmen_je_paket": {
+        "argparse": "PSF-2.0 (Python Software Foundation): freizügig; nur das Kommandozeilenwerkzeug von markdown-it nutzt es, es wird nicht ausgeliefert"
+    }
+}

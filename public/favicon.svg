@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Fundus-Symbol: weißes „F“ auf Teal (Hauptfarbe der Oberfläche); die volle Fläche hebt sich von hellen und dunklen Browserleisten ab -->
+  <rect width="32" height="32" rx="7" fill="#0f766e"/>
+  <path d="M10 7h13v4h-8.5v4H21v4h-6.5v6H10z" fill="#ffffff"/>
+</svg>

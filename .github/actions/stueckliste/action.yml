@@ -1,0 +1,50 @@
+# =============================================================================
+# Software-Stückliste erzeugen und auf Schwachstellen prüfen (Teil-Aktion)
+# =============================================================================
+# Gemeinsame Schritte der Jobs "sbom" (im PR, nach den Prüfungen) und "sbom-main" (auf main und bei
+# Tags, startet sofort). Zwei Jobs, weil ein Job seine "needs" nicht je Ereignis wechseln kann: Im PR
+# muss er auf die Prüfungen warten (sie sagen, ob sich Pakete ändern), auf main nicht (dort läuft er
+# immer). Seit 26.11.2026, vorher wartete auch main gut eine Minute (docs/technik/ci-und-deploy.md).
+# Voraussetzung: Der Job hat das Repository schon ausgecheckt.
+name: Stückliste prüfen
+description: CycloneDX-Stückliste aus den Sperrdateien erzeugen und mit Grype prüfen
+
+runs:
+  using: composite
+  steps:
+    - name: Stückliste aus composer.lock und package-lock.json erzeugen (CycloneDX)
+      uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
+      with:
+        path: .
+        format: cyclonedx-json
+        output-file: fundus-sbom.cdx.json
+        artifact-name: fundus-sbom.cdx.json
+    # Schwachstellen-Datenbank zwischenspeichern: Herunterladen und Aufbereiten kosten 90 s.
+    # Der eingebaute Cache der Action (cache-db) hat einen festen Schlüssel je Grype-Version;
+    # ein vorhandener Cache-Eintrag lässt sich nicht überschreiben, also blieb der Stand vom
+    # ersten Lauf liegen, und jeder Lauf lud die Datenbank neu. Darum hier ein Schlüssel mit
+    # dem Stand der veröffentlichten Datenbank: neue Datenbank, neuer Eintrag. Ist der Stand
+    # nicht abrufbar, gilt das Tagesdatum.
+    - name: Stand der Schwachstellen-Datenbank (Schlüssel für den Cache)
+      id: grype-db
+      shell: bash
+      run: |
+        stand=$(curl -fsS --max-time 20 https://grype.anchore.io/databases/v6/latest.json | jq -er '.built' || date -u +%F)
+        echo "stand=$(printf '%s' "$stand" | tr -c 'A-Za-z0-9.-' '-')" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        path: ~/.cache/grype/db
+        key: grype-datenbank-${{ steps.grype-db.outputs.stand }}
+        restore-keys: grype-datenbank-
+    - name: Stückliste auf bekannte Schwachstellen prüfen (Grype)
+      uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
+      with:
+        sbom: fundus-sbom.cdx.json
+        config: .github/grype.yaml
+        # "high" oder schlimmer bricht den Lauf ab (Fachkonzept 19.1 Regel 2)
+        severity-cutoff: high
+        fail-build: true
+        output-format: table
+        # Kein eingebauter Cache (siehe oben). Grype prüft selbst, ob die Datenbank aktuell
+        # ist, und lädt sie sonst neu.
+        cache-db: false

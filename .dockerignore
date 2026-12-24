@@ -1,0 +1,40 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+public/build
+public/hot
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+bootstrap/cache/*.php
+tests
+docs
+*.md
+!README.md
+phpunit.xml
+phpstan.neon
+.devcontainer
+.claude
+.editorconfig
+.gitattributes
+.gitignore
+stubs
+pint.json
+changelog.d
+# Demo-Daten haben im Betriebs-Image nichts zu suchen (Audit 20.11.2026, B-14)
+database/seeders/DemoDatenSeeder.php
+# Das Benutzerhandbuch zeigt Fundus selbst an (App\Handbuch\Handbuch): Kapitel und helle Bilder kommen ins Image,
+# die Dunkel-Bilder und die Anleitung für Mitwirkende nicht (20.11.2026)
+!docs/handbuch
+docs/handbuch/screenshots.md
+docs/handbuch/bilder/*-dunkel.png
+# Verfahrensdokumentation, VVT und TOMs zeigt Fundus unter Berichte › Unterlagen an und legt sie in den Vereins-Export
+# (App\Handbuch\Pruefunterlagen, Fachkonzept 19.1 Regel 5)
+!docs/verfahrensdoku/README.md
+!docs/vvt/README.md
+!docs/vvt/toms.md

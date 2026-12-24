@@ -1,0 +1,4 @@
+{
+    "_erklaerung": "Bekannte Sicherheitswarnungen, die die CI (npm audit) bewusst nicht als Fehler wertet. Jede Ausnahme braucht eine Begründung, wer sie entschieden hat, und ein Ablaufdatum; danach ist die Prüfung wieder rot und die Ausnahme muss neu bewertet werden. Siehe docs/sbom/README.md.",
+    "npm": []
+}

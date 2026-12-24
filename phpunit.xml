@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <!-- Tests prüfen die echte Anmeldung mit Zwei-Faktor-Pflicht, auch im Devcontainer -->
+        <env name="AUTH_DEMO_ANMELDUNG" value="false" force="true"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <!-- Tests laufen gegen ein echtes PostgreSQL 18 (keine SQLite-Attrappe),
+             weil Fundus zeitliche Schlüssel, Trigger und Rollen braucht.
+             Verbindungsdaten kommen aus der Umgebung bzw. .env
+             (lokal: scripts/datenbank-neu-aufsetzen.sh, CI: .github/workflows/ci.yml). -->
+        <env name="DB_CONNECTION" value="pgsql"/>
+        <!-- Suchwert der IBAN (E-08); fester Testschlüssel, kein Geheimnis -->
+        <env name="FUNDUS_SUCHWERT_KEY" value="base64:dGVzdHNjaGx1ZXNzZWwtZnVlci1kZW4taWJhbi1zdWNod2VydA=="/>
+        <env name="FUNDUS_REITERZAEHLER" value="false"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>

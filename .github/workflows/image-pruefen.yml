@@ -1,0 +1,66 @@
+# =============================================================================
+# Veröffentlichtes Image wöchentlich auf bekannte Schwachstellen prüfen
+# =============================================================================
+# Die CI prüft die Lockfiles, und nur, wenn sich Pakete ändern. Lücken in den Paketen des
+# Basisimages (Debian, FrankenPHP, Tesseract, Poppler …) und Lücken, die erst nach dem Bau
+# bekannt werden, sieht sie nicht. Darum prüft dieser Workflow einmal je Woche das Image, das
+# gerade auf der VM läuft (ghcr.io/fundus-verein/fundus:main), mit Grype
+# (Sicherheitsprüfung 19.11.2026, M9).
+#
+# Minuten: ein Job, etwa zwei Minuten je Woche. Nur Lücken mit verfügbarer Korrektur ab „hoch“
+# lassen den Lauf scheitern; GitHub schickt dann eine Mail. Abhilfe ist meist ein neuer Bau
+# (Dependabot-Update des Basisimages oder ein beliebiger Merge auf main; der Bau holt Debian-Updates
+# mit apt-get upgrade). Go-Programme (rclone, age) kommen darum nicht aus Debian: Dort werden sie bei
+# Lücken in der Go-Standardbibliothek nicht neu gebaut (Dockerfile, Stufen rclone und age).
+#
+# Seit 13.12.2026 auch das Image des Bank-Containers (ghcr.io/fundus-verein/fundus-bank:main, Debian mit AqBanking),
+# als zweiter Teil der Matrix; ein roter Teil hält den anderen nicht auf.
+#
+# Ausnahmen stehen begründet in .github/grype.yaml, je eine Lücke in genau einem Programm, mit Ende (seit 21.12.2026).
+#
+# Von Hand: Actions › "Image prüfen" › "Run workflow".
+name: Image prüfen
+
+on:
+  schedule:
+    # Montag 05:17 UTC, nach den Dependabot-Läufen der Nacht, nicht zur vollen Stunde
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read   # Image aus ghcr.io lesen
+
+jobs:
+  pruefen:
+    name: ${{ matrix.image }} auf Schwachstellen prüfen (Grype)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # ghcr.io verlangt Kleinbuchstaben, darum fest statt github.repository_owner
+        image: [ghcr.io/fundus-verein/fundus:main, ghcr.io/fundus-verein/fundus-bank:main]
+    steps:
+      # Nur für die Ausnahmeliste .github/grype.yaml
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          sparse-checkout: .github/grype.yaml
+          sparse-checkout-cone-mode: false
+      - name: Bei der GitHub Container Registry anmelden
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image prüfen
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
+        with:
+          image: ${{ matrix.image }}
+          severity-cutoff: high
+          # Nur Lücken, für die es eine Korrektur gibt: Gegen die anderen hilft auch ein neuer Bau nicht
+          only-fixed: true
+          fail-build: true
+          output-format: table
+          # Begründete Ausnahmen, je eine Lücke in genau einem Programm (seit 21.12.2026, rclone)
+          config: .github/grype.yaml

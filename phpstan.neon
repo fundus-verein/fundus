@@ -1,0 +1,17 @@
+# Statische Analyse mit PHPStan und Larastan (Laravel-Erweiterung).
+# Stufe 8 von 10: prüft u. a. Typen, null-Zugriffe und unbekannte Methoden.
+# Am Anfang streng zu sein ist billig; später nachzuschärfen ist teuer.
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - app
+        - config
+        - database
+        - routes
+        - tests
+    # Filament-Makros (App\Filament\Erlaeuterung)
+    stubFiles:
+        - stubs/phpstan/erlaeuterung.stub

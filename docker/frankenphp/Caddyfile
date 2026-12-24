@@ -1,0 +1,58 @@
+# Caddy-Konfiguration im Fundus-Container.
+#
+# TLS endet NICHT hier im Container, sondern im Reverse-Proxy der Fundus-VM
+# (Entscheidung E-10, docs/technik/betrieb.md). Der Container spricht deshalb nur
+# HTTP auf Port 8080 und ist von außen nicht direkt erreichbar.
+{
+	# Kein automatisches HTTPS und keine Verwaltungsschnittstelle im Container
+	auto_https off
+	admin off
+	frankenphp
+}
+
+:8080 {
+	root * /app/public
+
+	# Sicherheitsrelevante Kopfzeilen für alle Antworten
+	header {
+		X-Content-Type-Options nosniff
+		# „?“: nur setzen, wenn die Anwendung nichts anderes sagt. Die PDF-Vorschau (PdfVorschau) und die Dateien der
+		# Dokumentablage (DokumentHerunterladen) erlauben SAMEORIGIN, damit der Dialog PDF und Bild anzeigen kann.
+		?X-Frame-Options DENY
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# Content-Security-Policy, verbindlich (Audit 20.11.2026, B-07; vorher nur im Meldemodus): Der Browser lädt
+		# und sendet nur, was Fundus selbst ausliefert (nichts von fremden Servern, TOMs). 'unsafe-inline' und
+		# 'unsafe-eval' brauchen Livewire und Alpine; blob: und data: die Vorschau hochgeladener Bilder. Geprüft am
+		# 20.11.2026 mit einem Browserlauf über 131 Seiten (alle Seiten der Verwaltung als admin und kasse mit der
+		# ersten Kopfaktion, dazu Anmeldung und Portal) ohne einen Verstoß. Downloads und die PDF-Vorschau setzen
+		# ihre eigene, strengere Policy (DokumentHerunterladen, PdfVorschau); "?" überschreibt sie deshalb nicht.
+		?Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		# HSTS: Der Browser merkt sich ein Jahr lang, Fundus nur über HTTPS aufzurufen. Er beachtet die Zeile nur,
+		# wenn sie über HTTPS ankommt; auf einer Test-VM mit http:// bleibt sie ohne Wirkung. Der Reverse-Proxy
+		# davor darf sie zusätzlich setzen.
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# Große Anfragen nur dort, wo große Dateien hingehören (Audit 22.12.2026, N-05): Dokumente lädt die Verwaltung über die
+	# Upload-Adresse von Livewire hoch, dort gilt die Grenze von PHP (FUNDUS_HOCHLADEN_MB, start.sh). Überall sonst reichen
+	# 30 MB (Portal und Formulare: Belege und Anlagen, zusammen höchstens 25 MB). Sonst nähme der Server auch ohne Anmeldung
+	# beliebig viele 255-MB-Anfragen an und hielte sie im Arbeitsspeicher.
+	@ohneGrossenUpload not path_regexp ^/livewire-[0-9a-f]+/upload-file$
+	request_body @ohneGrossenUpload {
+		max_size 30MB
+	}
+	# Angekündigte Übergröße sofort und verständlich ablehnen, bevor etwas übertragen ist (ab 31 MB)
+	@zuGross {
+		not path_regexp ^/livewire-[0-9a-f]+/upload-file$
+		header_regexp Content-Length ^(3[1-9]|[4-9][0-9])[0-9]{6}$|^[0-9]{9,}$
+	}
+	handle @zuGross {
+		header Content-Type "text/html; charset=utf-8"
+		respond `<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zu groß</title><body style="font-family:sans-serif;max-width:32rem;margin:2rem auto;padding:0 1rem"><h1>Die Dateien sind zu groß</h1><p>Zusammen sind höchstens 25 MB möglich, je Datei höchstens 10 MB. Mit „Zurück“ im Browser geht es wieder zum Formular. Mehrere Dateien bitte aufteilen.</p></body></html>` 413
+	}
+
+	encode zstd gzip
+	php_server
+}

@@ -1,0 +1,61 @@
+# Dependabot schlägt Updates als Pull Requests vor, gebündelt, damit es wenige PRs und damit
+# wenige CI-Läufe sind (Actions-Minuten, docs/technik/ci-und-deploy.md). Sicherheitsupdates
+# kommen davon unabhängig sofort. Jeder Vorschlag läuft durch die CI.
+# Abgedeckt ist alles, was Fundus von außen bezieht:
+#   composer, npm               PHP- und JavaScript-Pakete
+#   github-actions              Actions in .github/workflows und .github/actions (auf Commit-SHA gepinnt,
+#                               Dependabot pflegt SHA und Versionskommentar mit)
+# Images wöchentlich statt monatlich (22.12.2026): Sicherheitskorrekturen im Basis-Image kommen sonst zu spät.
+#   docker  /, /docker/bank     Basis-Images im Produktions-Dockerfile, compose.yaml und Bank-Container
+#   docker  /.devcontainer      Basis-Image des Devcontainers und PostgreSQL dort
+#   devcontainers               Features in .devcontainer/devcontainer.json (Node, Claude Code)
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    # Alle kleinen Updates (minor, patch) einer Woche in einem PR; große Sprünge einzeln
+    groups:
+      php: { update-types: [minor, patch] }
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      npm: { update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    # / deckt nur .github/workflows ab; Teil-Aktionen (.github/actions/*) müssen extra genannt sein
+    directories: ['/', '/.github/actions/*']
+    schedule: { interval: monthly }
+    # Alle Action-Updates eines Monats in einem PR statt einem je Action
+    groups:
+      actions: { patterns: ['*'] }
+  - package-ecosystem: docker
+    # /docker/bank: Basis-Image des Bank-Containers (Bankabruf, Profil „bank“)
+    directories: ['/', '/docker/bank']
+    schedule: { interval: weekly, day: monday }
+    groups:
+      docker-image: { patterns: ['*'] }
+    ignore:
+      # Hauptversion von PostgreSQL nur bewusst wechseln: neues Datenformat braucht pg_upgrade, E-22 legt 18 fest
+      - { dependency-name: postgres, update-types: ['version-update:semver-major'] }
+  - package-ecosystem: docker
+    directory: /.devcontainer
+    schedule: { interval: weekly, day: monday }
+    groups:
+      devcontainer-image: { patterns: ['*'] }
+    ignore:
+      # Hauptversion von PostgreSQL nur bewusst wechseln: neues Datenformat braucht pg_upgrade, E-22 legt 18 fest
+      - { dependency-name: postgres, update-types: ['version-update:semver-major'] }
+  - package-ecosystem: docker-compose
+    directories: [/, /.devcontainer]
+    schedule: { interval: weekly, day: monday }
+    groups:
+      compose: { patterns: ['*'] }
+    ignore:
+      # Hauptversion von PostgreSQL nur bewusst wechseln: neues Datenformat braucht pg_upgrade, E-22 legt 18 fest
+      - { dependency-name: postgres, update-types: ['version-update:semver-major'] }
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      devcontainer-features: { patterns: ['*'] }

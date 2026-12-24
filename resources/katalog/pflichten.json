@@ -1,0 +1,165 @@
+{
+  "hinweis": "Pflichtenkalender (Fachkonzept 12.2; 3.12.2026). Mitgelieferte Abgabe-, Melde- und Zahlungspflichten eines gemeinnützigen Vereins. Der Verein übernimmt, was für ihn gilt; daraus wird eine Wiedervorlage. termin = Vorschlag für die Erinnerung (MM-TT, mit Vorlauf vor der Frist), leer bei Pflichten aus einem Anlass. Keine Rechtsberatung; Beträge und Sätze stehen bei der Behörde (link).",
+  "pflichten": [
+    {
+      "schluessel": "steuererklaerung_gemeinnuetzigkeit",
+      "bereich": "Steuer",
+      "titel": "Steuererklärung für die Gemeinnützigkeit",
+      "erklaerung": "Das Finanzamt prüft die Gemeinnützigkeit meist alle drei Jahre für drei Jahre (Körperschaftsteuererklärung mit Anlage Gem über ELSTER, dazu Einnahmen-Ausgaben-Rechnung, Tätigkeitsbericht und Vermögensübersicht). Frist laut Aufforderung des Finanzamts, meist 31.7. des Folgejahres. In Jahren ohne Erklärung die Wiedervorlage einfach erledigen.",
+      "link": "https://www.elster.de/",
+      "termin": "05-01",
+      "wiederholung": "jaehrlich",
+      "rolle": "kasse"
+    },
+    {
+      "schluessel": "freistellungsbescheid",
+      "bereich": "Steuer",
+      "titel": "Freistellungsbescheid gültig halten",
+      "erklaerung": "Zuwendungsbestätigungen darf der Verein nur ausstellen, solange der Freistellungsbescheid höchstens fünf Jahre alt ist (Feststellung nach § 60a AO: drei Jahre; § 63 Abs. 5 AO). Fundus warnt zusätzlich unter „Bescheid des Finanzamts läuft ab“.",
+      "link": "https://www.gesetze-im-internet.de/ao_1977/__63.html",
+      "termin": "01-15",
+      "wiederholung": "jaehrlich",
+      "rolle": "kasse"
+    },
+    {
+      "schluessel": "steuergrenzen",
+      "bereich": "Steuer",
+      "titel": "Steuergrenzen des Vorjahres prüfen",
+      "erklaerung": "Kleinunternehmergrenze (§ 19 UStG), Freigrenze für den wirtschaftlichen Geschäftsbetrieb und Grenze für die zeitnahe Mittelverwendung mit den Zahlen des Vorjahres vergleichen (Bericht „Steuer und Finanzen“). Wird eine Grenze überschritten, braucht es Umsatzsteuer-Voranmeldungen oder eine Steuererklärung.",
+      "link": "https://www.gesetze-im-internet.de/ustg_1980/__19.html",
+      "termin": "01-31",
+      "wiederholung": "jaehrlich",
+      "rolle": "kasse"
+    },
+    {
+      "schluessel": "kuenstlersozialabgabe",
+      "bereich": "Sozialversicherung",
+      "titel": "Künstlersozialabgabe melden",
+      "erklaerung": "Hat der Verein selbständige Künstler oder Publizisten bezahlt (Band, Grafik, Fotos, Texte, Webseite), meldet er die Summe des Vorjahres bis 31.3. an die Künstlersozialkasse. Gemeinnützigkeit befreit nicht; Ausnahmen gelten bei wenigen Veranstaltungen und kleinen Beträgen. Den Abgabesatz legt der Bund jährlich fest.",
+      "link": "https://www.kuenstlersozialkasse.de/unternehmen-und-verwerter",
+      "termin": "03-01",
+      "wiederholung": "jaehrlich",
+      "rolle": "kasse"
+    },
+    {
+      "schluessel": "transparenzregister",
+      "bereich": "Register",
+      "titel": "Transparenzregister und Gebührenbescheide prüfen",
+      "erklaerung": "Eingetragene Vereine stehen meist automatisch mit den Angaben aus dem Vereinsregister im Transparenzregister. Selbst melden muss der Verein nur, wenn etwas abweicht. Gemeinnützige Vereine sind von der Gebühr befreit; eine Gebührenrechnung prüfen und gegebenenfalls widersprechen.",
+      "link": "https://www.transparenzregister.de/",
+      "termin": "02-15",
+      "wiederholung": "jaehrlich",
+      "rolle": "vorsitz"
+    },
+    {
+      "schluessel": "vereinsregister",
+      "bereich": "Register",
+      "titel": "Vereinsregister aktuell halten",
+      "erklaerung": "Vorstandswechsel, Satzungsänderungen und eine neue Anschrift unverzüglich, notariell beglaubigt, beim Registergericht anmelden. Nach einer Vorstandswahl legt Fundus diese Aufgaben selbst an; hier geht es um die jährliche Kontrolle des Registerauszugs.",
+      "link": "https://www.handelsregister.de/",
+      "termin": "04-01",
+      "wiederholung": "jaehrlich",
+      "rolle": "vorsitz"
+    },
+    {
+      "schluessel": "satzung_finanzamt",
+      "bereich": "Register",
+      "titel": "Satzungsänderung dem Finanzamt vorlegen",
+      "erklaerung": "Vor der Mitgliederversammlung den Entwurf vom Finanzamt auf die Gemeinnützigkeit prüfen lassen; nach der Eintragung die neue Satzung dem Finanzamt schicken.",
+      "link": "https://www.gesetze-im-internet.de/ao_1977/__60.html",
+      "termin": null,
+      "wiederholung": null,
+      "rolle": "vorsitz"
+    },
+    {
+      "schluessel": "gema",
+      "bereich": "Veranstaltung",
+      "titel": "Musik bei der GEMA anmelden",
+      "erklaerung": "Öffentliche Musik bei einer Veranstaltung (live oder vom Band) vorher anmelden, die GEMA empfiehlt 14 Tage vorher; bei Livemusik danach die Musikfolge einreichen. Den Nachlass gibt es nur bei rechtzeitiger Anmeldung. Bei Schulveranstaltungen klären, ob Schule oder Schulträger schon einen Vertrag haben.",
+      "link": "https://www.gema.de/musiknutzer/musik-lizenzieren/veranstaltungen",
+      "termin": null,
+      "wiederholung": null,
+      "rolle": "schriftfuehrung"
+    },
+    {
+      "schluessel": "tombola",
+      "bereich": "Veranstaltung",
+      "titel": "Tombola oder Losverkauf anzeigen",
+      "erklaerung": "Eine Tombola ist eine Lotterie. In Baden-Württemberg genügt meist die Allgemeine Erlaubnis des Regierungspräsidiums Karlsruhe (Gesamtpreis der Lose begrenzt); vorher Anzeige beim Finanzamt Karlsruhe-Durlach, je nach Höhe mit Lotteriesteuer. In anderen Ländern gelten eigene Regeln.",
+      "link": "https://rp.baden-wuerttemberg.de/rpk/abt8/ref86/",
+      "termin": null,
+      "wiederholung": null,
+      "rolle": "schriftfuehrung"
+    },
+    {
+      "schluessel": "ausschank",
+      "bereich": "Veranstaltung",
+      "titel": "Ausschank bei der Stadt anmelden",
+      "erklaerung": "Wer bei einer Veranstaltung Alkohol ausschenkt, braucht meist eine Gestattung der Stadt (§ 12 Gaststättengesetz). Helfer am Essensstand über Lebensmittelhygiene belehren.",
+      "link": "https://www.gesetze-im-internet.de/gastg/__12.html",
+      "termin": null,
+      "wiederholung": null,
+      "rolle": "schriftfuehrung"
+    },
+    {
+      "schluessel": "pauschalen",
+      "bereich": "Sozialversicherung",
+      "titel": "Übungsleiter- und Ehrenamtspauschalen prüfen",
+      "erklaerung": "Zahlt der Verein Pauschalen, je Person und Jahr die steuerfreien Höchstbeträge (§ 3 Nr. 26 und 26a EStG) prüfen und sich die Erklärung geben lassen, dass sie nicht schon anderswo ausgeschöpft sind. Darüber wird es ein Minijob mit Meldung an die Minijob-Zentrale.",
+      "link": "https://www.minijob-zentrale.de/",
+      "termin": "01-15",
+      "wiederholung": "jaehrlich",
+      "rolle": "kasse"
+    },
+    {
+      "schluessel": "lohn_meldungen",
+      "bereich": "Sozialversicherung",
+      "titel": "Meldungen für Beschäftigte",
+      "erklaerung": "Nur mit Angestellten oder Minijobbern: Meldungen an Minijob-Zentrale oder Krankenkasse, Lohnsteuer-Anmeldung und Lohnnachweis an die Berufsgenossenschaft (meist bis 16.2. für das Vorjahr).",
+      "link": "https://www.minijob-zentrale.de/",
+      "termin": "02-01",
+      "wiederholung": "jaehrlich",
+      "rolle": "kasse"
+    },
+    {
+      "schluessel": "versicherungen",
+      "bereich": "Versicherung",
+      "titel": "Versicherungen prüfen",
+      "erklaerung": "Vereinshaftpflicht, Veranstalterhaftpflicht, Vermögensschaden (D&O) und gegebenenfalls die freiwillige Unfallversicherung der gewählten Ehrenamtlichen bei der VBG: Deckung, Beitrag und Kündigungsfrist prüfen. Baden-Württemberg hat zusätzlich eine Sammelversicherung für Ehrenamtliche.",
+      "link": "https://www.vbg.de/",
+      "termin": "10-01",
+      "wiederholung": "jaehrlich",
+      "rolle": "vorsitz"
+    },
+    {
+      "schluessel": "rundfunkbeitrag",
+      "bereich": "Abgaben",
+      "titel": "Rundfunkbeitrag prüfen",
+      "erklaerung": "Beitragspflichtig ist nur eine eigene Betriebsstätte des Vereins, also ein fester Raum (Büro, Lager). Ohne eigenen Raum fällt nichts an; mietet der Verein einen, anmelden.",
+      "link": "https://www.rundfunkbeitrag.de/",
+      "termin": null,
+      "wiederholung": null,
+      "rolle": "vorsitz"
+    },
+    {
+      "schluessel": "datenschutz",
+      "bereich": "Datenschutz",
+      "titel": "Datenschutz-Unterlagen durchsehen",
+      "erklaerung": "Verzeichnis der Verarbeitungstätigkeiten, technische und organisatorische Maßnahmen und Datenschutzhinweise einmal im Jahr durchsehen. Keine Meldung an eine Behörde; eine Datenpanne muss aber binnen 72 Stunden gemeldet werden.",
+      "link": "https://www.baden-wuerttemberg.datenschutz.de/",
+      "termin": "11-01",
+      "wiederholung": "jaehrlich",
+      "rolle": "datenschutz"
+    },
+    {
+      "schluessel": "mitgliederversammlung",
+      "bereich": "Verein",
+      "titel": "Mitgliederversammlung und Kassenprüfung vorbereiten",
+      "erklaerung": "Termin, Einladungsfrist laut Satzung, Kassenprüfung und Jahresbericht rechtzeitig planen.",
+      "link": null,
+      "termin": "09-01",
+      "wiederholung": "jaehrlich",
+      "rolle": "vorsitz"
+    }
+  ]
+}

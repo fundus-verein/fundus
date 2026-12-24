@@ -1,0 +1,71 @@
+#!/bin/sh
+# =============================================================================
+# Fundus im Serverordner: ein Befehl für den Betrieb (seit 4.12.2026)
+# =============================================================================
+#   ./fundus aktualisieren [<image>]      Update: Sicherung vorab, neues Image, Migration, Neustart, Prüfung
+#   ./fundus sichern                      tägliche verschlüsselte Sicherung (so ruft sie der systemd-Timer)
+#   ./fundus sichern einrichten           Sicherung auf diesem Server einrichten (Schlüssel, Cloud-Ziel, Timer)
+#   ./fundus wiederherstellen <bündel> <schlüsseldatei> [<sicherungsordner>]   in einem LEEREN Ordner
+#   ./fundus ki-modell [<modell>]         Sprachmodell für Ollama laden (nur mit COMPOSE_PROFILES=ki)
+#   ./fundus bank [einrichten]            Bank-Container holen und Bankzugang einrichten (nur mit COMPOSE_PROFILES=bank)
+#   ./fundus status                       Dienste und Image anzeigen
+#
+# Dieses Skript ist absichtlich klein: Die eigentlichen Abläufe liegen im Fundus-Image und passen so immer zu der
+# Version, die läuft. Bei jedem Aufruf holt es das Skript aus dem Image (bei "aktualisieren" aus dem neuen) und
+# führt es hier im Serverordner aus. Auf dem Server braucht es dafür nur Docker. Anleitung: docs/technik/installation.md
+set -eu
+
+AUFRUF_ORDNER=$(pwd)
+ORDNER=$(cd "$(dirname "$0")" && pwd)
+cd "$ORDNER"
+
+befehl="${1:-hilfe}"
+if [ $# -gt 0 ]; then shift; fi
+
+IMAGE=""
+if [ -f .env ]; then IMAGE=$(grep '^FUNDUS_IMAGE=' .env | tail -n 1 | cut -d= -f2- || true); fi
+IMAGE="${IMAGE:-ghcr.io/fundus-verein/fundus:main}"
+
+case "$befehl" in
+    aktualisieren)    skript=scripts/deploy/fundus-aktualisieren.sh
+                      # Das Update läuft mit dem Ablauf des NEUEN Images
+                      if [ $# -gt 0 ]; then IMAGE="$1"; fi
+                      echo "==> Hole $IMAGE"
+                      docker pull -q "$IMAGE" > /dev/null ;;
+    sichern)          skript=scripts/sicherung/fundus-sichern.sh ;;
+    wiederherstellen) skript=scripts/sicherung/fundus-wiederherstellen.sh
+                      IMAGE="${FUNDUS_IMAGE_ZIEL:-$IMAGE}"
+                      # Bündel, Schlüssel und Sicherungsordner relativ zum Ordner des Aufrufs, nicht zu diesem
+                      for arg; do
+                          shift
+                          case "$arg" in
+                              /*|*:*) ;;
+                              *) if [ -e "$AUFRUF_ORDNER/$arg" ]; then arg="$AUFRUF_ORDNER/$arg"; fi ;;
+                          esac
+                          set -- "$@" "$arg"
+                      done ;;
+    ki-modell)        skript=docker/ki/modell-laden.sh ;;
+    bank)             skript=docker/bank/bank.sh ;;
+    status)           docker compose ps
+                      echo "Image laut .env: $IMAGE"
+                      exit 0 ;;
+    hilfe|-h|--help)  sed -n '5,11p' "$0" | sed 's/^# //'; exit 0 ;;
+    *)                echo "Unbekannter Befehl „$befehl“." >&2; sed -n '5,11p' "$0" | sed 's/^# //' >&2; exit 2 ;;
+esac
+
+case "$IMAGE" in
+    ghcr.io/fundus-verein/fundus:*|ghcr.io/fundus-verein/fundus@sha256:*) ;;
+    *) echo "Abgelehnt: unerwartetes Image „$IMAGE“ (nur ghcr.io/fundus-verein/fundus)." >&2; exit 2 ;;
+esac
+
+docker image inspect "$IMAGE" > /dev/null 2>&1 || docker pull -q "$IMAGE" > /dev/null
+arbeit=$(mktemp -d "${TMPDIR:-/tmp}/fundus.XXXXXX")
+trap 'rm -rf "$arbeit"' EXIT
+docker run --rm --entrypoint cat "$IMAGE" "/app/$skript" > "$arbeit/ablauf.sh"
+[ -s "$arbeit/ablauf.sh" ] || { echo "Das Image $IMAGE enthält /app/$skript nicht." >&2; exit 1; }
+
+# FUNDUS_ORDNER: Die Skripte arbeiten hier, nicht in dem Ordner, in dem sie gerade liegen.
+# FUNDUS_WERKZEUG_IMAGE: age und rclone aus demselben Image wie das Skript (beim Update das neue).
+rc=0
+FUNDUS_ORDNER="$ORDNER" FUNDUS_WERKZEUG_IMAGE="${FUNDUS_WERKZEUG_IMAGE:-$IMAGE}" sh "$arbeit/ablauf.sh" "$@" || rc=$?
+exit $rc

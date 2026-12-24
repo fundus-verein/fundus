@@ -1,0 +1,111 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "fundus-verein/fundus",
+    "type": "project",
+    "description": "Fundus: Vereinsverwaltung für Fördervereine (Mitglieder, Beiträge, SEPA, Kassenbuch, Vorstand, Anträge)",
+    "keywords": [
+        "verein",
+        "foerderverein",
+        "vereinsverwaltung",
+        "laravel"
+    ],
+    "license": "EUPL-1.2",
+    "require": {
+        "php": "^8.4",
+        "bacon/bacon-qr-code": "^3.1",
+        "filament/filament": "^5",
+        "khanamiryan/qrcode-detector-decoder": "^2.0",
+        "laravel/framework": "^13.17",
+        "league/commonmark": "^2.11.1",
+        "livewire/livewire": "^4.4.13",
+        "phpoffice/phpspreadsheet": "^5",
+        "symfony/html-sanitizer": "^8.1",
+        "webklex/php-imap": "^6.2",
+        "zbateson/mail-mime-parser": "^4.0"
+    },
+    "require-dev": {
+        "brianium/paratest": "^7.9",
+        "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.15",
+        "laravel/pail": "^1.2.5",
+        "laravel/pao": "^1.0.6",
+        "laravel/pint": "^1.27",
+        "laravel/tinker": "^3.0",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
+        "phpunit/phpunit": "^12.5.12"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "pre-package-uninstall": [
+            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ],
+        "pruefen": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php vendor/bin/pint --test",
+            "@bereit",
+            "@php scripts/lizenzen-pruefen.php",
+            "@php scripts/er-diagramme.php --pruefen",
+            "@php scripts/tests-alle.php"
+        ],
+        "bereit": [
+            "Composer\\Config::disableProcessTimeout",
+            "git fetch --quiet origin main",
+            "@php scripts/doku-pruefen.php origin/main",
+            "@php scripts/sbom-erzeugen.php --pruefen",
+            "@php vendor/bin/phpstan analyse --no-progress --memory-limit=1G"
+        ],
+        "sbom": [
+            "@php scripts/sbom-erzeugen.php"
+        ],
+        "tests-schnell": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan test --parallel --without-databases --exclude-group=langsam"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "GHSA-84qc-g7hh-cwgg": "OpenSpout-Reader, Speicher bei präparierter XLSX/ODS. Fundus liest mit PhpSpreadsheet; OpenSpout kommt nur über Filament (Export, kein Reader). Fix ab 5.16.1, Filament verlangt noch ^4.23. Entfernen, sobald Filament OpenSpout 5 zulässt (23.12.2026)."
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "scripts-descriptions": {
+        "pruefen": "Alle Prüfungen der CI lokal ausführen (Stil, Analyse, Tests, Doku, Lizenzen)",
+        "bereit": "Pflicht, bevor ein PR auf „bereit“ geht: Doku passend zu den Änderungen, Stückliste, PHPStan (die häufigsten Gründe für rote PR-Läufe)",
+        "tests-schnell": "Alle Tests parallel außer der Gruppe langsam (echte Werkzeuge, Demo-Daten); die CI führt sie im PR nur aus, wenn betroffen (scripts/ci-aenderungen.sh)"
+    }
+}

@@ -1,0 +1,61 @@
+#!/bin/bash
+# Einmalige Einrichtung des Bankzugangs (PIN/TAN), interaktiv im Terminal:
+#     ./fundus bank einrichten        (ruft im Serverordner docker compose run --rm bank einrichten auf)
+# Alles tippt die Kasse hier selbst, nichts steht in der .env (8.12.2026): IBAN des Vereinskontos (daraus die
+# Bankleitzahl), FinTS-Adresse (Vorschlag aus der Bankenliste, die AqBanking mitbringt), Anmeldename und PIN.
+# Die PIN landet nur in /daten/pin (Rechte 600, Volume „bankdaten“).
+set -euo pipefail
+umask 077
+HT="aqhbci-tool4 -D $AQ_DIR"
+PINDATEI=/daten/pin
+
+echo "== AqBanking $(aqbanking-cli versions 2>/dev/null | sed -n 's/ *AqBanking *: //p')"
+if [ -f /daten/kennung ]; then
+  read -r -p "Es ist schon ein Zugang eingerichtet. Neu einrichten (alter Zugang wird gelöscht)? [j/N] " JA
+  [ "$JA" = "j" ] || exit 0
+  rm -rf "$AQ_DIR" /daten/kennung "$PINDATEI"
+fi
+read -r -p "IBAN eines Vereinskontos bei dieser Bank: " IBAN
+IBAN=$(printf '%s' "$IBAN" | tr -d ' ' | tr '[:lower:]' '[:upper:]')
+[[ "$IBAN" =~ ^DE[0-9]{20}$ ]] || { echo "Das ist keine deutsche IBAN (DE und 20 Ziffern)." >&2; exit 2; }
+BLZ=${IBAN:4:8}
+# FinTS-Adresse (PIN/TAN) aus der Bankenliste von AqBanking; die Kasse kann sie überschreiben
+VORSCHLAG=$(awk -v blz="bankId=\"$BLZ\"" '$0 == blz { b = 1; next } /^bankId=/ { b = 0 }
+  b && /address=/ { gsub(/.*address="|".*/, ""); print; exit }' /usr/share/aqbanking/bankinfo/de/banks.data 2>/dev/null \
+  | sed 's/%3A/:/g; s/%2F/\//g')
+BANK=$(awk -v blz="bankId=\"$BLZ\"" '$0 == blz { getline; getline; gsub(/bankName="|"/, ""); print; exit }' \
+  /usr/share/aqbanking/bankinfo/de/banks.data 2>/dev/null)
+echo "Bank: ${BANK:-unbekannt} (BLZ $BLZ)"
+read -r -p "FinTS-Adresse der Bank [${VORSCHLAG:-steht auf der Website der Bank}]: " URL
+URL=${URL:-$VORSCHLAG}
+[[ "$URL" =~ ^https:// ]] || { echo "Die FinTS-Adresse muss mit https:// beginnen." >&2; exit 2; }
+read -r -p "Anmeldename des Online-Bankings (Legitimations-ID): " KENNUNG
+read -r -s -p "PIN (wird nicht angezeigt): " PIN; echo
+printf 'PIN_%s_%s = "%s"\n' "$BLZ" "$KENNUNG" "$PIN" > "$PINDATEI"
+chmod 600 "$PINDATEI"
+unset PIN
+# Das Nachrichtenprotokoll von AqBanking enthält die PIN: am Ende immer löschen, auch bei einem Fehler
+trap 'find "$AQ_DIR" -type d -name logs -prune -exec rm -rf {} + 2>/dev/null || true' EXIT
+
+echo "== Benutzer anlegen"
+$HT adduser -t pintan --context=1 -b "$BLZ" -u "$KENNUNG" -N "Verein" -s "$URL" --hbciversion=300
+# aqhbci-tool4 will bei -u die interne Nummer des Benutzers, nicht den Anmeldenamen
+NR=$($HT listusers | grep -F "User Id: $KENNUNG " | sed -E 's/.*Unique Id: ([0-9]+).*/\1/' | head -1)
+echo "== System-ID holen (die Bank kann hier eine Freigabe in der App verlangen)"
+$HT -P "$PINDATEI" getsysid -u "$NR"
+$HT -P "$PINDATEI" getitanmodes -u "$NR" || true
+echo "== TAN-Verfahren der Bank:"
+$HT listitanmodes -u "$NR"
+read -r -p "Nummer des Verfahrens mit Freigabe in der App (bei Sparkassen meist 923 „pushTAN 2.0“): " MODUS
+$HT setitanmode -u "$NR" -m "$MODUS"
+echo "== Konten holen"
+$HT -P "$PINDATEI" getaccounts -u "$NR" || true
+$HT -P "$PINDATEI" getaccsepa -u "$NR"
+# Umsätze als camt anfordern (HKCAZ) statt MT940: nur camt liest Fundus
+for ID in $($HT listaccounts -v | sed -nE 's/.*LocalUniqueId: ([0-9]+).*/\1/p'); do
+  $HT addaccountflags -a "$ID" -f preferCamtDownload >/dev/null
+done
+$HT listaccounts -v | sed -E 's/Account Number: ([0-9]*)([0-9]{3})\b/Account Number: …\2/'
+echo "$KENNUNG" > /daten/kennung
+rm -f /daten/ohne-camt
+echo "Fertig. Fundus zeigt jetzt unter Kassenbuch › Kontoumsätze den Knopf „Umsätze abrufen“."
