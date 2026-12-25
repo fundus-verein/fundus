@@ -18,6 +18,7 @@ Gegliedert nach fachlichen Bereichen. Spalte „Art“ nach 5.2. Pflichtmerkmale
 | **Vereinsstatus** | Z | Status* (in Einrichtung, aktiv, in Auflösung, beendet) | Beendet = nur noch Lesezugriff bis Ablauf der Aufbewahrungsfristen, danach Löschung der Installation |
 | **Vereinsparameter** | Z | siehe 5.12 (Parameterdefinition, Parameterwert); Grundlage ist eine Regelwerksfassung oder ein Beschluss (12.5) | jeder Wert hat eigene Gültigkeit und Grundlage |
 | **Benutzerkonto** | A+Z | Anmeldename/E-Mail*, Partner*, Anmeldeverfahren, Zweitfaktor, Status | verknüpft die Anmeldung direkt mit genau einem Partner; Gültigkeit = Zeitraum des Zugangs |
+| **Schnittstelle** | A | Bezeichnung*, Zweck* (Förderanträge), Sicherheitstoken* (verschlüsselt), voriges Token mit Frist, erlaubte Absenderadressen, gesperrt am, zuletzt benutzt | Zugang einer fremden Anwendung (13.3, 15.1); Token und „zuletzt benutzt“ stehen nicht im Änderungsprotokoll |
 | **Musterkatalog** | K (Software) | Katalogart*, Inhalt*, Version* | Vorlagen, die mit der Software ausgeliefert werden (z. B. Parameter-Vorgaben, Standard-Mitgliedsarten, Muster-Kommunikationszwecke, Muster-Zuwendungsbestätigung). Werden beim Einrichten in den Verein **kopiert**, nie live verwiesen. |
 
 #### 5.4.1 Bereich Partner (Personen und Organisationen)

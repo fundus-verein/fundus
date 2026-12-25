@@ -82,6 +82,7 @@
 | Bankverbindung eines Mitglieds ändern | – | – | ✔ | – | – | – | – |
 | Bankverbindung des Vereins ändern | – | ✔ (2. Person) | ✔ | – | – | – | – |
 | Benutzer/Rollen verwalten | – | Vorsitz | – | – | – | – | ✔ (technisch) |
+| Schnittstellen verwalten: Token anzeigen, ersetzen, sperren (15.1) | – | Vorsitz | – | – | – | – | ✔ |
 | Lastschriftläufe sehen (8) | – | ✔ | ✔ | – | – | lesend | – |
 | Eigenbeleg bestätigen (10.6) | – | ✔ | ✔ | – | – | – | – |
 | Projekte anlegen und ändern (10.11) | – | Vorsitz, Stellv. | ✔ | – | – | – | – |

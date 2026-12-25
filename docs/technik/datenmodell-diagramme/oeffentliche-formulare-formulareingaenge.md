@@ -29,6 +29,9 @@ erDiagram
         bigint mandat_dokument_id FK, UK
         bigint partner_id FK
         bigint mitgliedschaft_id FK, UK
+        bigint schnittstelle_id FK
+        text externe_id
+        text inhalt_hash
     }
     formulareingang_anlage {
         bigint id PK
@@ -55,6 +58,7 @@ erDiagram
     dokument
     mitgliedschaft
     partner
+    schnittstelle
     users
     antrag |o--o| formulareingang : "antrag_id"
     dokument |o--o| formulareingang : "dokument_id"
@@ -62,6 +66,7 @@ erDiagram
     dokument |o--o| formulareingang : "mandat_dokument_id"
     mitgliedschaft |o--o| formulareingang : "mitgliedschaft_id"
     partner |o--o{ formulareingang : "partner_id"
+    schnittstelle |o--o{ formulareingang : "schnittstelle_id"
     dokument |o--o| formulareingang_anlage : "dokument_id"
     formulareingang |o--o{ formulareingang_anlage : "eingang_id"
     formularentwurf |o--o{ formulareingang_anlage : "entwurf_id"

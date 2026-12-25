@@ -60,7 +60,7 @@ Die Bereiche links folgen den **Arbeitsabläufen**, nicht den Tabellen. Jede Sei
 | **Vorstand & Anträge** | Besetzung, Themen, Aufgaben, Sitzungen, Abstimmungen, Nach der Wahl, Beschlüsse, Anträge, Versammlungen, Regelwerke · *Zahnrad:* Gremien & Ämter, Stimmrecht der MV, Förderstufen, Formularfassungen | Kapitel 12 bis 14 |
 | **Vereinsleben** | Veranstaltungen, Kalender, Inventar, Anschaffungen, Bestandsbestätigung | Kapitel 14 und Inventar (10.15) |
 | **Berichte** | Statistik, Steuer und Finanzen, Haushaltsplan, Vermögen, Kassenprüfung, Jahresbericht, System, Unterlagen | Kapitel 16 |
-| **Verwaltung** | Einrichtung, Sicherung, Änderungen, Anmeldeprotokoll, Vereins-Export · Menü *Zugang:* Benutzer, Rollen, Rechte · Menü *Datenschutz:* Löschlisten (Personen, Dokumente, Ablage), Datenschutzinformation, Betroffenenanfragen, Datenschutzvorfälle, Zugriffsprotokoll | Betrieb und Einrichtung; der Einrichtungsassistent steht nach der Abnahme im Zahnrad |
+| **Verwaltung** | Einrichtung, Sicherung, Änderungen, Anmeldeprotokoll, Vereins-Export · Menü *Zugang:* Benutzer, Rollen, Rechte, Schnittstellen · Menü *Datenschutz:* Löschlisten (Personen, Dokumente, Ablage), Datenschutzinformation, Betroffenenanfragen, Datenschutzvorfälle, Zugriffsprotokoll | Betrieb und Einrichtung; der Einrichtungsassistent steht nach der Abnahme im Zahnrad |
 
 **Querverweise.** Wo ein Eintrag auf einen anderen Bereich zeigt, ist er ein Link, wenn die Rolle das Ziel sehen darf (sonst nur Text). Die wichtigsten Wege:
 - Kontoumsatz → Zuordnung an die Beitragsforderung (und zurück vom Zahlungseingang zum Umsatz);

@@ -545,6 +545,16 @@ const AUFNAHMEN = [
     // Post & Dokumente
     { datei: 'post-dokumente', konto: 'kasse', pfad: '/verwaltung/post/dokumente?reiter=alle' },
     { datei: 'post-dokumentklassen', konto: 'vorsitz', pfad: '/verwaltung/post/dokumentklassen' },
+    // Eingangskorb „Formulare“ mit dem bewilligten Antrag der Förderideen-Plattform und dem Dialog „Mit Beschluss übernehmen“ (13.3, 2.12.2026)
+    { datei: 'post-formulare', konto: 'vorsitz', pfad: '/verwaltung/post/formulare' },
+    {
+        datei: 'post-formulare-beschluss', konto: 'vorsitz', pfad: '/verwaltung/post/formulare',
+        schritte: async (s) => {
+            await s.locator('table tbody tr', { hasText: 'Zwei Mikroskope' }).first().getByRole('button', { name: 'Mit Beschluss übernehmen' }).click();
+            await s.locator('.fi-modal-window:visible').waitFor();
+            await ruhe(s);
+        },
+    },
     // Reiter „Eingang“: noch ohne Art, mit dem Vorschlag der Erkennung und der Spalte „KI“ (wartet, läuft, Fehler; 11.7, 11.9)
     { datei: 'post-dokumente-eingang', konto: 'kasse', pfad: '/verwaltung/post/dokumente?reiter=eingang' },
     {
@@ -823,6 +833,16 @@ const AUFNAHMEN = [
     { datei: 'verwaltung-benutzer', konto: 'admin', pfad: '/verwaltung/verwaltung/benutzer' },
     { datei: 'verwaltung-rollen', konto: 'vorsitz', pfad: '/verwaltung/verwaltung/rollen' },
     { datei: 'verwaltung-rechte', konto: 'admin', pfad: '/verwaltung/verwaltung/rechte' },
+    // Schnittstellen im Menü „Zugang“ und das Sicherheitstoken mit Kopierknopf (13.3, 2.12.2026)
+    { datei: 'verwaltung-schnittstellen', konto: 'admin', pfad: '/verwaltung/verwaltung/schnittstellen' },
+    {
+        datei: 'verwaltung-schnittstellen-token', konto: 'admin', pfad: '/verwaltung/verwaltung/schnittstellen',
+        schritte: async (s) => {
+            await s.locator('table tbody tr', { hasText: 'Förderideen-Plattform' }).first().getByRole('button', { name: 'Token anzeigen' }).click();
+            await s.locator('.fi-modal-window:visible').waitFor();
+            await ruhe(s);
+        },
+    },
     { datei: 'verwaltung-aenderungsprotokoll', konto: 'vorsitz', pfad: '/verwaltung/verwaltung/aenderungsprotokoll' },
     { datei: 'verwaltung-anmeldeprotokoll', konto: 'vorsitz', pfad: '/verwaltung/verwaltung/anmeldeprotokoll' },
     { datei: 'verwaltung-sicherung', konto: 'admin', pfad: '/verwaltung/verwaltung/sicherung', ganz: true },

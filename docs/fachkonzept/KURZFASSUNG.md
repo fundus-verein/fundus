@@ -1,6 +1,6 @@
 # Fachkonzept Fundus: Kurzfassung aller Kapitel
 
-Version **1.58 (Entwurf)**. Diese Datei wird erzeugt (`php scripts/fachkonzept.php index`), nicht von Hand bearbeiten. Quelle ist der Block „Kurzfassung“ oben in jeder Kapiteldatei.
+Version **1.59 (Entwurf)**. Diese Datei wird erzeugt (`php scripts/fachkonzept.php index`), nicht von Hand bearbeiten. Quelle ist der Block „Kurzfassung“ oben in jeder Kapiteldatei.
 
 Zum Einlesen gedacht. **Verbindlich ist nur der Kapiteltext.** Wer etwas baut oder ändert, liest das betroffene Kapitel (Unterkapitel siehe [README.md](README.md)).
 
@@ -47,7 +47,7 @@ Zum Einlesen gedacht. **Verbindlich ist nur der Kapiteltext.** Wer etwas baut od
 - Das Änderungsprotokoll schreibt die Datenbank selbst, mit vollständigen alten und neuen Werten, Kontext (wer, Änderungsart, Quelle, Kommentar) und Prüfkette.
 
 ## 5.4 (Teil von Kapitel 5)
-[`kapitel/05b-entitaetenkatalog.md`](kapitel/05b-entitaetenkatalog.md), 40 KB
+[`kapitel/05b-entitaetenkatalog.md`](kapitel/05b-entitaetenkatalog.md), 41 KB
 
 - Vollständiger Entitätenkatalog in Tabellen, je Bereich mit Art (A/Z/B/E/D/K) und Merkmalen. Nur den Abschnitt lesen, den die Aufgabe betrifft.
 - Abschnitte: 5.4.0 Verein und Installation, 5.4.1 Partner (gemeinsamer Anker für Personen und Organisationen, Anschrift, E-Mail, Bankverbindung als eigene Anker), 5.4.2 Mitgliedschaft, 5.4.3 Beiträge und Mitgliedskonto, 5.4.4 SEPA, 5.4.5 Spenden, 5.4.6 Gremien, Beschlüsse, Regelwerke und Formulare, 5.4.7 Anträge, 5.4.8 Kommunikation, 5.4.9 Versammlungen, 5.4.10 Querschnitt, 5.4.11 Kassenbuch und Belege, 5.4.12 Veranstaltungen, 5.4.13 Dokumente und Posteingang.
@@ -139,10 +139,10 @@ Zum Einlesen gedacht. **Verbindlich ist nur der Kapiteltext.** Wer etwas baut od
 - 12.5: Regelwerke (Satzung, Ordnungen) und Formulare sind versioniert (I56 bis I61); Vorgänge speichern die verwendete Fassung. Zwei Fassungen lassen sich Absatz für Absatz gegenüberstellen und als Anlage der MV-Einladung drucken.
 
 ## 13. Modul Anträge
-[`kapitel/13-antraege.md`](kapitel/13-antraege.md), 13 KB
+[`kapitel/13-antraege.md`](kapitel/13-antraege.md), 15 KB
 
 - Förderanträge können auch Nichtmitglieder stellen. Antragsarten sind einstellbar.
-- 13.3: öffentliches Formular mit E-Mail-Bestätigung und persönlichem Zugang zum eigenen Antrag.
+- 13.3: öffentliches Formular mit E-Mail-Bestätigung und persönlichem Zugang zum eigenen Antrag; dazu eine Schnittstelle, über die eine Förderideen-Plattform des Vereins bewilligte Anträge samt Beschluss schickt.
 - 13.4 bis 13.6: Lebenszyklus mit Rückfragen und Antragsversionen; interne Diskussion ist strukturell von der Kommunikation mit dem Antragsteller getrennt; Befangenheit; Abstimmung nach 12.3.
 - 13.7 und 13.8: Bescheid, Auszahlung (Bankverbindung erst nach Bewilligung), Verwendungsnachweis; Fördervolumen mit Haushaltsbezug.
 - 13.9 Vorschlag Förderrichtlinie: Stufen 300 € und 2.000 € als Regelliste (I30, I45); Empfängerart als Parameter, Beispielverein nur Körperschaften und öffentliche Hand (I40).
@@ -155,9 +155,9 @@ Zum Einlesen gedacht. **Verbindlich ist nur der Kapiteltext.** Wer etwas baut od
 - 14.2 Veranstaltungen: bewusst minimal, nur Anmeldung und Helferplanung (Abgrenzung in Kapitel 20).
 
 ## 15. Mitgliederportal und öffentliche Formulare
-[`kapitel/15-mitgliederportal-oeffentliche-formulare.md`](kapitel/15-mitgliederportal-oeffentliche-formulare.md), 12 KB
+[`kapitel/15-mitgliederportal-oeffentliche-formulare.md`](kapitel/15-mitgliederportal-oeffentliche-formulare.md), 13 KB
 
-- 15.1 öffentliche Seiten ohne Login: Mitgliedsantrag mit Beitragswahl und Online-Mandat, Förderantrag, Spenden- und Kontaktformular, Veranstaltungsanmeldung, „Post lieber per E-Mail?“ mit dem Code vom Brief, alle mit E-Mail-Bestätigung.
+- 15.1 öffentliche Seiten ohne Login: Mitgliedsantrag mit Beitragswahl und Online-Mandat, Förderantrag, Spenden- und Kontaktformular, Veranstaltungsanmeldung, „Post lieber per E-Mail?“ mit dem Code vom Brief, alle mit E-Mail-Bestätigung; dazu eine Schnittstelle mit Sicherheitstoken für bewilligte Förderanträge.
 - 15.2 Mitgliederportal: Zugang per Kennwort oder Anmeldelink, auch ohne Registrierung; Stammdaten ändern („Ab wann gilt das?“), Name und Bankverbindung nur als Änderungsantrag, Mitgliedskonto, Beitragshöhe, Bestätigungen, Einwilligungen, Kündigung, persönlicher Datenexport, Auslagen, Helferdienste. Jede Portalfunktion und der Anmeldeweg sind als Vereinsparameter einzeln schaltbar.
 - 15.3: Das Antragstellerportal ist getrennt; ein Antragsteller sieht nur eigene Anträge.
 - 15.4 Grundsätze: Impressum und Datenschutzhinweise je Verein, nur notwendige Cookies, keine Verfolgung in Mails, Spamschutz ohne Drittdienst, keine Fremdressourcen, keine Vorbelegung von Einwilligungen, vollständiges SEPA-Mandat, WCAG 2.1 AA; Pflichtseiten auch unter `/portal/…`, eigene Seite für abgelaufene Links; Zugriffsgrenzen je Zweck und deutsche Fehlerseiten.
@@ -171,7 +171,7 @@ Zum Einlesen gedacht. **Verbindlich ist nur der Kapiteltext.** Wer etwas baut od
 - Dazu (v0.84): Vermögensstatistik mit Mittelfluss als Sankey-Diagramm und Systemstatistik; seit v1.39 Sankey ohne Bestand plus Wasserfall vom Anfangs- zum Endbestand, Statistik trennt Zusammenführungen von Austritten; seit v1.40 verlinken Statistik-Zahlen auf gefilterte Listen; seit v1.49 Kennzahlzeile „frei verfügbar“ und Vermögensstrom (frei, Projektspenden, Rücklagen) gestaucht unter dem Sankey.
 
 ## 17. Datenschutz (DSGVO)
-[`kapitel/17-datenschutz.md`](kapitel/17-datenschutz.md), 24 KB
+[`kapitel/17-datenschutz.md`](kapitel/17-datenschutz.md), 25 KB
 
 - 17.1 und 17.2: Rechtsgrundlagen je Verarbeitung und Grundsätze (Datensparsamkeit, feldgenaue Sicht, Verzeichnis der Verarbeitungstätigkeiten).
 - 17.3: Betroffenenrechte laufen als eigener Vorgang mit Frist (I43); eine Verarbeitungssperre (Art. 18) wirkt in allen Listen, Akten und Exporten; Information nach Art. 14 für Personen, die nicht selbst Daten angegeben haben, mit Nachweis je Fassung und Arbeitsliste.
@@ -206,7 +206,7 @@ Zum Einlesen gedacht. **Verbindlich ist nur der Kapiteltext.** Wer etwas baut od
 - Zweite Liste: was bewusst nicht aus der Altsoftware FIRMA&VEREIN übernommen wird (zum Beispiel Massenaktion auf die Anzeige, Löschen von Buchungen, Wiedervergabe von Nummern, Prüfläufe, die Daten selbst ändern).
 
 ## 21. Offene Punkte und nächste Schritte
-[`kapitel/21-offene-punkte-naechste-schritte.md`](kapitel/21-offene-punkte-naechste-schritte.md), 24 KB
+[`kapitel/21-offene-punkte-naechste-schritte.md`](kapitel/21-offene-punkte-naechste-schritte.md), 25 KB
 
 - 21.1: Entscheidungen des Vereins Nr. 1 bis 56, jeweils mit „umgesetzt in“. Verbindliche Quelle, bevor eine Frage erneut gestellt wird.
 - 21.2: Einrichtungs-Checkliste E1 bis E22 mit Stand des Beispielvereins.

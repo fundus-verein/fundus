@@ -273,6 +273,20 @@ Wer keinen Zugang hat, kann unter `/formulare/foerderantrag` einen Förderantrag
 | **Löschfristen** | Unbestätigte Eingänge samt Angaben: nach Ablauf des Links (Vereinsparameter, Vorgabe 48 Stunden), täglich automatisch. Entwürfe samt hochgeladenen Anlagen: nach Ablauf der Entwurfsfrist ohne Änderung (Vereinsparameter `formulare.entwurf_tage`, Vorgabe 14 Tage), täglich automatisch; mit dem Einreichen verschwindet der Entwurf, die Anlagen werden Dokumente der Art „Förderantrag“. Bestätigte Eingänge: Das Dokument folgt der Frist der Dokumentklasse „Förderantrag“ (V-06, 17.4); die Kopie der Angaben in der Eingangsliste wird bei Übernahme oder Ablehnung gelöscht |
 | **TOM** | siehe [toms.md](toms.md): Bestätigung der Adresse, Spamschutz ohne Drittdienst, Grenzen je Adresse, keine Angaben im Änderungsprotokoll, Impressum und Datenschutzhinweise auf jeder Seite |
 
+### Förderideen-Plattform: bewilligte Anträge über die Schnittstelle (V-06, Fachkonzept 13.3; 2.12.2026)
+
+Der Verein betreibt eine eigene Webseite, auf der Schülerinnen, Schüler und Lehrkräfte Förderideen einbringen und der Vorstand im Umlauf abstimmt. Bewilligte und teilbewilligte Anträge schickt sie über eine Schnittstelle an Fundus ([technische Beschreibung](../technik/schnittstelle-foerderantraege.md)). Das ist keine Übermittlung an Dritte, sondern ein weiterer Eingangsweg desselben Verantwortlichen. Die Plattform selbst ist eine eigene Verarbeitung des Vereins mit eigenem Baustein (Hoster als Auftragsverarbeiter) *[vom Verein anzulegen]*.
+
+| Angabe | Inhalt |
+|---|---|
+| **Zweck** | Bewilligte Anträge samt Beschluss und Zahlungsweg in die Vereinsverwaltung übernehmen, ohne sie abzutippen; der Plattform den Stand (übernommen, ausgezahlt, Verwendungsnachweis) zurückmelden |
+| **Rechtsgrundlage** | wie V-06: Art. 6 Abs. 1 lit. b DSGVO; bei Ansprechpersonen einer Organisation lit. f |
+| **Betroffene** | erwachsene Ansprechpersonen der antragstellenden Schule oder Fachschaft (Lehrkraft, Schulleitung, Eltern, sonstige); Kontoinhaber. **Keine Schülerinnen und Schüler**: Antragsteller in Fundus ist immer die Organisation, eine Rolle „Schüler“ nimmt die Schnittstelle nicht an |
+| **Datenarten** | Name und Anschrift der Organisation; Vor- und Nachname, E-Mail, Telefon (freiwillig) und Rolle der Ansprechperson; Antragsart, Titel, Beschreibung, Begründung, Beträge, Zeitraum; Beschluss mit Datum, Verfahren und Stimmenzahlen (keine Namen der Abstimmenden); Zahlungsweg mit Kontoinhaber und IBAN (der Antrag ist schon bewilligt, 13.7); Nummer und Link auf der Plattform; Anlagen (PDF, JPEG, PNG). Technisch: Zeitpunkt und Absenderadresse des letzten Aufrufs je Schnittstelle |
+| **Empfänger** | im Verein: Rollen mit „Anträge bearbeiten“; die Bankverbindung nur mit „Bankverbindung eines Mitglieds ändern“. Die Plattform erhält zurück nur Stand, Antragsnummer, Beträge und Fristen, keine IBAN und keine internen Notizen |
+| **Löschfristen** | Die Angaben im Eingangskorb (IBAN verschlüsselt) werden bei Übernahme oder Ablehnung gelöscht; Dokument und Anlagen folgen der Frist der Dokumentklasse „Förderantrag“, Antrag und Beschluss wie V-06. Die Plattform löscht ihre Kopie nach eigener Frist |
+| **TOM** | siehe [toms.md](toms.md) › Schnittstellen |
+
 ### Antworten auf Rückfragen über den Antragstellerzugang (V-06, Fachkonzept 13.5, 15.3)
 
 Stellt der Vorstand eine Rückfrage, schickt Fundus der antragstellenden Person (auch Nichtmitglied, ohne Konto) eine E-Mail mit einem persönlichen Link. Dort liest sie die Frage und antwortet, auf Wunsch mit Anlagen (PDF, JPEG, PNG). Zweck, Rechtsgrundlage, Betroffene und Empfänger wie V-06. Zusätzliche Datenarten: Adresse, an die der Link ging (Nachweis der Zustellung), Zeitpunkt, Text der Antwort, hochgeladene Anlagen. Aufbewahrung: Antwort und Zustellnachweis wie der Antrag (V-06); die Anlagen sind Dokumente der Art „Förderantrag“ und folgen deren Frist. Der Link gilt Vereinsparameter-Tage (Vorgabe 60) nach der Rückfrage und für genau eine Antwort; er zeigt nichts außer dieser Rückfrage. Der E-Mail-Anbieter des Vereins ist Auftragsverarbeiter für den Versand (V-07).
