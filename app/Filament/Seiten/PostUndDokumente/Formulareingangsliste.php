@@ -31,7 +31,10 @@ use App\Mitglieder\Mitgliedsarten;
 use App\Models\Partner;
 use App\Partner\Dublettensuche;
 use App\Protokoll\Erfassung;
+use App\Schnittstellen\Beschlussuebernahme;
+use App\Schnittstellen\Foerderantragsformat;
 use App\Support\Anzeige;
+use App\Support\Iban;
 use App\Support\Suche\Suchmuster;
 use App\Zugang\Recht;
 use Filament\Actions\Action;
@@ -119,7 +122,9 @@ final class Formulareingangsliste extends Listenseite
             ->columns([
                 TextColumn::make('bestaetigt_am')->label('Eingang')
                     ->formatStateUsing(fn (string $state): string => date('d.m.Y H:i', (int) strtotime($state))),
-                TextColumn::make('art')->label('Formular')->formatStateUsing(fn (string $state): string => Formulareingaenge::bezeichnung($state)),
+                TextColumn::make('art')->label('Formular')->formatStateUsing(fn (string $state): string => Formulareingaenge::bezeichnung($state))
+                    // Bewilligte Förderanträge der Förderideen-Plattform (13.3, 2.12.2026)
+                    ->description(fn (array $record): ?string => $record['quelle'] === null ? null : 'bewilligt, über „'.$record['quelle'].'“ (Nr. '.$record['externe_id'].')'),
                 TextColumn::make('titel')->label('Titel')->wrap()->placeholder('–')
                     ->description(fn (array $record): string => $record['dokument_titel']
                         .((int) $record['anlagen_anzahl'] > 0 ? ' · '.$record['anlagen_anzahl'].' '.((int) $record['anlagen_anzahl'] === 1 ? 'Anlage' : 'Anlagen') : '')),
@@ -148,7 +153,7 @@ final class Formulareingangsliste extends Listenseite
                     ->visible(fn (array $record): bool => $record['version_id'] !== null)
                     ->url(fn (array $record): string => route('filament.verwaltung.dokument.herunterladen', ['version' => $record['version_id']])),
                 Action::make('antrag')->label('Als Antrag übernehmen')->icon('heroicon-o-document-plus')->iconButton()->color('success')
-                    ->visible(fn (array $record): bool => $record['status'] === 'bestaetigt' && $record['art'] === Foerderantragsformular::ART)
+                    ->visible(fn (array $record): bool => $record['status'] === 'bestaetigt' && $record['art'] === Foerderantragsformular::ART && $record['quelle'] === null)
                     ->recht($bearbeiten, sonst: 'Antrag anlegen; der Eingang ändert von selbst nichts')
                     ->modalWidth(Dialogbreite::SCHMAL)->modalSubmitActionLabel('Antrag anlegen')
                     ->modalDescription('Der Antragsteller wird aus den Angaben neu angelegt oder mit einem Partner verknüpft, den es schon gibt. Prüfe vorher, ob es ihn schon gibt (Dublette).')
@@ -164,6 +169,30 @@ final class Formulareingangsliste extends Listenseite
                             );
                         })) {
                             Notification::make()->success()->title('Antrag angelegt')->send();
+                            $this->redirect(Antragsakte::getUrl(['antrag' => $antragId]));
+                        }
+                    }),
+                // Bewilligter Antrag der Förderideen-Plattform: Antrag mit Beschluss in einem Schritt (13.3, 13.6; 2.12.2026)
+                Action::make('beschluss')->label('Mit Beschluss übernehmen')->icon('heroicon-o-document-check')->iconButton()->color('success')
+                    ->visible(fn (array $record): bool => $record['status'] === 'bestaetigt' && $record['quelle'] !== null)
+                    ->recht($bearbeiten, sonst: 'Antrag und Beschluss anlegen; der Eingang ändert von selbst nichts')
+                    ->modalHeading('Bewilligten Förderantrag übernehmen')->modalWidth(Dialogbreite::NORMAL)->modalSubmitActionLabel('Antrag mit Beschluss anlegen')
+                    ->modalDescription('Der Vorstand hat auf der Plattform schon entschieden. Fundus legt Antragsteller, Antrag und Beschluss an; danach geht es wie gewohnt mit Zusage und Auszahlung weiter.')
+                    ->schema(fn (array $record): array => self::beschlussFormular($record))
+                    ->vorbelegen(fn (array $record): array => self::beschlussVorgaben($record))
+                    ->action(function (array $data, array $record): void {
+                        $antragId = null;
+                        if ($this->regelnBeachten(function () use ($data, $record, &$antragId): void {
+                            $antragId = app(Beschlussuebernahme::class)->uebernehmen(
+                                (int) $record['id'],
+                                $data['antragsteller_art'] === 'vorhanden' ? (int) $data['partner_id'] : null,
+                                (string) $data['empfaengerart'],
+                                ($data['empfaenger'] ?? 'antragsteller') === 'anderer' ? (int) $data['zahlungsempfaenger_id'] : null,
+                                (bool) ($data['bankverbindung'] ?? false),
+                                (bool) ($data['regel'] ?? false),
+                            );
+                        })) {
+                            Notification::make()->success()->title('Antrag mit Beschluss angelegt')->send();
                             $this->redirect(Antragsakte::getUrl(['antrag' => $antragId]));
                         }
                     }),
@@ -387,6 +416,100 @@ final class Formulareingangsliste extends Listenseite
         ];
     }
 
+    /**
+     * Übernahme eines bewilligten Antrags aus der Schnittstelle: oben, was beschlossen ist und wohin das Geld geht,
+     * mit den Hinweisen; darunter Antragsteller, Empfängerart, Zahlungsempfänger und die Bankverbindung.
+     *
+     * @param  array<string, mixed>  $record
+     * @return list<Component|Field>
+     */
+    private static function beschlussFormular(array $record): array
+    {
+        $uebernahme = app(Beschlussuebernahme::class);
+        $a = $uebernahme->angaben((int) $record['id']);
+        $regel = $uebernahme->regelVerletzt($a);
+        $ueberweisung = ($a['auszahlung_weg'] ?? '') === 'ueberweisung';
+        $vorhanden = fn (Get $get): bool => $get('antragsteller_art') === 'vorhanden';
+        $anderer = fn (Get $get): bool => $get('empfaenger') === 'anderer';
+
+        return [
+            Html::make(fn (): HtmlString => self::beschlussZusammenfassung($a, $uebernahme->hinweise($a)))->columnSpanFull(),
+            Grid::make(2)->schema([
+                Radio::make('antragsteller_art')->label('Antragsteller (Schule, Fachschaft)')->inline()->live()->required()
+                    ->options(['neu' => 'neu anlegen', 'vorhanden' => 'schon in Fundus']),
+                Select::make('empfaengerart')->label('Empfängerart')->required()->options(Antraege::EMPFAENGERART)
+                    ->erlaeuterung('Wohin Geld fließen darf, regelt das Gemeinnützigkeitsrecht.'),
+                Auswahlfeld::partner('partner_id', 'Antragsteller suchen')->required($vorhanden)->visible($vorhanden),
+            ]),
+            ...($ueberweisung ? [
+                Grid::make(2)->schema([
+                    Radio::make('empfaenger')->label('Das Geld bekommt')->inline()->live()->required()
+                        ->options(['antragsteller' => 'der Antragsteller', 'anderer' => 'ein anderer Partner']),
+                    Auswahlfeld::partner('zahlungsempfaenger_id', 'Zahlungsempfänger suchen (z. B. Schulträger)')->required($anderer)->visible($anderer),
+                ]),
+                Toggle::make('bankverbindung')->label('Konto '.Iban::gekuerzt($a['iban'] ?? '').' ('.($a['kontoinhaber'] ?? '').') als Bankverbindung des Empfängers anlegen')
+                    ->disabled(Rechtehinweis::fehlt(Recht::BankverbindungMitgliedAendern))
+                    ->erlaeuterung('Bitte vorher prüfen, ob das Konto wirklich dem Empfänger gehört: Eine untergeschobene IBAN ist der übliche Betrugsweg. Gibt es das Konto beim Empfänger schon, legt Fundus nichts doppelt an. Dafür braucht es das Recht „Bankverbindung eines Mitglieds ändern“; ohne legt die Kasse es bei der Auszahlung an.'),
+            ] : []),
+            ...($regel === null ? [] : [
+                Checkbox::make('regel')->label('Der Beschluss gilt trotzdem (z. B. weil die Satzung es erlaubt)')->accepted()
+                    ->erlaeuterung('Der Hinweis und diese Bestätigung stehen im Beschluss.'),
+            ]),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $record
+     * @return array<string, mixed>
+     */
+    private static function beschlussVorgaben(array $record): array
+    {
+        $a = app(Beschlussuebernahme::class)->angaben((int) $record['id']);
+        // Gibt es die Organisation unter genau diesem Namen schon, schlägt Fundus sie vor (der Mensch prüft)
+        $partner = DB::table('organisationsname')->whereRaw('lower(name) = lower(?)', [$a['organisation']])
+            ->whereRaw('gueltig @> current_date')->distinct()->pluck('partner_id');
+
+        return [
+            'antragsteller_art' => $partner->count() === 1 ? 'vorhanden' : 'neu',
+            'partner_id' => $partner->count() === 1 ? $partner->first() : null,
+            'empfaengerart' => $a['empfaengerart'],
+            'empfaenger' => 'antragsteller',
+            'bankverbindung' => false,
+        ];
+    }
+
+    /**
+     * @param  array<string, string>  $a
+     * @param  list<string>  $hinweise
+     */
+    private static function beschlussZusammenfassung(array $a, array $hinweise): HtmlString
+    {
+        $zeilen = [
+            'Vorhaben' => $a['titel'].' ('.$a['organisation'].')',
+            'Ansprechperson' => $a['vorname'].' '.$a['nachname'].', '.(Foerderantragsformat::ROLLE[$a['rolle']] ?? $a['rolle']).', '.$a['email'],
+            'Beschluss' => ($a['beschluss_ergebnis'] === 'teilbewilligt' ? 'teilbewilligt: ' : 'bewilligt: ').Anzeige::euro($a['beschluss_betrag'])
+                .' (beantragt '.Anzeige::euro($a['betrag']).'), '.(Foerderantragsformat::VERFAHREN[$a['beschluss_verfahren']] ?? '').' am '.Anzeige::datum($a['beschluss_am']),
+            'Stimmen' => "{$a['stimmen_ja']} Ja, {$a['stimmen_nein']} Nein, {$a['stimmen_enthaltung']} Enthaltung von {$a['stimmberechtigt']}",
+            'Auszahlung' => ($a['auszahlung_weg'] === 'ueberweisung'
+                ? 'Überweisung an '.($a['kontoinhaber'] ?? '?').', '.Iban::gekuerzt($a['iban'] ?? '').(isset($a['verwendungszweck']) ? ', Zweck: '.$a['verwendungszweck'] : '')
+                : Foerderantragsformat::AUSZAHLUNG['sachfoerderung']),
+        ];
+        if (isset($a['auflagen'])) {
+            $zeilen['Auflagen'] = $a['auflagen'];
+        }
+        $html = '<dl class="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1 text-sm">';
+        foreach ($zeilen as $name => $wert) {
+            $html .= '<dt class="font-medium">'.e($name).'</dt><dd class="whitespace-pre-line">'.e($wert).'</dd>';
+        }
+        $html .= '</dl>';
+        if ($hinweise !== []) {
+            $html .= '<div class="fu-dublette mt-3" role="status"><div class="fu-dublette-titel">Bitte prüfen:</div><ul>'
+                .implode('', array_map(fn (string $h): string => '<li>'.e($h).'</li>', $hinweise)).'</ul></div>';
+        }
+
+        return new HtmlString($html);
+    }
+
     /** @param  array<string, mixed>  $angaben */
     private static function angabenAnzeige(array $angaben): HtmlString
     {
@@ -395,11 +518,24 @@ final class Formulareingangsliste extends Listenseite
             'antragsart_id' => 'Antragsart', 'titel' => 'Titel', 'beschreibung' => 'Beschreibung', 'zielgruppe' => 'Zielgruppe',
             'zeitraum_ab' => 'Vorhaben von', 'zeitraum_bis' => 'Vorhaben bis', 'betrag' => 'Betrag (€)', 'finanzierungsplan' => 'Finanzierungsplan',
             'geburtsdatum' => 'Geburtsdatum', 'mitgliedsart_id' => 'Mitgliedsart', 'jahresbeitrag' => 'Gewünschter Jahresbeitrag (€)', 'mandat' => 'SEPA-Mandat erteilt',
-            'erklaerung' => 'Bestätigte Erklärung', 'spendenzweck' => 'Wofür', 'bescheinigung' => 'Zuwendungsbestätigung gewünscht', 'personen' => 'Personen', 'veranstaltung_id' => 'Veranstaltung'];
+            'erklaerung' => 'Bestätigte Erklärung', 'spendenzweck' => 'Wofür', 'bescheinigung' => 'Zuwendungsbestätigung gewünscht', 'personen' => 'Personen', 'veranstaltung_id' => 'Veranstaltung',
+            // Schnittstelle für bewilligte Förderanträge (13.3)
+            'externe_id' => 'Nummer der Plattform', 'rolle' => 'Rolle', 'empfaengerart' => 'Empfängerart', 'eingegangen_am' => 'Eingegangen am', 'kosten_gesamt' => 'Gesamtkosten (€)',
+            'beschluss_ergebnis' => 'Beschluss', 'beschluss_betrag' => 'Bewilligt (€)', 'beschluss_am' => 'Beschlossen am', 'beschluss_verfahren' => 'Verfahren',
+            'stimmen_ja' => 'Ja', 'stimmen_nein' => 'Nein', 'stimmen_enthaltung' => 'Enthaltung', 'stimmberechtigt' => 'Stimmberechtigt',
+            'auflagen' => 'Auflagen', 'frist_verwendungsnachweis' => 'Verwendungsnachweis bis', 'auszahlung_weg' => 'Auszahlung', 'kontoinhaber' => 'Kontoinhaber',
+            'iban' => 'IBAN', 'bic' => 'BIC', 'verwendungszweck' => 'Verwendungszweck', 'link' => 'Link zur Plattform'];
         $html = '<dl class="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1 text-sm">';
         foreach ($namen as $feld => $name) {
             if (isset($angaben[$feld])) {
                 $wert = (string) $angaben[$feld];
+                if ($feld === 'iban') {
+                    // Gekürzt wie in jeder Liste; die volle IBAN braucht nur die Übernahme
+                    $wert = Iban::gekuerzt(Iban::entschluesseln($wert));
+                }
+                if ($feld === 'auszahlung_weg') {
+                    $wert = Foerderantragsformat::AUSZAHLUNG[$wert] ?? $wert;
+                }
                 if ($feld === 'bescheinigung') {
                     $wert = 'ja';
                 }
@@ -454,17 +590,17 @@ final class Formulareingangsliste extends Listenseite
         $werte = $arten;
         // Suchsprache (V14); früher überschrieb die Suche hier die Bindungen der Formulararten
         if (($muster = Suchmuster::aus($search)) !== null) {
-            [$sql, $b] = $muster->sql(['e.email', 'd.titel', "concat_ws(' ', e.angaben->>'vorname', e.angaben->>'nachname')"]);
+            [$sql, $b] = $muster->sql(['e.email', 'd.titel', 'e.externe_id', "concat_ws(' ', e.angaben->>'vorname', e.angaben->>'nachname')"]);
             $bedingungen[] = $sql;
             array_push($werte, ...$b);
         }
 
         return array_values(DB::select(
-            "select e.id, e.art, e.email, e.status, e.bestaetigt_am::text as bestaetigt_am, e.erledigt_am, e.erledigt_von, e.abgelehnt_grund, e.angaben::text as angaben, e.antrag_id,
+            "select e.id, e.art, e.email, e.status, e.externe_id, s.bezeichnung as quelle, e.bestaetigt_am::text as bestaetigt_am, e.erledigt_am, e.erledigt_von, e.abgelehnt_grund, e.angaben::text as angaben, e.antrag_id,
                     d.titel as dokument_titel, coalesce(e.angaben->>'titel', nullif(concat_ws(' ', e.angaben->>'vorname', e.angaben->>'nachname'), '')) as titel,
                     (select max(v.id) from dokument_version v where v.dokument_id = e.dokument_id) as version_id,
                     (select count(*) from formulareingang_anlage a where a.eingang_id = e.id) as anlagen_anzahl
-               from formulareingang e left join dokument d on d.id = e.dokument_id
+               from formulareingang e left join dokument d on d.id = e.dokument_id left join schnittstelle s on s.id = e.schnittstelle_id
               where ".implode(' and ', $bedingungen).'
               order by e.bestaetigt_am desc, e.id desc',
             $werte,

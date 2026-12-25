@@ -13,4 +13,6 @@ enum Quelle: string
     case Import = 'Import';
     case Konsole = 'Konsole';
     case System = 'System';
+    // eine fremde Anwendung mit eigenem Token, z. B. die Förderideen-Plattform (13.3)
+    case Schnittstelle = 'Schnittstelle';
 }

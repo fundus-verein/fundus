@@ -71,6 +71,9 @@ use App\Projekte\Projekte;
 use App\Regelwerke\Regelwerke;
 use App\Ruecklagen\Ruecklagen;
 use App\Ruecklagen\Ruecklagenart;
+use App\Schnittstellen\Foerderantragseingang;
+use App\Schnittstellen\Foerderantragsformat;
+use App\Schnittstellen\Schnittstellen;
 use App\Spenden\Spenden;
 use App\Support\Gueltigkeit\Rueckwirkung;
 use App\Support\Protokoll\Aenderungsart;
@@ -284,6 +287,10 @@ final class HandbuchDatenSeeder extends Seeder
             // Ganz am Ende, damit das Adressverzeichnis alle Anschriften der übrigen Beispiele kennt
             if (! DB::table('adressabgleich_lauf')->exists()) {
                 $this->adressabgleich();
+            }
+            // Danach, damit die Nummern der übrigen Dokumente gleich bleiben
+            if (! DB::table('schnittstelle')->exists()) {
+                $this->schnittstelle();
             }
         });
     }
@@ -1586,6 +1593,38 @@ final class HandbuchDatenSeeder extends Seeder
             }
         });
         $this->melden('Handbuch: Rollen Lehrer/in und Schüler/in, Ordnungsklasse „Sommerfest 2027“.');
+    }
+
+    /**
+     * Schnittstelle der Förderideen-Plattform mit einem bewilligten Antrag im Eingangskorb (Fachkonzept 13.3; Bilder
+     * „Verwaltung › Schnittstellen“ und „Post › Formulare: mit Beschluss übernehmen“). Der Antrag kommt wirklich durch
+     * die Schnittstelle, nur ohne HTTP.
+     */
+    private function schnittstelle(): void
+    {
+        $id = $this->als('admin', fn (): int => app(Schnittstellen::class)->anlegen('Förderideen-Plattform', erlaubteAdressen: ['203.0.113.0/24']));
+        $schnittstelle = DB::table('schnittstelle')->where('id', $id)->first() ?? throw new \RuntimeException('Schnittstelle fehlt');
+        [$status] = app(Foerderantragseingang::class)->einreichen($schnittstelle, [
+            'schema' => Foerderantragsformat::SCHEMA,
+            'externe_id' => '2026-K7M2-Q4TX',
+            'antragsart' => 'sachfoerderung',
+            'titel' => 'Zwei Mikroskope für die Biologie-AG',
+            'beschreibung' => 'Zwei zusätzliche Mikroskope, damit in der Biologie-AG und im Unterricht mehr Gruppen gleichzeitig arbeiten können.',
+            'begruendung' => 'Die AG ist auf 24 Kinder gewachsen; ein Mikroskop reicht nicht mehr.',
+            'eingegangen_am' => now()->subDays(20)->toDateString(),
+            'link' => 'https://ideen.example.org/antrag/2026-K7M2-Q4TX',
+            'antragsteller' => ['name' => 'Beispiel-Gymnasium, Fachschaft Biologie', 'empfaengerart' => 'koerperschaft', 'ort' => 'Mannheim'],
+            'ansprechpartner' => ['vorname' => 'Miriam', 'nachname' => 'Lehmann', 'email' => 'miriam.lehmann@example.org', 'rolle' => 'lehrkraft'],
+            'betrag_beantragt' => '1240.00',
+            'beschluss' => ['ergebnis' => 'bewilligt', 'betrag' => '1240.00', 'gefasst_am' => now()->subDays(2)->toDateString(), 'verfahren' => 'umlauf',
+                'stimmen' => ['ja' => 2, 'nein' => 0, 'enthaltung' => 1, 'stimmberechtigt' => 3]],
+            'auszahlung' => ['weg' => 'ueberweisung', 'kontoinhaber' => 'Stadt Mannheim', 'iban' => self::iban(901), 'verwendungszweck' => 'Beispiel-Gymnasium Biologie'],
+        ], []);
+        if ($status !== 201) {
+            throw new \RuntimeException("Förderantrag über die Schnittstelle abgewiesen ($status)");
+        }
+        app(Schnittstellen::class)->benutzt($id, '203.0.113.5');
+        $this->melden('Handbuch: Schnittstelle Förderideen-Plattform mit einem bewilligten Antrag im Eingangskorb.');
     }
 
     /**
