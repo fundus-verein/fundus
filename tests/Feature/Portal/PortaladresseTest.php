@@ -14,6 +14,7 @@ use App\Vereinsparameter\Vereinsparameter;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
@@ -44,10 +45,14 @@ final class PortaladresseTest extends TestCase
     {
         $vorher = ['APP_URL' => getenv('APP_URL'), 'PORTAL_URL' => getenv('PORTAL_URL')];
         self::umgebung(['APP_URL' => self::VERWALTUNG, 'PORTAL_URL' => self::PORTAL]);
+        // Laravel merkt sich je Prozess, welche Variablen aus der .env kamen, und überschreibt genau die beim nächsten
+        // Start wieder. Mit einem frischen Speicher gelten sie als von außen gesetzt und bleiben stehen.
+        Env::enablePutenv();
         try {
             return parent::createApplication();
         } finally {
             self::umgebung($vorher);
+            Env::enablePutenv();
         }
     }
 
