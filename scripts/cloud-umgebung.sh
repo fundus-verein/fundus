@@ -91,14 +91,21 @@ systempakete() {
     apt-get update -qq
     # Werkzeuge der Tests wie in der CI: Poppler, qpdf, Tesseract (deutsch), Schrift, zstd (Adressverzeichnis), tiff2pdf
     DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-        postgresql-18 poppler-utils qpdf tesseract-ocr tesseract-ocr-deu fonts-dejavu-core zstd libtiff-tools >/dev/null
+        postgresql-18 poppler-utils qpdf tesseract-ocr tesseract-ocr-deu fonts-dejavu-core zstd libtiff-tools locales >/dev/null
+    cluster_anlegen
+}
+
+# Sortierung und JIT wie im Image postgres:18 (CI, Server): Mit C.UTF-8 stand „=Formel“ vor „Export“ und Umlaute hinter z,
+# und ListenexportTest war nur in der Cloud rot (25.12.2026)
+cluster_anlegen() {
+    locale -a | grep -qix 'en_US.utf8' || locale-gen en_US.UTF-8 >/dev/null
     # Ein vorinstallierter, leerer Cluster einer älteren Version belegt sonst Port 5432
     for alt in $(pg_lsclusters -h | awk '$1 != 18 {print $1"/"$2}'); do
         pg_dropcluster --stop "${alt%/*}" "${alt#*/}"
     done
     if ! pg_lsclusters -h | grep -q '^18 main'; then
-        pg_createcluster 18 main --port 5432 --encoding UTF8 --locale C.UTF-8 -- --auth-local=trust --auth-host=scram-sha-256 >/dev/null
-        printf 'fsync = off\nsynchronous_commit = off\nfull_page_writes = off\n' > /etc/postgresql/18/main/conf.d/fundus-test.conf
+        pg_createcluster 18 main --port 5432 --encoding UTF8 --locale en_US.UTF-8 -- --auth-local=trust --auth-host=scram-sha-256 >/dev/null
+        printf 'fsync = off\nsynchronous_commit = off\nfull_page_writes = off\njit = off\n' > /etc/postgresql/18/main/conf.d/fundus-test.conf
     fi
 }
 
@@ -108,6 +115,16 @@ postgres_starten() {
     su postgres -c "psql -q -c \"ALTER USER postgres PASSWORD 'postgres'\""
     su postgres -c "psql -tAc \"SELECT 1 FROM pg_database WHERE datname = 'fundus'\"" | grep -q 1 \
         || su postgres -c "psql -q -c 'CREATE DATABASE fundus'"
+}
+
+# Ältere Abbilder haben noch einen Cluster mit C.UTF-8. Die Sortierung lässt sich nicht umstellen, nur neu anlegen; darin
+# liegen ausschließlich Testdaten. Ist der Cluster nicht erreichbar (leere Antwort), bleibt er stehen.
+sortierung_nachziehen() {
+    local sortierung
+    sortierung=$(su postgres -c "psql -tAc \"SELECT datcollate FROM pg_database WHERE datname = 'template1'\"" 2>/dev/null)
+    case "$sortierung" in ''|en_US.*) return 1 ;; esac
+    pg_dropcluster --stop 18 main && cluster_anlegen && postgres_starten
+    vergessen datenbank
 }
 
 # --- Typst (Briefe, E-14) ---------------------------------------------------
@@ -160,6 +177,7 @@ if [ "$modus" = "--sitzung" ]; then
     ergebnis() { [ -f "$stand/$1" ] || echo " (GESCHEITERT, siehe /tmp/fundus-cloud-sitzung.log)"; }
     command -v php8.4 >/dev/null || { php84; nachgeholt+=("PHP 8.4"); }
     postgres_starten >/dev/null 2>&1
+    sortierung_nachziehen >/dev/null 2>&1 && nachgeholt+=("Sortierung der Datenbank")
     # tiff2pdf kam am 4.12.2026 dazu; ältere Abbilder haben es noch nicht
     command -v tiff2pdf >/dev/null || { DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends libtiff-tools >/dev/null 2>&1; nachgeholt+=("tiff2pdf"); }
     [ -f .env ] || { env_datei; nachgeholt+=(".env"); }
