@@ -1408,6 +1408,8 @@ Regeln in der Datenbank:
 
 Förderanträge, auch von Nichtmitgliedern (13.1), intern bearbeitet bis zur Entscheidung (13.4 bis 13.6). Alles außer Betreuer und Empfängerart ist Ereignis oder unveränderlicher Anker: Die Anwendung darf nur **anfügen**, korrigiert wird durch einen neuen Eintrag (neue Version, neuer Status, neue Notiz). Dienst: `App\Antraege\Antraege`, Oberfläche Vorstand & Anträge › Anträge und Antragsakte. Recht „Anträge bearbeiten“ (Migration `2026_11_22_120100_recht_antraege_bearbeiten`).
 
+**Übernahme beim Update:** `antrag_ohne_zustand` ersetzt den Trigger `einmal_setzen` durch die Fassung, die Betreuer und Empfängerart zulässt, bevor sie beide Angaben aus `antrag_zustand` übernimmt. Mit dem alten Trigger bräche das Update ab, sobald es Anträge gibt.
+
 | Tabelle | Muster | Rechte `fundus_app` | Zweck |
 |---|---|---|---|
 | `antragsart` und `antragsart_zustand` | Katalog (Anker + Zustand) | anfügen / schreiben | Projektförderung, Sachförderung, Kleinförderung, Sonstiges Anliegen (Plattform-Vorgabe 13.2, ab 2000-01-01); `schluessel` fest, `bezeichnung` und `reihenfolge` mit „gilt ab“. Formular, Pflichtanlagen und Förderstufen folgen mit der Förderrichtlinie (13.9) |
@@ -1890,6 +1892,8 @@ Indizes: keine zusätzlichen; Primär- und eindeutige Schlüssel decken die Abfr
 ## Kommunikation: Briefstapel ersetzen (Fachkonzept 11.5, E-51, Migration `2027_04_04_100000_briefstapel_neu_setzen`)
 
 Bis „zur Post“ lässt sich ein Briefstapel ersetzen (Post & Dokumente › Postausgang › Briefstapel › Aktualisieren, Dienst `App\Kommunikation\Briefstapel`): **neu setzen** (dieselben Briefe, Text wie freigegeben, Briefkopf, Fußzeile und Logo von heute) oder gewählte Briefe **neu aus der Vorlage** fassen. Neu gefasste Briefe bleiben dieselbe Nachricht, brauchen aber eine neue Freigabe; die übrigen Briefe kommen sofort in einen neuen Stapel.
+
+**Übernahme beim Update:** Die Migration trägt `nachricht.eigener_text` für vorhandene Aussendungen nach. Der Prüftrigger `nachricht_bearbeiten_pruefen` kennt die Spalte dabei noch nicht, deshalb legt die Migration ihn erst nach dem Nachtragen wieder an, in derselben Transaktion. Das Änderungsprotokoll läuft mit.
 
 | Tabelle / Spalte | Muster | Rechte `fundus_app` | Zweck |
 |---|---|---|---|

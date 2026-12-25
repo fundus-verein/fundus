@@ -32,6 +32,18 @@ return new class extends Migration
                 ADD COLUMN empfaengerart text
         SQL);
 
+        // `antrag` trägt den Abschluss „Verwendungsnachweis geprüft“ (E-37, Abschluss::spalten): Dessen Trigger
+        // lässt sonst nur die Nachweis-Spalten ändern. Betreuer und Empfängerart bleiben auch danach änderbar;
+        // der Trigger prüft deshalb nur Updates, die noch etwas anderes ändern (dann wie bisher: jede andere
+        // Spalte, auch diese beiden, ist dort ein Fehler, also kein Umweg über ein gemischtes Update).
+        DB::statement('DROP TRIGGER einmal_setzen ON antrag');
+        DB::statement(<<<'SQL'
+            CREATE TRIGGER einmal_setzen BEFORE UPDATE ON antrag FOR EACH ROW
+                WHEN (to_jsonb(OLD) - 'betreuer_id' - 'empfaengerart' IS DISTINCT FROM to_jsonb(NEW) - 'betreuer_id' - 'empfaengerart')
+                EXECUTE FUNCTION einmal_setzen('nachweis_geprueft_von', 'nachweis_geprueft_am', 'nachweis_ergebnis', 'rueckforderung', 'nachweis_bemerkung')
+        SQL);
+        // Muss vor dem Übernehmen stehen: Der bisherige Trigger lehnt es ab, sobald es Anträge gibt.
+
         DB::transaction(function (): void {
             Kontext::vorgang(Aenderungsart::Softwareupdate, Quelle::System, 'Betreuer und Empfängerart direkt am Antrag');
             DB::update(<<<'SQL'
@@ -54,17 +66,6 @@ return new class extends Migration
         DB::statement("COMMENT ON COLUMN antrag.betreuer_id IS 'Antragsbetreuer (13.6), in der Regel ein Vorstandsmitglied; Verlauf im Änderungsprotokoll'");
         DB::statement("COMMENT ON COLUMN antrag.empfaengerart IS 'Pflichtangabe (13.9): koerperschaft oder einzelperson_gruppe; Verlauf im Änderungsprotokoll'");
         DB::statement('GRANT UPDATE (betreuer_id, empfaengerart) ON antrag TO '.Rechte::ANWENDUNG);
-
-        // `antrag` trägt den Abschluss „Verwendungsnachweis geprüft“ (E-37, Abschluss::spalten): Dessen Trigger
-        // lässt sonst nur die Nachweis-Spalten ändern. Betreuer und Empfängerart bleiben auch danach änderbar;
-        // der Trigger prüft deshalb nur Updates, die noch etwas anderes ändern (dann wie bisher: jede andere
-        // Spalte, auch diese beiden, ist dort ein Fehler, also kein Umweg über ein gemischtes Update).
-        DB::statement('DROP TRIGGER einmal_setzen ON antrag');
-        DB::statement(<<<'SQL'
-            CREATE TRIGGER einmal_setzen BEFORE UPDATE ON antrag FOR EACH ROW
-                WHEN (to_jsonb(OLD) - 'betreuer_id' - 'empfaengerart' IS DISTINCT FROM to_jsonb(NEW) - 'betreuer_id' - 'empfaengerart')
-                EXECUTE FUNCTION einmal_setzen('nachweis_geprueft_von', 'nachweis_geprueft_am', 'nachweis_ergebnis', 'rueckforderung', 'nachweis_bemerkung')
-        SQL);
     }
 
     public function down(): void

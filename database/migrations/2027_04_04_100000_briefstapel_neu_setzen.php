@@ -45,9 +45,13 @@ return new class extends Migration
                 ADD COLUMN eigener_text     boolean;
 
             -- Aussendungen wissen es: eigener Text je Empfänger
+            -- Die Prüfung aus 2027_03_31 kennt das neue Feld noch nicht und lehnt das Nachtragen ab, sobald es Aussendungen gibt
+            DROP TRIGGER nachricht_bearbeiten_pruefen ON nachricht;
             UPDATE nachricht n SET eigener_text = (e.eigener_text IS NOT NULL)
               FROM aussendung_empfaenger e
              WHERE n.aussendung_id = e.aussendung_id AND n.partner_id = e.partner_id;
+            CREATE TRIGGER nachricht_bearbeiten_pruefen BEFORE UPDATE ON nachricht
+                FOR EACH ROW EXECUTE FUNCTION pruefe_nachricht_bearbeiten();
 
             ALTER TABLE briefstapel
                 ADD COLUMN ersetzt_am    timestamptz,
