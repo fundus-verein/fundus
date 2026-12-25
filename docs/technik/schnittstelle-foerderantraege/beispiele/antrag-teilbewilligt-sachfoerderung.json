@@ -1,0 +1,35 @@
+{
+  "schema": "fundus.foerderantrag/1",
+  "externe_id": "2026-TEIL-0002",
+  "antragsart": "projektfoerderung",
+  "titel": "Theaterfahrt der Klassen 9",
+  "beschreibung": "Busfahrt und Eintritt für zwei neunte Klassen.",
+  "eingegangen_am": "2026-11-10",
+  "antragsteller": {
+    "name": "Beispiel-Gymnasium, Fachschaft Deutsch",
+    "empfaengerart": "koerperschaft"
+  },
+  "ansprechpartner": {
+    "vorname": "Eva",
+    "nachname": "Probe",
+    "email": "eva.probe@example.org",
+    "rolle": "lehrkraft"
+  },
+  "betrag_beantragt": "900.00",
+  "beschluss": {
+    "ergebnis": "teilbewilligt",
+    "betrag": "600.00",
+    "gefasst_am": "2026-11-28",
+    "verfahren": "sitzung",
+    "stimmen": {
+      "ja": 4,
+      "nein": 1,
+      "enthaltung": 1,
+      "stimmberechtigt": 7
+    },
+    "auflagen": "Gefördert wird der Bus, nicht der Eintritt."
+  },
+  "auszahlung": {
+    "weg": "sachfoerderung"
+  }
+}

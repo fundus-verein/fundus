@@ -1873,6 +1873,20 @@ Eine eingegangene Mail geht unverändert als Anlage (.eml) mit kurzem Begleittex
 
 Die Verwaltung beantwortet eine Kontaktanfrage aus dem öffentlichen Formular aus Fundus statt mit dem eigenen Mailprogramm, an `formulareingang.email` (die Adresse, an die schon der Bestätigungslink ging), erst nach der Freigabe im Ausgang. Bis zur Migration `2027_04_27_100000_ausgehende_post_zusammenlegen` standen die Antworten in eigenen Tabellen `formulareingang_antwort` und `formulareingang_antwort_ereignis`; seitdem ist jede Antwort eine `nachricht` mit dem Zweck `kontaktantwort` (Abschnitt „Ausgehende Post in einer Struktur“).
 
+## Schnittstelle für bewilligte Förderanträge (Fachkonzept 13.3, 15.1; 2.12.2026; Migration `2027_05_10_100000_schnittstelle_foerderantraege`)
+
+Eine Förderideen-Plattform des Vereins schickt Anträge, über die der Vorstand dort schon im Umlauf entschieden hat ([Beschreibung für den Betreiber](schnittstelle-foerderantraege.md)). Sie landen als bestätigter `formulareingang` im Eingangskorb; Antrag und Beschluss entstehen erst durch einen Menschen (11.6). Dienste: `App\Schnittstellen\Schnittstellen` (Token), `Foerderantragseingang` (Annahme, Stand), `Beschlussuebernahme` (Übernahme).
+
+| Tabelle / Spalte | Muster | Rechte `fundus_app` | Zweck |
+|---|---|---|---|
+| `schnittstelle` | Anker | schreiben | Zugang einer fremden Anwendung: `bezeichnung` (eindeutig), `zweck` (zurzeit `foerderantraege`), `token` (mit Laravel Crypt verschlüsselt, damit die Verwaltung es wieder anzeigen kann), `token_hash` (SHA-256, eindeutig, darüber wird gesucht), `vorheriges_hash` und `vorheriges_bis` (das ersetzte Token gilt bis dahin weiter), `erlaubte_adressen` (`cidr[]`, leer = jede Adresse), `gesperrt_am`, `zuletzt_am`, `zuletzt_ip` |
+| `formulareingang.schnittstelle_id` | (Spalte) | wie die Tabelle | Herkunft (→ `schnittstelle`), Index `formulareingang_schnittstelle_index` (E-47) |
+| `formulareingang.externe_id` | (Spalte) | wie die Tabelle | Nummer des Antrags auf der Plattform (Buchstaben, Ziffern, `._-`, höchstens 100 Zeichen) |
+| `formulareingang.inhalt_hash` | (Spalte) | wie die Tabelle | SHA-256 über die Angaben und die Prüfsummen der Anlagen: Eine Wiederholung mit gleichem Inhalt ist harmlos, ein anderer Inhalt unter derselben Nummer wird abgewiesen |
+| `dokument.eingangsweg` | (Spalte) | wie die Tabelle | kennt zusätzlich `Schnittstelle` |
+
+Regeln in der Datenbank: `schnittstelle_vorheriges_mit_frist` (voriges Token nur mit Frist) und `schnittstelle_vorheriges_nicht_aktuell`; `formulareingang_herkunft_vollstaendig` (Schnittstelle, Nummer und Prüfsumme nur zusammen); `formulareingang_schnittstelle_nur_foerderantrag`; `formulareingang_link_oder_schnittstelle` (Eingänge über die Schnittstelle haben keinen Bestätigungslink, darum dürfen `bestaetigung_hash` und `gueltig_bis` seitdem leer sein, alle anderen haben beides); eindeutiger Teilindex `formulareingang_externe_id_eindeutig` auf `(schnittstelle_id, externe_id)` außer bei abgelehnten Eingängen (nach einer Ablehnung darf die Plattform berichtigt neu schicken); Trigger `formulareingang_herkunft_pruefen`: Herkunft und Prüfsumme ändern sich nie. Änderungsprotokoll: `token`, `token_hash` und `vorheriges_hash` sind geschützte Spalten; eine Änderung nur an `zuletzt_am`/`zuletzt_ip` (bei jedem Aufruf) erzeugt keinen Eintrag (Rauschen, wie `remember_token`). Kein `TRUNCATE`.
+
 ## Kommunikation: Briefe und Briefstapel (Fachkonzept 11.5, E-14, Migration `2026_12_05_140000_create_briefstapel`)
 
 Briefe entstehen wie E-Mails als Nachricht (Momentaufnahme). Für den Satz hält `nachricht.inhalt_satz` den Brief als Daten fest; der Briefstapel setzt daraus mit Typst eine PDF/A-2b-Datei (`App\Kommunikation\Briefstapel`, Vorlage `resources/typst/`). Oberfläche Post & Dokumente › Postausgang › Briefstapel; Recht „Rundmail an alle“. Briefkopf (Name, Kontakt, Logo) und Fußzeile (Anschrift, Bank, Register, Steuer, Vertretung) liefert `App\Kommunikation\Erscheinungsbild` aus den Vereinsparametern `verein.*` am Erstellungstag des Briefs (keine eigene Tabelle).

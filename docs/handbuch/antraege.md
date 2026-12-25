@@ -7,6 +7,7 @@ Der Förderverein fördert Vorhaben der Schule und anderer gemeinnütziger Stell
 ## Wie ein Antrag hereinkommt
 
 - **Öffentliches Formular:** Unter `/formulare/foerderantrag` füllt die antragstellende Person Titel, Beschreibung, Zeitraum, Zielgruppe, Kosten- und Finanzierungsplan und Betrag aus. Sie kann einen Entwurf speichern und später weitermachen. Nach dem Absenden bestätigt sie ihre E-Mail-Adresse über einen Link; erst dann erscheint der Antrag in Fundus. Siehe [Kapitel 12](portal.md#förderantrag).
+- **Förderideen-Plattform:** Anträge, über die der Vorstand dort schon im Umlauf entschieden hat, schickt die Plattform an Fundus. Der Antrag liegt dann im Eingangskorb **Post & Dokumente › Formulare** und wird mit **Mit Beschluss übernehmen** in einem Schritt zum bewilligten Antrag. Siehe [Förderanträge der Förderideen-Plattform](post-und-dokumente.md#förderanträge-der-förderideen-plattform).
 - **Von Hand:** Kommt ein Antrag per Brief oder E-Mail, erfasst ihn der Vorstand mit **Antrag erfassen**.
 
 ## Antragsliste

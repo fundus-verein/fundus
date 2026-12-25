@@ -230,6 +230,24 @@ E-Mails und Formulare haben keinen eigenen Reiter: Jede Mail liegt als Dokument 
 - **Anhang einordnen** (Lupe mit Blatt) steht bei einer Mail mit genau einem PDF-Anhang, meist einer Rechnung. Es öffnet gleich das Fenster [Ansehen und einordnen](#ansehen-und-einordnen) dieses Anhangs, ohne Umweg über die Mail. Ist der Anhang schon eingeordnet, heißt der Knopf **Anhang ansehen**.
 - **Formulare** zeigt, was Besucher über die [öffentlichen Formulare](portal.md#öffentliche-formulare) eingereicht und per Link bestätigt haben. Ein Eingang ändert nie von selbst etwas: Ein Mensch entscheidet, ob daraus ein Aufnahme- oder Förderantrag wird. Eine Kontaktanfrage beantwortet **Antworten** (Briefumschlag in der Zeile) gleich aus Fundus, auch wenn die Person noch kein Partner ist: Betreff „Re: …“ und Text mit Anrede und Gruß sind vorbelegt, **Vorschau** zeigt die Mail mit Vereinslogo, und **Anfrage damit erledigt** (vorgewählt) nimmt die Anfrage aus den offenen Eingängen. Die Antwort geht an die Adresse aus dem Formular und wartet wie jede Einzelnachricht im [Ausgang](#ausgang), außer bei **Sofort versenden**. Unter der Adresse steht danach, ob die Antwort im Ausgang liegt oder versendet ist. In der Ansicht „Übernommen oder abgelehnt“ nennt das **i** am Stand, wer entschieden hat, wann und bei einer Ablehnung den Grund.
 
+### Förderanträge der Förderideen-Plattform
+
+Anträge, über die der Vorstand auf der [Förderideen-Plattform](einrichtung-und-verwaltung.md#schnittstellen) schon im Umlauf entschieden hat, kommen ebenfalls unter **Formulare** an. Die Spalte **Formular** nennt dann die Plattform und ihre Antragsnummer. Übertragen werden nur bewilligte und teilbewilligte Anträge, mit Anlagen (PDF, JPG, PNG). Sie sind gleich „bestätigt“: Statt des Bestätigungslinks gilt das Sicherheitstoken der Plattform.
+
+<img src="bilder/post-formulare.png" alt="Eingangskorb Formulare mit dem Förderantrag „Zwei Mikroskope für die Biologie-AG“ der Förderideen-Plattform">
+
+**Mit Beschluss übernehmen** (Blatt mit Haken in der Zeile) legt in einem Schritt an, was sonst drei Schritte wären: Antragsteller, Antrag und Beschluss.
+
+- Oben fasst Fundus zusammen, was die Plattform geschickt hat: Antragsteller und Ansprechpartner, Beschluss mit Betrag, Verfahren und Datum, die Stimmen und den Zahlungsweg.
+- Unter **Bitte prüfen** steht, wenn etwas nicht zu Fundus passt: Die Zahl der Stimmberechtigten weicht von der Besetzung des Vorstands ab, oder das Fördervolumen reicht nicht. Verlangt der Verein für den Umlauf die Zustimmung aller (Vereinsparameter „Umlauf: alle müssen zustimmen“) und haben nicht alle zugestimmt, muss jemand mit dem Häkchen **Der Beschluss gilt trotzdem** bestätigen. Hinweis und Bestätigung stehen dann im Beschluss.
+- **Antragsteller** ist immer die Schule oder Fachschaft, nicht die Person, die den Antrag geschrieben hat. Gibt es eine Organisation mit genau diesem Namen schon, ist sie vorgewählt; sonst legt Fundus sie neu an. Den Ansprechpartner hält Fundus in einer Notiz am Antrag fest, ebenso die Nummer und den Link der Plattform.
+- **Das Geld bekommt**: der Antragsteller oder ein anderer Partner, etwa der Schulträger, dessen Konto die Plattform genannt hat.
+- **Konto als Bankverbindung anlegen** übernimmt die IBAN aus dem Antrag zum Empfänger. Vorher prüfen, ob das Konto wirklich ihm gehört. Das darf nur, wer Bankverbindungen ändern darf (Kasse); sonst bleibt der Schalter grau und die Kasse legt das Konto bei der Auszahlung an.
+
+<img src="bilder/post-formulare-beschluss.png" alt="Dialog Bewilligten Förderantrag übernehmen mit Zusammenfassung, Auswahl des Antragstellers, Empfängerart und Zahlungsempfänger">
+
+Danach öffnet sich die [Antragsakte](antraege.md) mit dem Antrag im Stand „bewilligt“; Zusage und Auszahlung laufen wie gewohnt. Die Plattform fragt den Stand selbst ab (übernommen, Zusage versandt, ausgezahlt, Verwendungsnachweis). Wird ein Eingang **abgelehnt**, etwa wegen einer falschen IBAN, erfährt die Plattform den Grund und kann den Antrag berichtigt neu schicken.
+
 ### Mails ansehen
 
 <img src="bilder/post-e-mails.png" alt="Liste E-Mails aus dem Vereinspostfach mit einer Rechnung der Druckerei, einer bestätigten Frage von Katharina Fischer, einem Rückläufer und einer Antwort von Elif Demir, je mit Ansehen, Herunterladen und Zuordnen, bei der Rechnung dazu Anhang einordnen">

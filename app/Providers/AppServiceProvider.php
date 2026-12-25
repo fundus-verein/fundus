@@ -28,6 +28,7 @@ use App\Filament\Spaltenfilter\SpaltenfilterKopf;
 use App\Filament\Tabelle\Zeilenmenue;
 use App\Filament\Tastatur;
 use App\Filament\Vorbelegung;
+use App\Formulare\Absendernetz;
 use App\Http\Middleware\Drossel;
 use App\Jobs\GesendeteMailAblegen;
 use App\Models\User;
@@ -112,6 +113,8 @@ class AppServiceProvider extends ServiceProvider
         // Öffentliche Formulare: 5 Absendungen je 10 Minuten und Absender, bei IPv6 je /64-Netz (15.4, Fuzzing 30.11.2026, F13),
         // je Formular ein eigener Zähler (Drossel)
         RateLimiter::for('formular', fn (Request $request): Limit => Limit::perMinutes(10, 5)->by(Drossel::schluessel($request)));
+        // Schnittstelle (13.3): je Absendernetz, vor der Tokenprüfung; eine Plattform schickt selten mehr als einige Anträge am Tag
+        RateLimiter::for('schnittstelle', fn (Request $request): Limit => Limit::perMinute(30)->by(Absendernetz::schluessel($request->ip())));
 
         Livewire::component('einstellungsknopf', Einstellungsknopf::class);
         Livewire::component('handbuchhilfe', Handbuchhilfe::class);

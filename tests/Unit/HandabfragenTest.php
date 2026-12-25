@@ -107,6 +107,7 @@ final class HandabfragenTest extends TestCase
         ],
         'partner_name' => [
             'Datenschutz/GesperrtePersonen.php' => 'alle Schreibweisen, auch frühere Namen, zum Unkenntlichmachen',
+            'Filament/Seiten/PostUndDokumente/Formulareingangsliste.php' => 'sucht die Organisation zu einem Namen aus der Schnittstelle, nicht den Namen eines Partners',
         ],
     ];
 

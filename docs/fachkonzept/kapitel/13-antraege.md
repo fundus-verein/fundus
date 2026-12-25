@@ -2,7 +2,7 @@
 
 > **Kurzfassung** (zum Einlesen; verbindlich ist der Text darunter)
 > - Förderanträge können auch Nichtmitglieder stellen. Antragsarten sind einstellbar.
-> - 13.3: öffentliches Formular mit E-Mail-Bestätigung und persönlichem Zugang zum eigenen Antrag.
+> - 13.3: öffentliches Formular mit E-Mail-Bestätigung und persönlichem Zugang zum eigenen Antrag; dazu eine Schnittstelle, über die eine Förderideen-Plattform des Vereins bewilligte Anträge samt Beschluss schickt.
 > - 13.4 bis 13.6: Lebenszyklus mit Rückfragen und Antragsversionen; interne Diskussion ist strukturell von der Kommunikation mit dem Antragsteller getrennt; Befangenheit; Abstimmung nach 12.3.
 > - 13.7 und 13.8: Bescheid, Auszahlung (Bankverbindung erst nach Bewilligung), Verwendungsnachweis; Fördervolumen mit Haushaltsbezug.
 > - 13.9 Vorschlag Förderrichtlinie: Stufen 300 € und 2.000 € als Regelliste (I30, I45); Empfängerart als Parameter, Beispielverein nur Körperschaften und öffentliche Hand (I40).
@@ -24,6 +24,14 @@ Alle Antragsarten nutzen dasselbe versionierte Antragsformular (12.5). Eigene Fo
 - Inhalte: Antragsteller (Person/Organisation, Ansprechpartner), Titel, Beschreibung, Zielgruppe, Zeitraum, Kosten- und Finanzierungsplan, beantragter Betrag, Anlagen, Datenschutzhinweis. Rechtsgrundlage der Bearbeitung ist der Antrag selbst, nicht eine Einwilligung (17.1). Das Formular weist darauf hin, keine Gesundheitsdaten oder andere besonders schützenswerte Angaben zu machen. Eine Einwilligung wird nur für Zusätzliches eingeholt, z. B. die Veröffentlichung des geförderten Vorhabens mit Namen.
 - Zwischenspeichern als Entwurf möglich.
 - Antragsteller wird als Person angelegt bzw. mit vorhandener Person verknüpft (Dublettenprüfung).
+
+**Zweiter Eingangsweg: Förderideen-Plattform** (2.12.2026). Eine Webseite, die der Verein selbst betreibt, sammelt Förderideen von Schülerinnen, Schülern und Lehrkräften; der Vorstand stimmt dort im Umlauf ab. Diese Abstimmung ist der verbindliche Beschluss. Fundus bildet sie nicht nach, sondern übernimmt das Ergebnis.
+- **Was kommt:** Die Plattform schickt über eine Schnittstelle (15.1) **nur bewilligte und teilbewilligte** Anträge, mit Beschluss (Datum, Verfahren, Stimmenzahlen), Zahlungsweg (Überweisung mit Kontoinhaber und IBAN oder Sachförderung) und Anlagen (PDF, JPG, PNG).
+- **Antragsteller ist immer die Schule oder Fachschaft** (Organisation), dazu eine erwachsene Ansprechperson (Lehrkraft, Schulleitung, Eltern, sonstige). Schülerdaten kommen nicht nach Fundus.
+- **Ein Mensch übernimmt:** Der Eingang liegt bestätigt im Eingangskorb (Post & Dokumente › Formulare) und ändert nichts von selbst (11.6). „Mit Beschluss übernehmen“ legt in einem Schritt Antragsteller, Antrag (bewilligt bzw. teilbewilligt) und den Beschluss des Vorstands an, auf Wunsch auch die Bankverbindung des Empfängers (13.7).
+- **Prüfungen dabei:** die Umlaufregel des Vereins (Vereinsparameter `abstimmung.umlauf_alle_zustimmen`, § 32 Abs. 3 BGB) oder die Mehrheitsregel, die Zahl der Stimmberechtigten gegen die Besetzung des Vorstands und das Fördervolumen. Reichen die Stimmen nach den Regeln des Vereins nicht, muss die übernehmende Person das ausdrücklich bestätigen; der Hinweis steht dann im Beschluss.
+- **Rückmeldung:** Die Plattform fragt den Stand selbst ab (eingegangen, übernommen, Zusage versandt, ausgezahlt, Verwendungsnachweis, abgewiesen mit Grund). Fundus ruft die Plattform nie auf. Nach einer Ablehnung, z. B. wegen einer falschen IBAN, darf sie den Antrag berichtigt neu schicken.
+- Format und Fehlermeldungen: `docs/technik/schnittstelle-foerderantraege.md`.
 
 ### 13.4 Lebenszyklus eines Antrags
 
@@ -58,7 +66,7 @@ Das ist der Kern der Zusammenarbeit mit Externen:
 
 ### 13.7 Bescheid, Auszahlung, Verwendungsnachweis
 - Bescheid (Zusage/Ablehnung) aus Vorlage, mit Auflagen und Frist für den Verwendungsnachweis; Versand übers Portal und per E-Mail.
-- Bankverbindung für die Auszahlung wird erst nach Bewilligung abgefragt (Datensparsamkeit). Sie wird als Bankverbindung des Empfängers geführt (5.4.4).
+- Bankverbindung für die Auszahlung wird erst nach Bewilligung abgefragt (Datensparsamkeit). Sie wird als Bankverbindung des Empfängers geführt (5.4.4). Bei Anträgen der Förderideen-Plattform (13.3) kommt sie schon mit dem bewilligten Antrag; angelegt wird sie erst, wenn jemand mit dem Recht „Bankverbindung eines Mitglieds ändern“ sie geprüft hat (Schutz vor untergeschobenen Konten).
 - Auszahlung erfassen (Datum, Betrag, Weg). Fundus überweist nicht selbst. Weg „per Überweisungsdatei“: Die Auszahlung verweist auf eine Bankverbindung des Empfängers (Antragsteller oder ein anderer Partner, z. B. der Schulträger; fehlt sie, wird sie im Auszahlungsdialog angelegt). Nach der Freigabe (I63) steht sie mit Auslagen und Guthaben-Rückzahlungen in der Überweisungsdatei der Kasse (10.13), Verwendungszweck mit der Antragsnummer. Weg „von Hand“: Überweisung im Online-Banking wie bisher. Die Auszahlung kopiert die IBAN nicht: Sie ist unveränderlich, die Bankverbindung dagegen folgt den Löschregeln der Bankdaten (17.4).
 - Buchen: Den Kontoumsatz bucht die Kasse an der Auszahlung („Buchen …“) oder im Buchen-Dialog der Kontoumsätze; Fundus erkennt die Auszahlung an Betrag und Antragsnummer oder IBAN und belegt Buchungstext, Projekt (das Projekt, dessen Beschluss die Bewilligung ist, 5.4.11) und die Kategorie der letzten Förderung vor. Die Buchung wird an der Auszahlung vermerkt (einmal, erst nach der Freigabe; E-37).
 - Verwendungsnachweis: Antragsteller lädt Belege/Bericht hoch; Prüfung durch Antragsbetreuer; ggf. Rückforderung.

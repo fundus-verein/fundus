@@ -153,6 +153,7 @@ final class Handbuch
         Seiten\Berichte\Pruefunterlagenseite::class => 'berichte#unterlagen',
         Seiten\Verwaltung\Rollen::class => 'einrichtung-und-verwaltung#benutzer-und-rollen',
         Seiten\Verwaltung\Rechte::class => 'einrichtung-und-verwaltung#rechte',
+        Seiten\Verwaltung\Schnittstellenliste::class => 'einrichtung-und-verwaltung#schnittstellen',
         Seiten\Verwaltung\Aenderungsprotokoll::class => 'einrichtung-und-verwaltung#änderungsprotokoll',
         Seiten\Verwaltung\Anmeldeprotokoll::class => 'einrichtung-und-verwaltung#anmeldeprotokoll',
         Seiten\Mitglieder\Namensantragsliste::class => 'portal#meine-mitgliedschaft',

@@ -1,0 +1,36 @@
+{
+  "schema": "fundus.foerderantrag/1",
+  "externe_id": "2026-MINI-0001",
+  "antragsart": "kleinfoerderung",
+  "titel": "Bälle für die Pausenkiste",
+  "beschreibung": "Zehn Fußbälle und fünf Basketbälle für die Pausenausleihe.",
+  "eingegangen_am": "2026-11-25",
+  "antragsteller": {
+    "name": "Beispiel-Grundschule",
+    "empfaengerart": "koerperschaft"
+  },
+  "ansprechpartner": {
+    "vorname": "Tom",
+    "nachname": "Muster",
+    "email": "tom.muster@example.org",
+    "rolle": "schulleitung"
+  },
+  "betrag_beantragt": "180.00",
+  "beschluss": {
+    "ergebnis": "bewilligt",
+    "betrag": "180.00",
+    "gefasst_am": "2026-11-30",
+    "verfahren": "umlauf",
+    "stimmen": {
+      "ja": 6,
+      "nein": 0,
+      "enthaltung": 0,
+      "stimmberechtigt": 6
+    }
+  },
+  "auszahlung": {
+    "weg": "ueberweisung",
+    "kontoinhaber": "Stadt Mannheim",
+    "iban": "DE89370400440532013000"
+  }
+}

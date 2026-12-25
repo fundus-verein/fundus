@@ -4,6 +4,13 @@ Was sich von Fassung zu Fassung geändert hat, neueste oben. Für die Arbeit bra
 
 Den früheren Wortlaut der mit v1.55 aufgelösten Nachträge zeigt [nachtraege-bis-v1.54.md](nachtraege-bis-v1.54.md).
 
+### Änderungen gegenüber v1.58
+**Schnittstelle für bewilligte Förderanträge, gebaut.** Eine Förderideen-Plattform des Vereins schickt bewilligte Anträge samt Beschluss an Fundus.
+- 13.3, 13.7: zweiter Eingangsweg, Übernahme mit Beschluss in einem Schritt, Prüfungen, Bankverbindung erst nach Prüfung.
+- 15.1: Schnittstelle mit Sicherheitstoken je Quelle.
+- 4.3, 5.4.0, 11.6, 19.2: Recht, Entität Schnittstelle, Eingangsweg, Reiter Schnittstellen.
+- 17.6, 21.3 (O23): Plattform als eigene Verarbeitung; offene Aufgaben des Vereins.
+
 ### Änderungen gegenüber v1.57
 **Umzug ins Repository.** Keine fachliche Änderung.
 - Das Fachkonzept liegt jetzt in `docs/fachkonzept/` und wird im selben Pull Request wie der Code geändert.

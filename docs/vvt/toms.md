@@ -424,6 +424,21 @@ Legende: ✅ umgesetzt · 🔨 im Bau · 📋 geplant
 | Portal: Beitragsansicht nur lesend und nur für die eigene Person (Konto → Partner); Forderungen anderer Schuldner und Ausbuchungen werden nicht gezeigt | ✅ | `App\Portal\EigeneBeitraege`, Test `MeineBeitraegeTest` |
 | Portal: Anmeldung zur Versammlung nur für sich selbst, nur nach der Einladung und bis zum Versammlungstag; die Datenbank prüft das anhand des angemeldeten Kontos, Anmeldungen werden nie gelöscht | ✅ | `App\Portal\EigeneVersammlungsanmeldung`, Trigger `versammlung_anmeldung_pruefen`, Test `VersammlungAnmeldungTest` |
 
+## Schnittstellen für fremde Anwendungen (Fachkonzept 13.3, 2.12.2026)
+
+| Maßnahme | Stand | Umsetzung |
+|---|---|---|
+| Zugang nur mit Sicherheitstoken je Schnittstelle (256 Zufallsbits, Präfix `fundus_`) in der Kopfzeile `Authorization: Bearer`; kein Cookie, keine Sitzung. Ein Token gilt nur für seinen Zweck (heute „Förderanträge einreichen und den eigenen Stand lesen“); eine Schnittstelle sieht nur ihre eigenen Eingänge | ✅ | `App\Schnittstellen\Schnittstellen::pruefen`, `App\Http\Middleware\SchnittstellenToken`, `routes/schnittstelle.php`, Test `FoerderantragSchnittstelleTest` |
+| Das Token ist mit dem Anwendungsschlüssel verschlüsselt gespeichert, damit die Verwaltung es wieder anzeigen kann (bewusst so entschieden, 2.12.2026); gesucht wird über den SHA-256. Anzeigen nur mit „Benutzerkonten und Rollen verwalten“, jedes Anzeigen steht im Zugriffsprotokoll; Token und Suchwerte stehen nie im Änderungsprotokoll | ✅ | Spalten `schnittstelle.token`, `token_hash` (im Protokoll geschützt), `Zugriffe::ansicht`, Seite Verwaltung › Zugang › Schnittstellen |
+| Ersetzen mit Übergangszeit (0 bis 90 Tage, Vorgabe 7), Sperren mit Grund, optional nur bestimmte Absendernetze (`cidr[]`); Anlegen, Ersetzen, Sperren und Adressen stehen im Änderungsprotokoll | ✅ | `Schnittstellen::ersetzen`, `sperren`, `adressenAendern` |
+| Drosselung 30 Aufrufe je Minute und Absendernetz, vor der Tokenprüfung (kein Durchprobieren) | ✅ | RateLimiter `schnittstelle` (`AppServiceProvider`) |
+| Erreichbar nur unter `/portal/api/v1`; die Verwaltung bleibt von außen gesperrt | ✅ | `VertrauteHosts`, `routes/schnittstelle.php` |
+| Ein Eingang ändert nie selbst Fachdaten: Er landet „bestätigt“ im Eingangskorb, Antrag, Beschluss und Bankverbindung entstehen erst durch einen Menschen mit „Anträge bearbeiten“ (Bankverbindung zusätzlich mit „Bankverbindung eines Mitglieds ändern“). Weicht der Beschluss von der Umlaufregel, der Besetzung des Vorstands oder dem Fördervolumen ab, muss die Person das ausdrücklich bestätigen | ✅ | `App\Schnittstellen\Beschlussuebernahme`, `Formulareingangsliste` |
+| Anlagen wie bei den Formularen: Typ am Inhalt (nur PDF, JPEG, PNG), 10 Dateien, 10 MB je Datei, 25 MB gesamt; angekündigte Prüfsummen müssen passen | ✅ | `Formulare\Anlagen::pruefen`, `Foerderantragseingang` |
+| Wiederholungen sind harmlos (gleicher Inhalt → dieselbe Antwort), ein anderer Inhalt unter derselben Nummer wird abgewiesen; Herkunft und Inhaltsprüfsumme eines Eingangs sind in der Datenbank unveränderlich | ✅ | Index `formulareingang_externe_id_eindeutig`, Trigger `formulareingang_herkunft_pruefen` |
+| Die IBAN steht im Eingangskorb verschlüsselt, im abgelegten Dokument nur gekürzt; die Rückmeldung an die Plattform enthält sie nie | ✅ | `Iban::inAngabenVerschluesseln`, `Foerderantragseingang::stand` |
+| Fundus ruft die Plattform nie auf (Abfrage statt Webhook): kein ausgehender Zugang ins Internet, kein zweites Geheimnis | ✅ | Entscheidung 2.12.2026 |
+
 ## Betrieb: Dateien außerhalb der Datenbank (Sicherheitsprüfung 19.11.2026)
 
 | Maßnahme | Stand | Umsetzung |

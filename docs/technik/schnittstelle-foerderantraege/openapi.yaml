@@ -1,0 +1,413 @@
+# Maschinenlesbare Beschreibung der Schnittstelle für bewilligte Förderanträge (Fachkonzept 13.3).
+# Verbindlich ist das Verhalten von Fundus; die ausführliche Beschreibung steht in ../schnittstelle-foerderantraege.md,
+# der Auftrag für die Gegenseite in AUFTRAG.md. Regeln, die JSON Schema nicht ausdrücken kann, stehen unter
+# x-fundus-regeln am Schema Foerderantrag.
+openapi: 3.1.0
+info:
+  title: Fundus – Schnittstelle für bewilligte Förderanträge
+  version: "1.0.0"
+  description: |
+    Die Förderideen-Plattform des Vereins schickt bewilligte und teilbewilligte Förderanträge an Fundus und fragt
+    deren Stand ab. Fundus ruft die Plattform nie auf.
+
+    * Anmeldung: `Authorization: Bearer fundus_…` bei jedem Aufruf.
+    * Drosselung: 30 Aufrufe je Minute und Absendernetz, auch abgewiesene Aufrufe zählen.
+    * Beträge sind Text (`"1240.00"`), Tage `JJJJ-MM-TT`, Zeitpunkte ISO 8601 mit Zeitzone.
+    * Fehler der Schnittstelle: `{"meldung": "…"}`, bei 422 zusätzlich `fehler` je Feldpfad.
+    * Fehler vor der Schnittstelle (404 für unbekannte Pfade, 405, 413, 429, 5xx) können einen anderen Rumpf haben;
+      zuerst immer den Statuscode auswerten.
+servers:
+  - url: https://{portaladresse}/portal/api/v1
+    variables:
+      portaladresse:
+        default: verein.example.org
+        description: Portaladresse des Vereins (vom Verein mitgeteilt). Testinstanz und echte Instanz haben verschiedene Adressen und Tokens.
+security:
+  - token: []
+tags:
+  - name: Förderanträge
+paths:
+  /antragsarten:
+    get:
+      tags: [Förderanträge]
+      operationId: antragsartenAbfragen
+      summary: Erlaubte Werte für das Feld antragsart
+      description: Heute gültige Antragsarten in der Reihenfolge des Vereins. Die Liste kann sich ändern; etwa täglich abfragen.
+      responses:
+        "200":
+          description: Liste der Antragsarten
+          headers:
+            Cache-Control: { $ref: "#/components/headers/CacheControl" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Antragsarten" }
+              example:
+                antragsarten:
+                  - { schluessel: projektfoerderung, bezeichnung: Projektförderung }
+                  - { schluessel: sachfoerderung, bezeichnung: Sachförderung }
+                  - { schluessel: kleinfoerderung, bezeichnung: Kleinförderung }
+                  - { schluessel: sonstiges, bezeichnung: Sonstiges Anliegen }
+        "401": { $ref: "#/components/responses/NichtAngemeldet" }
+        "403": { $ref: "#/components/responses/Verboten" }
+        "429": { $ref: "#/components/responses/ZuVieleAufrufe" }
+  /foerderantraege:
+    post:
+      tags: [Förderanträge]
+      operationId: foerderantragEinreichen
+      summary: Bewilligten Förderantrag einreichen
+      description: |
+        Ohne Anlagen als `application/json`, mit Anlagen als `multipart/form-data` (Teil `antrag` = JSON als Text,
+        Dateien als `anlagen[]`). Alles oder nichts: Fundus nimmt entweder Angaben und alle Anlagen an oder nichts.
+
+        Wiederholung: Gleiche `externe_id` mit gleicher Prüfsumme → 200 mit dem Stand, nichts doppelt.
+        Gleiche `externe_id` mit anderer Prüfsumme → 409. Nach einer Ablehnung durch den Verein (Stand `abgewiesen`)
+        ist die Nummer wieder frei. Die Prüfsumme umfasst das ganze JSON ohne die Liste `anlagen` (Schlüsselreihenfolge
+        egal, Werte und Typen zählen, unbekannte Felder zählen) und die SHA-256-Werte der Dateien (Reihenfolge egal).
+
+        Prüfreihenfolge, beim ersten Fehler Schluss: Token (401/403) → Einzelfelder (422) → Regeln über mehrere Felder
+        (422) → Anlagen (422) → Nummer schon vorhanden (200/409) → Anlegen (201).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Foerderantrag" }
+          multipart/form-data:
+            schema:
+              type: object
+              required: [antrag]
+              properties:
+                antrag:
+                  type: string
+                  contentMediaType: application/json
+                  contentSchema: { $ref: "#/components/schemas/Foerderantrag" }
+                  description: Der Antrag als JSON-Text nach dem Schema Foerderantrag.
+                anlagen[]:
+                  type: array
+                  maxItems: 10
+                  items:
+                    type: string
+                    contentMediaType: application/octet-stream
+                  description: PDF, JPEG oder PNG (am Inhalt erkannt), je Datei ≤ 10 MB, zusammen ≤ 25 MB.
+            encoding:
+              antrag:
+                contentType: application/json
+              anlagen[]:
+                contentType: application/pdf, image/jpeg, image/png
+      responses:
+        "201":
+          description: Angenommen
+          headers:
+            Cache-Control: { $ref: "#/components/headers/CacheControl" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Stand" }
+              example: { externe_id: 2026-K7M2-Q4TX, eingang: 42, eingegangen_am: "2026-12-02T13:31:59+01:00", stand: eingegangen }
+        "200":
+          description: Wiederholung desselben Inhalts; Antwort ist der aktuelle Stand.
+          headers:
+            Cache-Control: { $ref: "#/components/headers/CacheControl" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Stand" }
+        "400":
+          description: Kein JSON-Objekt, falscher Content-Type oder ungültige Zeichen (NUL-Byte, ungültiges UTF-8). Nicht wiederholen.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meldung" }
+              example: { meldung: "Erwartet wird ein JSON-Objekt (als Rumpf oder im Teil „antrag“)." }
+        "401": { $ref: "#/components/responses/NichtAngemeldet" }
+        "403": { $ref: "#/components/responses/Verboten" }
+        "409":
+          description: Unter der externe_id liegt schon ein anderer Inhalt. Nicht wiederholen; mit dem Verein klären.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meldung" }
+              example: { meldung: "Unter der Nummer 2026-K7M2-Q4TX liegt schon ein anderer Antrag vor. Änderungen nach dem Eingang bitte mit dem Verein klären; lehnt der Verein den Eingang ab, kann er berichtigt neu geschickt werden." }
+        "413":
+          description: Aufruf zu groß (meist vom Reverse-Proxy). Rumpf beliebig.
+        "422":
+          description: Angaben unvollständig oder falsch. Antrag berichtigen, dann neu schicken.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Feldfehler" }
+              example:
+                meldung: Die Angaben sind unvollständig oder falsch.
+                fehler:
+                  antragsart: ["Unbekannte Antragsart; die erlaubten Schlüssel liefert GET …/antragsarten."]
+                  auszahlung.iban: ["Die IBAN stimmt nicht: Prüfziffer oder Länge passen nicht."]
+        "429": { $ref: "#/components/responses/ZuVieleAufrufe" }
+  /foerderantraege/{externe_id}:
+    get:
+      tags: [Förderanträge]
+      operationId: foerderantragStand
+      summary: Stand eines eingereichten Antrags
+      description: |
+        Nur Anträge, die über dieses Token eingingen. Gibt es mehrere Eingänge unter der Nummer (nach einer Ablehnung),
+        zählt der laufende oder übernommene vor dem abgelehnten. Etwa stündlich für alle nicht erledigten Anträge.
+      parameters:
+        - name: externe_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/ExterneId" }
+      responses:
+        "200":
+          description: Stand
+          headers:
+            Cache-Control: { $ref: "#/components/headers/CacheControl" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Stand" }
+              examples:
+                eingegangen:
+                  value: { externe_id: 2026-K7M2-Q4TX, eingang: 42, eingegangen_am: "2026-12-02T13:31:59+01:00", stand: eingegangen }
+                abgewiesen:
+                  value: { externe_id: 2026-K7M2-Q4TX, eingang: 42, eingegangen_am: "2026-12-02T13:31:59+01:00", stand: abgewiesen, grund: "Die IBAN gehört nicht zur Schule; bitte mit korrigierter Bankverbindung neu schicken." }
+                uebernommen:
+                  value:
+                    externe_id: 2026-K7M2-Q4TX
+                    eingang: 42
+                    eingegangen_am: "2026-12-02T13:31:59+01:00"
+                    stand: teilweise_ausgezahlt
+                    antragsnummer: A-2026-017
+                    bewilligt: "1240.00"
+                    ausgezahlt: "700.00"
+                    zuletzt_ausgezahlt_am: "2026-12-15"
+                    verwendungsnachweis_bis: "2027-09-30"
+                    geaendert_am: "2026-12-15T10:12:00+01:00"
+        "401": { $ref: "#/components/responses/NichtAngemeldet" }
+        "403": { $ref: "#/components/responses/Verboten" }
+        "404":
+          description: Unter dieser Nummer ist über dieses Token nichts eingegangen (oder die Nummer verletzt das Muster; dann kann der Rumpf anders aussehen).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meldung" }
+              example: { meldung: "Ein Antrag mit der Nummer GIBTS-NICHT ist hier nicht eingegangen." }
+        "429": { $ref: "#/components/responses/ZuVieleAufrufe" }
+components:
+  securitySchemes:
+    token:
+      type: http
+      scheme: bearer
+      description: |
+        Token aus Fundus (Verwaltung › Zugang › Schnittstellen): `fundus_` + 43 Zeichen Base64url, zusammen 50 Zeichen.
+        Nach „Neues Token erzeugen“ gilt das alte noch einige Tage (Vorgabe 7) weiter. Nur serverseitig aufbewahren.
+  headers:
+    CacheControl:
+      description: Immer `no-store`; Antworten nicht zwischenspeichern.
+      schema: { type: string }
+  responses:
+    NichtAngemeldet:
+      description: Token fehlt, ist unbekannt oder abgelaufen. Nicht automatisch wiederholen; Betreiber benachrichtigen.
+      headers:
+        WWW-Authenticate:
+          schema: { type: string, example: 'Bearer realm="fundus"' }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Meldung" }
+          example: { meldung: "Es fehlt ein gültiges Sicherheitstoken (Kopfzeile „Authorization: Bearer fundus_…“)." }
+    Verboten:
+      description: Schnittstelle gesperrt, Absenderadresse nicht erlaubt oder Token für einen anderen Zweck. Nicht automatisch wiederholen.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Meldung" }
+          example: { meldung: Diese Schnittstelle ist gesperrt. }
+    ZuVieleAufrufe:
+      description: Mehr als 30 Aufrufe je Minute. Nach Retry-After Sekunden wiederholen. Rumpf beliebig.
+      headers:
+        Retry-After: { schema: { type: integer }, description: Sekunden bis zum nächsten Versuch }
+        X-RateLimit-Limit: { schema: { type: integer } }
+        X-RateLimit-Remaining: { schema: { type: integer } }
+  schemas:
+    Betrag:
+      type: string
+      description: Betrag in Euro als Text mit Punkt, höchstens zwei Nachkommastellen, größer 0. Nie als JSON-Zahl schicken (ändert die Prüfsumme).
+      pattern: '^\d{1,9}(\.\d{1,2})?$'
+      not: { pattern: '^0*(\.0{1,2})?$' }
+      examples: ["1240.00", "50", "12.5"]
+    BetragAntwort:
+      type: string
+      description: Betrag in Antworten, immer mit zwei Nachkommastellen; "0.00" möglich.
+      pattern: '^\d+\.\d{2}$'
+    Tag:
+      type: string
+      format: date
+      pattern: '^\d{4}-\d{2}-\d{2}$'
+      description: Tag JJJJ-MM-TT; „heute“ nach Europe/Berlin.
+    Text:
+      type: string
+      description: Text; Leerzeichen am Rand entfernt Fundus. "" zählt wie ein fehlender Wert.
+    ExterneId:
+      type: string
+      pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$'
+      description: Nummer des Antrags auf der Plattform, je Schnittstelle eindeutig, Groß-/Kleinschreibung zählt.
+    Foerderantrag:
+      type: object
+      description: Format fundus.foerderantrag/1. Unbekannte Felder ignoriert Fundus, sie zählen aber zur Prüfsumme.
+      required: [schema, externe_id, antragsart, titel, beschreibung, eingegangen_am, antragsteller, ansprechpartner, betrag_beantragt, beschluss, auszahlung]
+      properties:
+        schema: { const: fundus.foerderantrag/1 }
+        externe_id: { $ref: "#/components/schemas/ExterneId" }
+        antragsart: { type: string, description: "Ein schluessel aus GET /antragsarten." }
+        titel: { type: string, minLength: 1, maxLength: 200 }
+        beschreibung: { type: string, minLength: 1, maxLength: 5000 }
+        begruendung: { type: [string, "null"], maxLength: 5000, description: Wird unter „Begründung:“ an die Beschreibung angehängt. }
+        eingegangen_am: { $ref: "#/components/schemas/Tag", description: Eingang auf der Plattform; nicht in der Zukunft. }
+        link: { type: [string, "null"], maxLength: 500, pattern: '^https://', description: Adresse des Antrags auf der Plattform (nur für den Vorstand). }
+        antragsteller:
+          type: object
+          description: Die Schule oder Fachschaft (immer eine Organisation).
+          required: [name, empfaengerart]
+          properties:
+            name: { type: string, minLength: 1, maxLength: 200, description: "Gleichbleibender Name hilft: Fundus schlägt eine vorhandene Organisation mit genau diesem Namen vor." }
+            empfaengerart: { enum: [koerperschaft, einzelperson_gruppe], description: "koerperschaft = Körperschaft oder öffentliche Hand (Schulen); einzelperson_gruppe = Einzelperson oder Gruppe." }
+            strasse: { type: [string, "null"], maxLength: 120 }
+            hausnummer: { type: [string, "null"], maxLength: 20 }
+            plz: { type: [string, "null"], maxLength: 10 }
+            ort: { type: [string, "null"], maxLength: 100 }
+          dependentRequired:
+            strasse: [ort]
+        ansprechpartner:
+          type: object
+          description: Eine erwachsene Person. Keine Schülerinnen und Schüler.
+          required: [vorname, nachname, email, rolle]
+          properties:
+            vorname: { type: string, minLength: 1, maxLength: 100 }
+            nachname: { type: string, minLength: 1, maxLength: 100 }
+            email: { type: string, format: email, maxLength: 254 }
+            telefon: { type: [string, "null"], maxLength: 40 }
+            rolle: { enum: [lehrkraft, schulleitung, eltern, sonstige] }
+        betrag_beantragt: { $ref: "#/components/schemas/Betrag" }
+        kosten_gesamt:
+          oneOf:
+            - { type: "null" }
+            - { type: string, pattern: '^\d{1,9}(\.\d{1,2})?$' }
+        zielgruppe: { type: [string, "null"], maxLength: 200 }
+        finanzierungsplan: { type: [string, "null"], maxLength: 3000 }
+        zeitraum:
+          type: [object, "null"]
+          properties:
+            ab: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/Tag" }] }
+            bis: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/Tag" }], description: Nicht vor ab. }
+          dependentRequired:
+            bis: [ab]
+        beschluss:
+          type: object
+          required: [ergebnis, betrag, gefasst_am, verfahren, stimmen]
+          properties:
+            ergebnis: { enum: [bewilligt, teilbewilligt], description: Andere Ergebnisse werden nicht übertragen. }
+            betrag: { $ref: "#/components/schemas/Betrag" }
+            gefasst_am: { $ref: "#/components/schemas/Tag", description: Nicht vor eingegangen_am, nicht in der Zukunft. }
+            verfahren: { enum: [umlauf, sitzung] }
+            stimmen:
+              type: object
+              required: [ja, nein, enthaltung, stimmberechtigt]
+              properties:
+                ja: { type: integer, minimum: 1, maximum: 99 }
+                nein: { type: integer, minimum: 0, maximum: 99 }
+                enthaltung: { type: integer, minimum: 0, maximum: 99 }
+                stimmberechtigt: { type: integer, minimum: 1, maximum: 99 }
+            auflagen: { type: [string, "null"], maxLength: 2000 }
+            frist_verwendungsnachweis: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/Tag" }], description: Nicht vor gefasst_am. }
+        auszahlung:
+          type: object
+          required: [weg]
+          properties:
+            weg: { enum: [ueberweisung, sachfoerderung], description: "sachfoerderung = der Verein kauft selbst; Bankdaten werden dann nicht übernommen." }
+            kontoinhaber: { type: [string, "null"], maxLength: 70 }
+            iban: { type: [string, "null"], maxLength: 42, description: Gültige Prüfziffer (ISO 13616); Leerzeichen erlaubt. }
+            bic: { type: [string, "null"], pattern: '^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$' }
+            verwendungszweck: { type: [string, "null"], maxLength: 140 }
+          if:
+            properties: { weg: { const: ueberweisung } }
+          then:
+            required: [kontoinhaber, iban]
+            properties:
+              kontoinhaber: { type: string, minLength: 1 }
+              iban: { type: string, minLength: 15 }
+        anlagen:
+          type: [array, "null"]
+          maxItems: 10
+          description: Ankündigung der mitgeschickten Dateien. Wenn vorhanden, müssen Anzahl und SHA-256 genau zu den Dateien passen (Reihenfolge egal).
+          items:
+            type: object
+            required: [name, sha256]
+            properties:
+              name: { type: string, minLength: 1, maxLength: 200 }
+              sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+      x-fundus-regeln:
+        - feld: beschluss.betrag
+          regel: "ergebnis = bewilligt: beschluss.betrag ≤ betrag_beantragt"
+        - feld: beschluss.betrag
+          regel: "ergebnis = teilbewilligt: beschluss.betrag < betrag_beantragt"
+        - feld: beschluss.stimmen
+          regel: "ja + nein + enthaltung ≤ stimmberechtigt"
+        - feld: beschluss.stimmen
+          regel: "ja > nein"
+        - feld: eingegangen_am
+          regel: "≤ heute (Europe/Berlin)"
+        - feld: beschluss.gefasst_am
+          regel: "eingegangen_am ≤ gefasst_am ≤ heute"
+        - feld: beschluss.frist_verwendungsnachweis
+          regel: "≥ beschluss.gefasst_am"
+        - feld: zeitraum.bis
+          regel: "≥ zeitraum.ab"
+        - feld: auszahlung.iban
+          regel: "Prüfziffer nach ISO 13616 (Modulo 97) und Länge des Landes"
+        - feld: antragsart
+          regel: "einer der schluessel aus GET /antragsarten (heute gültig)"
+        - feld: anlagen
+          regel: "Dateien nur PDF/JPEG/PNG (am Inhalt erkannt), ≤ 10 Dateien, ≤ 10 MB je Datei, ≤ 25 MB zusammen"
+    Antragsarten:
+      type: object
+      required: [antragsarten]
+      properties:
+        antragsarten:
+          type: array
+          items:
+            type: object
+            required: [schluessel, bezeichnung]
+            properties:
+              schluessel: { type: string }
+              bezeichnung: { type: string }
+    Stand:
+      type: object
+      required: [externe_id, eingang, eingegangen_am, stand]
+      description: |
+        Ab stand = uebernommen (und allen späteren Werten) sind antragsnummer, bewilligt, ausgezahlt,
+        zuletzt_ausgezahlt_am, verwendungsnachweis_bis und geaendert_am immer vorhanden (notfalls null).
+        Unbekannte Felder und unbekannte stand-Werte ignorieren bzw. als „beim Verein in Bearbeitung“ anzeigen.
+      properties:
+        externe_id: { $ref: "#/components/schemas/ExterneId" }
+        eingang: { type: integer, description: Nummer des Eingangs in Fundus (für Rückfragen). }
+        eingegangen_am: { type: string, format: date-time, description: Annahme durch Fundus (nicht das Feld eingegangen_am des Antrags). }
+        stand:
+          type: string
+          description: |
+            eingegangen (im Eingangskorb) · abgewiesen (vom Verein abgelehnt, siehe grund; Nummer wieder frei) ·
+            uebernommen · zusage_versandt · teilweise_ausgezahlt · ausgezahlt · verwendungsnachweis_offen ·
+            verwendungsnachweis_geprueft · abgeschlossen (erledigt) · zurueckgezogen (erledigt). Die Liste kann wachsen.
+          examples: [eingegangen, abgewiesen, uebernommen, zusage_versandt, teilweise_ausgezahlt, ausgezahlt, verwendungsnachweis_offen, verwendungsnachweis_geprueft, abgeschlossen, zurueckgezogen]
+        grund: { type: string, description: Nur bei abgewiesen. }
+        antragsnummer: { type: string, description: Aktenzeichen in Fundus. }
+        bewilligt: { $ref: "#/components/schemas/BetragAntwort" }
+        ausgezahlt: { $ref: "#/components/schemas/BetragAntwort" }
+        zuletzt_ausgezahlt_am: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/Tag" }] }
+        verwendungsnachweis_bis: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/Tag" }] }
+        geaendert_am: { type: [string, "null"], format: date-time, description: Letzte Statusänderung in Fundus. }
+    Meldung:
+      type: object
+      required: [meldung]
+      properties:
+        meldung: { type: string, description: Deutsche Meldung für Menschen; nicht maschinell auswerten. }
+    Feldfehler:
+      allOf:
+        - { $ref: "#/components/schemas/Meldung" }
+        - type: object
+          required: [fehler]
+          properties:
+            fehler:
+              type: object
+              description: Feldpfad mit Punkten (z. B. beschluss.stimmen.ja, anlagen) → Liste deutscher Meldungen.
+              additionalProperties:
+                type: array
+                items: { type: string }

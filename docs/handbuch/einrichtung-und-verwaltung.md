@@ -99,6 +99,22 @@ Die Leitplanken gelten immer: Prüfrollen und „nur lesend“ bekommen kein sch
 
 <img src="bilder/verwaltung-rechte.png" alt="Rechtematrix: Rollen in Spalten, Rechte in Zeilen">
 
+## Schnittstellen
+
+**Schnittstellen** steht im Menü-Reiter **Zugang** neben Benutzern, Rollen und Rechten. Hier legt der Verein fest, welche fremde Anwendung Daten an Fundus schicken darf. Heute ist das die **Förderideen-Plattform**: Schülerinnen, Schüler und Lehrkräfte reichen dort Ideen ein, der Vorstand stimmt dort im Umlauf ab, und bewilligte Anträge schickt die Plattform an Fundus. Was ankommt, liegt im Eingangskorb unter [Post & Dokumente › Formulare](post-und-dokumente.md#förderanträge-der-förderideen-plattform) und ändert erst etwas, wenn jemand es übernimmt. Die Seite sehen alle, die Benutzerkonten verwalten dürfen (Administrator, Vorsitz).
+
+<img src="bilder/verwaltung-schnittstellen.png" alt="Liste Schnittstellen mit der Förderideen-Plattform, Stand aktiv, einer erlaubten Adresse, zuletzt benutzt und einem Eingang">
+
+- **Schnittstelle anlegen**: ein Name (unter ihm erscheinen die Eingänge) und optional **Erlaubte Adressen**. Fundus erzeugt dabei das Sicherheitstoken.
+- **Token anzeigen** (Schlüssel in der Zeile) zeigt das Token mit **Kopieren**, dazu die Adresse und die Kopfzeile, die der Betreiber der Plattform braucht. Das Token gehört in die Einstellungen der Plattform, nicht in eine Mail oder einen Chat. Jedes Anzeigen steht im [Zugriffsprotokoll](#zugriffsprotokoll).
+- **Neues Token erzeugen** (Pfeilkreis), etwa wenn der Betreuer der Plattform wechselt. Das bisherige Token gilt noch einige Tage (Vorgabe 7), damit die Plattform ohne Ausfall umstellen kann; das **i** am Stand nennt das Ende. Ist ein Token in falsche Hände geraten: 0 Tage.
+- **Erlaubte Adressen** (Weltkugel): leer heißt, Aufrufe von überall werden angenommen, solange das Token stimmt. Mit Adressen (einzeln wie `203.0.113.5` oder als Netz wie `203.0.113.0/24`) nimmt Fundus nur Aufrufe von diesen Servern an.
+- **Sperren** (Schloss) mit Grund: Danach weist Fundus jeden Aufruf mit dem Token ab. **Entsperren** lässt es wieder gelten.
+
+<img src="bilder/verwaltung-schnittstellen-token.png" alt="Dialog Sicherheitstoken mit dem Token, dem Knopf Kopieren, der Adresse der Schnittstelle und der Kopfzeile Authorization: Bearer">
+
+**Zuletzt benutzt** zeigt Zeitpunkt und Adresse des letzten Aufrufs, **Eingänge** die Zahl der Anträge, die über die Schnittstelle kamen. Anlegen, Ersetzen, Sperren und Adressen stehen im Änderungsprotokoll, das Token selbst nie. Was die Plattform schicken muss, beschreibt die technische Doku [Schnittstelle für Förderanträge](../technik/schnittstelle-foerderantraege.md).
+
 ## Änderungsprotokoll
 
 Das **Änderungsprotokoll** (Verwaltung › Änderungen) zeigt jede Änderung an den Daten von Fundus: wer, wann, an welcher Tabelle und Zeile, was vorher und nachher stand, auf welchem Weg und warum. Die Seite sieht nur, wer das Recht **Protokoll sehen** hat. Das Protokoll selbst lässt sich nicht ändern: jede Zeile hängt kryptografisch an der vorigen (Prüfkette).

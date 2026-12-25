@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function (): void {
             Route::group([], __DIR__.'/../routes/portal.php');
             Route::group([], __DIR__.'/../routes/formulare.php');
+            Route::group([], __DIR__.'/../routes/schnittstelle.php');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
@@ -56,6 +57,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->map(TokenMismatchException::class, fn (TokenMismatchException $e): Throwable => Formularschutz::sitzungAbgelaufen(request()) ?? $e);
 
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is('api/*', 'portal/api/*') || $request->expectsJson(),
         );
     })->create();

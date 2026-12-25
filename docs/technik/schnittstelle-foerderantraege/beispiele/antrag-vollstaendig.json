@@ -1,0 +1,60 @@
+{
+  "schema": "fundus.foerderantrag/1",
+  "externe_id": "2026-K7M2-Q4TX",
+  "antragsart": "sachfoerderung",
+  "titel": "Zwei Mikroskope für die Biologie-AG",
+  "beschreibung": "Zwei zusätzliche Mikroskope für AG und Unterricht.",
+  "begruendung": "Die AG wächst; ein Mikroskop reicht nicht mehr.",
+  "eingegangen_am": "2026-11-20",
+  "link": "https://ideen.example.org/antrag/2026-K7M2-Q4TX",
+  "antragsteller": {
+    "name": "Beispiel-Gymnasium, Fachschaft Biologie",
+    "empfaengerart": "koerperschaft",
+    "strasse": "Schulstraße",
+    "hausnummer": "1",
+    "plz": "68159",
+    "ort": "Mannheim"
+  },
+  "ansprechpartner": {
+    "vorname": "Rita",
+    "nachname": "Beispiel",
+    "email": "rita.beispiel@example.org",
+    "telefon": "0621 000000",
+    "rolle": "lehrkraft"
+  },
+  "betrag_beantragt": "1240.00",
+  "kosten_gesamt": "1440.00",
+  "zielgruppe": "Biologie-AG, Klassen 7 bis 10",
+  "finanzierungsplan": "200 € aus dem Schuletat, Rest Förderverein",
+  "zeitraum": {
+    "ab": "2027-01-01",
+    "bis": "2027-07-31"
+  },
+  "beschluss": {
+    "ergebnis": "bewilligt",
+    "betrag": "1240.00",
+    "gefasst_am": "2026-12-01",
+    "verfahren": "umlauf",
+    "stimmen": {
+      "ja": 5,
+      "nein": 0,
+      "enthaltung": 1,
+      "stimmberechtigt": 6
+    },
+    "auflagen": "Rechnungen bitte an den Verein.",
+    "frist_verwendungsnachweis": "2027-09-30"
+  },
+  "auszahlung": {
+    "weg": "ueberweisung",
+    "kontoinhaber": "Stadt Mannheim",
+    "iban": "DE89 3704 0044 0532 0130 00",
+    "bic": "COBADEFFXXX",
+    "verwendungszweck": "Beispiel-Gymnasium Biologie"
+  },
+  "anlagen": [
+    {
+      "name": "Angebot.pdf",
+      "sha256": "794abaa4f6f06fc519895c22944a0ab43ad02b4fb32bdefa1952ce81613cb47b"
+    }
+  ]
+}

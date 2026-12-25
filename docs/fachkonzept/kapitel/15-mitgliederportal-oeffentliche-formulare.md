@@ -1,7 +1,7 @@
 ## 15. Mitgliederportal und öffentliche Formulare
 
 > **Kurzfassung** (zum Einlesen; verbindlich ist der Text darunter)
-> - 15.1 öffentliche Seiten ohne Login: Mitgliedsantrag mit Beitragswahl und Online-Mandat, Förderantrag, Spenden- und Kontaktformular, Veranstaltungsanmeldung, „Post lieber per E-Mail?“ mit dem Code vom Brief, alle mit E-Mail-Bestätigung.
+> - 15.1 öffentliche Seiten ohne Login: Mitgliedsantrag mit Beitragswahl und Online-Mandat, Förderantrag, Spenden- und Kontaktformular, Veranstaltungsanmeldung, „Post lieber per E-Mail?“ mit dem Code vom Brief, alle mit E-Mail-Bestätigung; dazu eine Schnittstelle mit Sicherheitstoken für bewilligte Förderanträge.
 > - 15.2 Mitgliederportal: Zugang per Kennwort oder Anmeldelink, auch ohne Registrierung; Stammdaten ändern („Ab wann gilt das?“), Name und Bankverbindung nur als Änderungsantrag, Mitgliedskonto, Beitragshöhe, Bestätigungen, Einwilligungen, Kündigung, persönlicher Datenexport, Auslagen, Helferdienste. Jede Portalfunktion und der Anmeldeweg sind als Vereinsparameter einzeln schaltbar.
 > - 15.3: Das Antragstellerportal ist getrennt; ein Antragsteller sieht nur eigene Anträge.
 > - 15.4 Grundsätze: Impressum und Datenschutzhinweise je Verein, nur notwendige Cookies, keine Verfolgung in Mails, Spamschutz ohne Drittdienst, keine Fremdressourcen, keine Vorbelegung von Einwilligungen, vollständiges SEPA-Mandat, WCAG 2.1 AA; Pflichtseiten auch unter `/portal/…`, eigene Seite für abgelaufene Links; Zugriffsgrenzen je Zweck und deutsche Fehlerseiten.
@@ -15,6 +15,11 @@
 - „Post lieber per E-Mail?“: mit dem persönlichen Code von einem Brief eine E-Mail-Adresse angeben und nach Bestätigung per Link künftig Post per E-Mail bekommen (11.4). Erreichbar auch über den Kurzweg `/p` (mit Code `/p/CODE`), der dorthin weiterleitet. Liegt das Portal unter der Adresse der Vereinswebsite (PORTAL_URL), leitet der Reverse-Proxy nur `/portal`, `/p`, `/build` und `/favicon.svg` an Fundus weiter.
 
 Alle mit Bestätigung der E-Mail-Adresse, Spamschutz und Datenschutzhinweis; Grundsätze und Pflichtangaben in 15.4.
+
+**Schnittstelle für fremde Anwendungen** (2.12.2026) unter `/portal/api/v1`: ohne Sitzung, nur mit einem **Sicherheitstoken je Quelle**. Einziger Zweck ist heute, bewilligte Förderanträge einzureichen und ihren Stand zu lesen (13.3).
+- Das Token entsteht in Fundus (Verwaltung › Zugang › Schnittstellen; Administrator, Vorsitz). Es ist verschlüsselt gespeichert und lässt sich wieder anzeigen und kopieren; jedes Anzeigen steht im Zugriffsprotokoll.
+- Ersetzen mit Übergangszeit (Vorgabe 7 Tage), damit die Anwendung ohne Ausfall wechseln kann; Sperren mit Grund.
+- Auf Wunsch nur bestimmte Absenderadressen; höchstens 30 Aufrufe je Minute.
 
 ### 15.2 Mitgliederportal (mit Login)
 - Zugang (E-36): Selbstregistrierung mit Kennwort und Anmeldelink per E-Mail sind gleichberechtigt. Der Anmeldelink (15 Minuten, einmal verwendbar) geht auch ohne vorherige Registrierung, wenn die Adresse heute genau einer Person ohne Konto gehört; das Konto entsteht erst beim Einlösen. **Hat die Person schon ein Portalkonto, geht der Anmelde- oder Kennwortlink immer an die Adresse des Kontos, nie an die eingegebene**. Gesperrte Konten bekommen keinen Link, bei mehreren Personen kommt ein Hinweis ohne Namen. Die Antwort verrät nie, ob eine Adresse bekannt ist. Ein Kennwort setzt die Person über einen Link an die eigene Adresse (60 Minuten); Konten mit Verwaltungsrolle nur in der Verwaltung. Ein neues Portal-Kennwort beendet alle anderen Portalsitzungen des Kontos; einen Hinweis darauf bekommt das Mitglied, nicht die Verwaltung.

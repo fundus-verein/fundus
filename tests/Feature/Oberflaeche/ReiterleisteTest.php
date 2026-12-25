@@ -34,6 +34,7 @@ use App\Filament\Seiten\Verwaltung\LoeschlisteAblage;
 use App\Filament\Seiten\Verwaltung\LoeschlisteDokumente;
 use App\Filament\Seiten\Verwaltung\Rechte;
 use App\Filament\Seiten\Verwaltung\Rollen;
+use App\Filament\Seiten\Verwaltung\Schnittstellenliste;
 use App\Filament\Seiten\Verwaltung\Zugriffsprotokoll;
 use App\Filament\Seiten\Vorstand\Foerderstufenliste;
 use App\Filament\Seiten\Vorstand\Formularfassungsliste;
@@ -85,7 +86,7 @@ final class ReiterleisteTest extends TestCase
     ];
 
     /** Menü „Zugang“ in Verwaltung (26.11.2026) */
-    private const ZUGANG = [Benutzer::class, Rollen::class, Rechte::class];
+    private const ZUGANG = [Benutzer::class, Rollen::class, Rechte::class, Schnittstellenliste::class];
 
     /** Prüfsumme der Filament-Vorlage, nach der resources/views/vendor/…/sub-navigation/tabs.blade.php gebaut ist */
     private const TABS_VORLAGE_SHA256 = 'f998a6280e181d0ee6accc04f0d9b96c4d00560a4d16310a27e3650dcd659219';
