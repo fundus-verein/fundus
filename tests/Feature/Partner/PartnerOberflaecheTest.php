@@ -56,6 +56,8 @@ final class PartnerOberflaecheTest extends TestCase
     #[Test]
     public function mitglied_ab_sofort_nimmt_die_mitgliedschaft_gleich_mit_auf(): void
     {
+        // Feste Uhr: Die Termine unten liegen 2030 und brauchen sonst irgendwann eine Begründung (über 30 Tage zurück, 3.8)
+        $this->travelTo('2027-01-15 10:00');
         $this->anmelden(Rolle::Mitgliederverwaltung);
         $arten = app(Mitgliedsarten::class);
         $art = $arten->anlegen('2020-01-01', 'Sofortmitglied-Art', true, true);
