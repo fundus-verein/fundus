@@ -6,6 +6,13 @@ Jede Version bekommt beim Release ein **„in Betrieb ab“-Datum** und den Name
 
 ## 25. Dezember 2026
 
+### [#5](https://github.com/fundus-verein/fundus/pull/5) Tests laufen lokal, in der Cloud und auf GitHub gleich
+
+Commit [`9c9c9703`](https://github.com/fundus-verein/fundus/commit/9c9c9703caed86c82b1af07aeb9ad9af9363293c)
+
+- Neu: Entwicklung: `composer pruefen` meldet zuerst, welche Programme für die Tests fehlen, und nennt den Installationsbefehl.
+- Behoben: Entwicklung: Die Tests laufen lokal, in der Cloud-Umgebung und auf GitHub gleich. Tests, die ab 2027 rot geworden wären, hängen nicht mehr am heutigen Datum.
+
 ### [#3](https://github.com/fundus-verein/fundus/pull/3) Schnittstelle für bewilligte Förderanträge
 
 Commit [`b2c458d6`](https://github.com/fundus-verein/fundus/commit/b2c458d68305de796bb388518d64b0cb5752ea8b)
