@@ -61,6 +61,7 @@
         ],
         "pruefen": [
             "Composer\\Config::disableProcessTimeout",
+            "@php scripts/testwerkzeuge-pruefen.php",
             "@php vendor/bin/pint --test",
             "@bereit",
             "@php scripts/lizenzen-pruefen.php",

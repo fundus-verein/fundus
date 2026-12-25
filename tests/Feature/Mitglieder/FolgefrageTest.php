@@ -29,6 +29,8 @@ final class FolgefrageTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Feste Uhr: Die Termine unten liegen 2030 und brauchen sonst irgendwann eine Begründung (über 30 Tage zurück, 3.8)
+        $this->travelTo('2027-01-15 10:00');
         Filament::setCurrentPanel('verwaltung');
         $verwaltung = app(Partnerverwaltung::class);
         $this->partner = DB::transaction(function () use ($verwaltung): int {

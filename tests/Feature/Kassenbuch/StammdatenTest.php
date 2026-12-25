@@ -42,6 +42,8 @@ final class StammdatenTest extends TestCase
     #[Test]
     public function geldkonto_anlegen_und_umbenennen_mit_gilt_ab(): void
     {
+        // Feste Uhr: Sonst liegt der Stichtag unten irgendwann über 30 Tage zurück, und Fundus verlangt eine Begründung (3.8)
+        $this->travelTo('2027-01-15 10:00');
         $konten = app(Geldkonten::class);
         $giro = $konten->anlegen(Kontoart::Girokonto, '2027-01-01', 'Girokonto', iban: 'DE02 1203 0000 0000 2020 51', bank: 'Hausbank');
         $konten->fortschreiben($giro, '2027-07-01', ['bezeichnung' => 'Girokonto Hausbank']);

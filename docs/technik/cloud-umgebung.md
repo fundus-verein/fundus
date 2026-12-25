@@ -14,7 +14,7 @@ Das Setup-Skript der Umgebung ruft [`scripts/cloud-umgebung.sh`](../../scripts/c
 |---|---|
 | PHP 8.4 | aus dem Paketarchiv `ppa:ondrej/php`, als Standard-`php`. Das Abbild bringt nur PHP 8.3 mit; `composer.lock` braucht 8.4 wie Dockerfile und CI (24.11.2026). |
 | Composer-Pakete | `composer install --prefer-source`. `phpstan/phpstan` gibt es nur als Zip über `api.github.com`, das in der Umgebung gesperrt ist; das Skript holt den Stand flach per git und zeigt `composer.lock` kurz auf die lokale Datei. |
-| PostgreSQL 18 | aus dem offiziellen Paketarchiv `apt.postgresql.org`, Cluster `18/main` auf Port 5432, UTF-8, `fsync` aus. Docker Hub antwortet in der Cloud oft mit „429 Too Many Requests“, darum kein Container. |
+| PostgreSQL 18 | aus dem offiziellen Paketarchiv `apt.postgresql.org`, Cluster `18/main` auf Port 5432, UTF-8, Sortierung `en_US.UTF-8` und ohne JIT wie im Image `postgres:18` der CI (seit 25.12.2026; einen älteren Cluster mit `C.UTF-8` legt `--sitzung` einmal neu an, samt leeren Datenbanken), `fsync` aus. Docker Hub antwortet in der Cloud oft mit „429 Too Many Requests“, darum kein Container. |
 | Werkzeuge der Tests | Poppler, qpdf, Tesseract (deutsch), DejaVu-Schrift, zstd, tiff2pdf (`libtiff-tools`, seit 4.12.2026; `--sitzung` holt es in älteren Abbildern nach) per apt; Typst in derselben Version wie im Dockerfile von GitHub, geprüft gegen eine festgehaltene SHA-256-Prüfsumme (`ghcr.io` ist gesperrt). |
 | `.env` | aus `.env.example` mit festen Testkennwörtern, `APP_KEY` und `FUNDUS_SUCHWERT_KEY`. |
 | Datenbank | leer, mit Rollen und Schema wie auf dem Server (`scripts/datenbank-neu-aufsetzen.sh`), dazu je Prozessorkern eine Testdatenbank (`scripts/testdatenbanken-parallel.sh`). |

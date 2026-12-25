@@ -13,7 +13,7 @@ COPY --from=ghcr.io/typst/typst:0.15.1@sha256:032e292249bcd378480cc7c142cfa324b6
 # das bei \d gegen einen 18er-Server meckert).
 RUN rm -f /etc/apt/sources.list.d/yarn.list \
  && apt-get update \
- && apt-get install -y --no-install-recommends libpq-dev libicu-dev libzip-dev libpng-dev poppler-utils tesseract-ocr tesseract-ocr-deu zstd libtiff-tools postgresql-common ca-certificates \
+ && apt-get install -y --no-install-recommends libpq-dev libicu-dev libzip-dev libpng-dev poppler-utils qpdf tesseract-ocr tesseract-ocr-deu fonts-dejavu-core zstd libtiff-tools postgresql-common ca-certificates \
  && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y \
  && apt-get install -y --no-install-recommends postgresql-client-18 \
  && docker-php-ext-install pdo_pgsql intl zip gd bcmath pcntl \

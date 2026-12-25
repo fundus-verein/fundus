@@ -34,7 +34,7 @@
                     @if ($zugang !== null)
                         <dt style="font-weight: 600;">Zugang</dt>
                         <dd>Link verschickt am {{ $zeit($zugang->versendet_am) }}@if ($zugang->versendet_von) von {{ $benutzer[$zugang->versendet_von] ?? \App\Protokoll\Erfassung::name($zugang->versendet_von) }}@endif,
-                            {{ strtotime($zugang->gueltig_bis) >= time() ? 'gültig bis' : 'abgelaufen am' }} {{ $zeit($zugang->gueltig_bis) }}</dd>
+                            {{ strtotime($zugang->gueltig_bis) >= now()->getTimestamp() ? 'gültig bis' : 'abgelaufen am' }} {{ $zeit($zugang->gueltig_bis) }}</dd>
                     @endif
                     <dt style="font-weight: 600;">Status</dt>
                     <dd><x-filament::badge :color="$status->farbe()" style="display: inline-flex;">{{ $status->bezeichnung() }}</x-filament::badge></dd>
