@@ -6,6 +6,20 @@ Jede Version bekommt beim Release ein **„in Betrieb ab“-Datum** und den Name
 
 ## 25. Dezember 2026
 
+### [#3](https://github.com/fundus-verein/fundus/pull/3) Schnittstelle für bewilligte Förderanträge
+
+Commit [`b2c458d6`](https://github.com/fundus-verein/fundus/commit/b2c458d68305de796bb388518d64b0cb5752ea8b)
+
+- Neu: Schnittstelle für bewilligte Förderanträge: Die Förderideen-Plattform des Vereins schickt Anträge, über die der Vorstand dort im Umlauf entschieden hat, samt Beschluss, Zahlungsweg und Anlagen (PDF, JPG, PNG) an Fundus und fragt den Stand ab (`/portal/api/v1/foerderantraege`).
+- Neu: Verwaltung › Zugang › Schnittstellen: Schnittstelle anlegen, Sicherheitstoken anzeigen und kopieren, ersetzen mit Übergangszeit, erlaubte Adressen, sperren.
+- Neu: Post & Dokumente › Formulare: „Mit Beschluss übernehmen“ legt Antragsteller, Antrag und Beschluss in einem Schritt an, auf Wunsch die Bankverbindung; prüft Umlaufregel, Zahl der Stimmberechtigten und Fördervolumen.
+
+### [#4](https://github.com/fundus-verein/fundus/pull/4) Migrationen mit vorhandenen Aussendungen und Anträgen lauffähig
+
+Commit [`a278ff40`](https://github.com/fundus-verein/fundus/commit/a278ff40cf7319f78d2f54547805449792bf65d7)
+
+- Behoben: Update: Zwei Datenbankumstellungen brachen ab, wenn eine ältere Installation schon Aussendungen oder Anträge enthielt.
+
 ### [#1](https://github.com/fundus-verein/fundus/pull/1) Abhängigkeiten aktualisiert: 2 Pakete der Gruppe npm
 
 Commit [`8bb04528`](https://github.com/fundus-verein/fundus/commit/8bb045281c5d40a8b10117f4c9cb31e509e35d92)
