@@ -93,6 +93,8 @@ final class KassenbuchEinlesenTest extends TestCase
     #[Test]
     public function umbenannte_kategorie_landet_in_der_klaerung_bis_zur_zuordnung(): void
     {
+        // Feste Uhr: Sonst liegt der Stichtag unten irgendwann über 30 Tage zurück, und Fundus verlangt eine Begründung (3.8)
+        $this->travelTo('2027-01-15 10:00');
         // Die Vorlage wurde mit "Verwaltungskosten" exportiert; in der Tabelle steht ein frei
         // eingetragener Wert, und die Kategorie wird später umbenannt.
         $pfad = $this->ausgefuellteVorlage('xlsx', [

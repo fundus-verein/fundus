@@ -41,6 +41,9 @@ final class ProjekteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Feste Uhr: Die Projekte unten laufen 2027. Ohne sie wären sie irgendwann beendet, und Umbenennungen brauchten
+        // eine Begründung, weil sie über 30 Tage zurückwirken (3.8)
+        $this->travelTo('2027-01-15 10:00');
         Filament::setCurrentPanel('verwaltung');
         $this->projekte = app(Projekte::class);
         $this->anmelden(Rolle::Kasse);
