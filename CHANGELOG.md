@@ -4,6 +4,16 @@ Alle Änderungen an Fundus, neueste oben, je Tag und je Pull Request mit dem Mer
 
 Jede Version bekommt beim Release ein **„in Betrieb ab“-Datum** und den Namen der Person, die die Dokumentation geprüft hat (Fachkonzept 19.1 Regeln 2 und 3). Versionen erscheinen hier, sobald ein Tag `v…` gesetzt ist.
 
+## 25. Dezember 2026
+
+### [#1](https://github.com/fundus-verein/fundus/pull/1) Abhängigkeiten aktualisiert: 2 Pakete der Gruppe npm
+
+Commit [`8bb04528`](https://github.com/fundus-verein/fundus/commit/8bb045281c5d40a8b10117f4c9cb31e509e35d92)
+
+### [#2](https://github.com/fundus-verein/fundus/pull/2) Abhängigkeit aktualisiert: laravel/pao 1.1.6 → 1.1.7
+
+Commit [`f7e26655`](https://github.com/fundus-verein/fundus/commit/f7e2665526054a0180b4c389f50b73a9a11d22f0)
+
 ## 24. Dezember 2026
 
 ### CI schneller: Image ohne Warten auf den Scan, Squash-Merges erkannt, Doku-Prüfung vor „bereit“

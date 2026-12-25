@@ -2424,7 +2424,7 @@
             "type": "library",
             "bom-ref": "npm:node_modules/markdown-it",
             "name": "markdown-it",
-            "version": "15.1.1",
+            "version": "15.2.0",
             "licenses": [
                 {
                     "license": {
@@ -2435,14 +2435,14 @@
             "hashes": [
                 {
                     "alg": "SHA-512",
-                    "content": "585977ab333a504fa5d7a46c2ab306dfa26439928d88a5aa9e10efc392260f2332aacc58113e4865af2c975ab623791a97df63fbd30a8bcc66bc8690e031b6c6"
+                    "content": "54d65bb9d08925eefdc280718468ccb6c52e277b7287e1bb846d07411bf94295f1d02828a6ba94b86b207853c5e528c37b521110de4e72116ac7d61654b93735"
                 }
             ],
-            "purl": "pkg:npm/markdown-it@15.1.1",
+            "purl": "pkg:npm/markdown-it@15.2.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://registry.npmjs.org/markdown-it/-/markdown-it-15.1.1.tgz"
+                    "url": "https://registry.npmjs.org/markdown-it/-/markdown-it-15.2.0.tgz"
                 }
             ],
             "properties": [
@@ -3360,7 +3360,7 @@
             "type": "library",
             "bom-ref": "npm:node_modules/vite",
             "name": "vite",
-            "version": "8.4.4",
+            "version": "8.4.5",
             "licenses": [
                 {
                     "license": {
@@ -3371,14 +3371,14 @@
             "hashes": [
                 {
                     "alg": "SHA-512",
-                    "content": "5135c0caa10145cc09368e7adab7c58ab6f10431d1260ed16d81817520ec069f94c9942a73768e5f7f4c8b481ae203d3f13d3ff70f253136830bf4536893be45"
+                    "content": "0f5a411a602abee604570f73dd52be3ba7c97c1c2be7f0bc0c5a3ba1396cefdcb481fde52f25c8d731a7f13d6640c7a766d75c48fb6c07a6a0d15b17dec2c084"
                 }
             ],
-            "purl": "pkg:npm/vite@8.4.4",
+            "purl": "pkg:npm/vite@8.4.5",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://registry.npmjs.org/vite/-/vite-8.4.4.tgz"
+                    "url": "https://registry.npmjs.org/vite/-/vite-8.4.5.tgz"
                 }
             ],
             "properties": [
@@ -5096,10 +5096,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/laravel/pao@v1.1.6",
+            "bom-ref": "pkg:composer/laravel/pao@v1.1.7",
             "group": "laravel",
             "name": "pao",
-            "version": "v1.1.6",
+            "version": "v1.1.7",
             "scope": "excluded",
             "description": "Agent-optimized output for PHP testing tools",
             "licenses": [
@@ -5109,16 +5109,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/laravel/pao@v1.1.6",
+            "purl": "pkg:composer/laravel/pao@v1.1.7",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/laravel/pao/zipball/1266f9ccd0f97105983e9d88ffcedb844b8d4898"
+                    "url": "https://api.github.com/repos/laravel/pao/zipball/2d68e4186a7f04b4813d7efbc22a00a0559cb0fc"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/laravel/pao.git",
-                    "comment": "Commit 1266f9ccd0f97105983e9d88ffcedb844b8d4898"
+                    "comment": "Commit 2d68e4186a7f04b4813d7efbc22a00a0559cb0fc"
                 }
             ],
             "properties": [
