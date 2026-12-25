@@ -148,7 +148,7 @@ php artisan db:seed --class=DemoDatenSeeder
 |---|---|
 | `.devcontainer/devcontainer.json` | Einstiegspunkt für Codespaces und VS Code: Dienste, Port 8000, Einrichtungsskripte, Claude Code, Erweiterungen, SQLTools-Verbindung |
 | `.devcontainer/compose.yaml` | zwei Dienste: `arbeitsplatz` (PHP 8.4, Node 26, Composer) und `datenbank` (PostgreSQL 18, Rollen per `docker/postgres/`) |
-| `.devcontainer/Dockerfile` | Arbeitsplatz-Image mit denselben PHP-Erweiterungen wie das Produktions-Image, psql 18, poppler-utils (PDF-Seiten für „Stapel aufteilen“, 11.7), tesseract-ocr mit Deutsch (Texterkennung, 11.9), zstd (Adressverzeichnis laden, 18.7), libtiff-tools (TIFF beim Ansehen als PDF, 11.7) und Typst (dieselbe gepinnte Version wie im Produktions-Image, für Briefstapel und Brief-Vorschau, E-14) |
+| `.devcontainer/Dockerfile` | Arbeitsplatz-Image mit denselben PHP-Erweiterungen wie das Produktions-Image, psql 18, poppler-utils (PDF-Seiten für „Stapel aufteilen“, 11.7), tesseract-ocr mit Deutsch (Texterkennung, 11.9), zstd (Adressverzeichnis laden, 18.7), libtiff-tools (TIFF beim Ansehen als PDF, 11.7), qpdf (geschützte PDF-Dateien, 11.7), DejaVu-Schrift (Testseiten) und Typst (dieselbe gepinnte Version wie im Produktions-Image, für Briefstapel und Brief-Vorschau, E-14) |
 | `.devcontainer/einrichten.sh` | einmalige Einrichtung (darf mehrfach laufen) |
 | `.devcontainer/starten.sh` | bei jedem Start: Datenbank aktualisieren, Webserver starten |
 | `.devcontainer/datenbank-aktualisieren.sh` | Migrationen, Kataloge und Demo-Daten nachziehen (wiederholbar) |
