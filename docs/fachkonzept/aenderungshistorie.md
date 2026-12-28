@@ -5,7 +5,7 @@ Was sich von Fassung zu Fassung geändert hat, neueste oben. Für die Arbeit bra
 Den früheren Wortlaut der mit v1.55 aufgelösten Nachträge zeigt [nachtraege-bis-v1.54.md](nachtraege-bis-v1.54.md).
 
 ### Änderungen gegenüber v1.59
-**Post im Postausgang bearbeiten und Freigabe eines Briefs zurücknehmen, gebaut.** Die Rücknahme ist als E-57 vorgeschlagen.
+**Post im Postausgang bearbeiten und Freigabe eines Briefs zurücknehmen, gebaut** (E-57).
 - 11.3: wartende Nachrichten im Postausgang bearbeiten, freigeben und verwerfen; „Bearbeiten“ im Fenster „Ansehen“; Freigabe eines ungedruckten Einzelbriefs zurücknehmen.
 - 5.4: neue Entität Freigabe-Rücknahme (`nachricht_ruecknahme`).
 - 7.7, 8.3: Folgen und Grenzen bei Mahnung und Vorabankündigung.
