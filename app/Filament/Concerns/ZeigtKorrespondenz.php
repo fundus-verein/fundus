@@ -32,7 +32,7 @@ trait ZeigtKorrespondenz
     /**
      * Je Anfrage einmal lesen (wie ZeigtEingangsmail).
      *
-     * @var array<int, ?array{nachricht: \stdClass, bearbeitungen: list<\stdClass>, ereignisse: list<\stdClass>, anlagen: list<\stdClass>, ruecklaeufer: list<int>, html: ?string}>
+     * @var array<int, ?array{nachricht: \stdClass, bearbeitungen: list<\stdClass>, ruecknahmen: list<\stdClass>, ereignisse: list<\stdClass>, anlagen: list<\stdClass>, ruecklaeufer: list<int>, html: ?string}>
      */
     private array $nachrichtGelesen = [];
 
@@ -49,7 +49,7 @@ trait ZeigtKorrespondenz
         return $this->korrespondenzPartner();
     }
 
-    /** @return ?array{nachricht: \stdClass, bearbeitungen: list<\stdClass>, ereignisse: list<\stdClass>, anlagen: list<\stdClass>, ruecklaeufer: list<int>, html: ?string} */
+    /** @return ?array{nachricht: \stdClass, bearbeitungen: list<\stdClass>, ruecknahmen: list<\stdClass>, ereignisse: list<\stdClass>, anlagen: list<\stdClass>, ruecklaeufer: list<int>, html: ?string} */
     protected function nachrichtDaten(int $id): ?array
     {
         return $this->nachrichtGelesen[$id] ??= app(Korrespondenz::class)->nachricht($id, $this->nachrichtPartner($id), (int) auth()->id());
@@ -74,7 +74,7 @@ trait ZeigtKorrespondenz
     /**
      * Knöpfe im Fenster einer gesendeten Nachricht: Brief als PDF und die Rückläufer dazu.
      *
-     * @param  ?array{nachricht: \stdClass, bearbeitungen: list<\stdClass>, ereignisse: list<\stdClass>, anlagen: list<\stdClass>, ruecklaeufer: list<int>, html: ?string}  $d
+     * @param  ?array{nachricht: \stdClass, bearbeitungen: list<\stdClass>, ruecknahmen: list<\stdClass>, ereignisse: list<\stdClass>, anlagen: list<\stdClass>, ruecklaeufer: list<int>, html: ?string}  $d
      * @return list<Action>
      */
     protected function nachrichtKnoepfe(?array $d): array

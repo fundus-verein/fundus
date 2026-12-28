@@ -126,6 +126,30 @@ final class Briefstapel
     }
 
     /**
+     * Setzt einen noch nicht gedruckten Stapel ohne einen seiner Briefe neu (28.12.2026, E-57), weil dessen Freigabe
+     * zurückgenommen wird (Freigaberuecknahme). Der alte Stapel gilt danach als ersetzt.
+     *
+     * @return int|null die ID des neuen Stapels, null wenn der Brief der einzige war
+     */
+    public function ohneBrief(int $stapelId, int $nachrichtId): ?int
+    {
+        $userId = $this->darf();
+
+        return DB::transaction(function () use ($stapelId, $nachrichtId, $userId): ?int {
+            $alt = $this->ersetzbar($stapelId);
+            if ($alt->gedruckt_am !== null) {
+                throw new \DomainException('Dieser Stapel ist schon gedruckt.');
+            }
+            Kontext::vorgang(Aenderungsart::Fortschreibung, Quelle::Verwaltung, 'Brief aus dem Briefstapel nehmen: '.$alt->bezeichnung, bezug: 'briefstapel:'.$stapelId);
+            $this->ersetzen($stapelId, $userId);
+            $uebrige = array_values(array_filter($this->briefeDes($stapelId), fn (\stdClass $b): bool => (int) $b->id !== $nachrichtId));
+
+            return $uebrige === [] ? null : $this->stapeln((string) $alt->bezeichnung, $alt->aussendung_id === null ? null : (int) $alt->aussendung_id,
+                $uebrige, $userId, $stapelId);
+        });
+    }
+
+    /**
      * Die Briefe eines Stapels für die Auswahl „Neu aus Vorlage“, in der Reihenfolge des Stapels.
      * „bearbeitet“: eigener Text oder im Ausgang von Hand geändert (nach der letzten Neufassung); „unbekannt“: älterer
      * Brief, bei dem Fundus das nicht weiß. „hindernis“: warum der Brief nicht neu gefasst werden kann, sonst null.

@@ -4,7 +4,7 @@
 
 Diese Seite und die Seiten im Ordner [datenmodell-diagramme/](datenmodell-diagramme/) zeigen die Tabellen der Datenbank und ihre Fremdschlüssel als Diagramme: hier die Übersicht, je Abschnitt eine eigene Seite. Sie werden **nicht von Hand gepflegt**, sondern mit `php scripts/er-diagramme.php` aus dem migrierten Schema erzeugt; die CI prüft im Job „Tests“, dass sie zu den Migrationen passen. Was die Tabellen und Spalten bedeuten, steht im Datenwörterbuch [datenmodell.md](datenmodell.md); die Gliederung folgt dessen Abschnitten.
 
-Stand: 277 Tabellen, 586 Fremdschlüssel.
+Stand: 278 Tabellen, 589 Fremdschlüssel.
 
 **Lesehilfe:** `PK` Primärschlüssel, `FK` Fremdschlüssel, `UK` Teil eines eindeutigen Schlüssels. Eine Linie führt von der verweisenden Tabelle zur Tabelle, auf die verwiesen wird; ihre Beschriftung nennt die Spalte. `||` bzw. `|o` an der Zieltabelle: der Verweis ist Pflicht bzw. darf leer sein. `o{` bzw. `o|` an der verweisenden Tabelle: viele bzw. höchstens eine Zeile je Ziel. Tabellen aus anderen Abschnitten stehen ohne Spalten im Diagramm.
 
@@ -68,40 +68,41 @@ flowchart LR
     g50["Kommunikation: Anhänge an Mails und Briefen (3)"]
     g51["Kommunikation: Ausgang mit Freigabe für Einzelnachrichten (1)"]
     g52["Bearbeiten vor dem Versand (1)"]
-    g53["Mahnwesen (5)"]
-    g54["Anmeldung zur Versammlung im Portal (1)"]
-    g55["Anträge zur Versammlung und Brief nach Rückläufer (1)"]
-    g56["Helfererinnerung und kurze Formulare (1)"]
-    g57["Partner zusammenführen und Massenänderungen (3)"]
-    g58["Stammdatenpflege: gleiche E-Mail und gleiche IBAN (2)"]
-    g59["Haushaltsplan (2)"]
-    g60["Regelwerke und Formularfassungen (6)"]
-    g61["Vorstandskommunikation (5)"]
-    g62["Tests, Wiedervorlagen, Rückzahlungen, Antragstellerzugang (4)"]
-    g63["Weiterbelastete Rücklastschriftgebühr (1)"]
-    g64["Überweisungsdatei (2)"]
-    g65["Ausbuchung uneinbringlicher Forderungen (1)"]
-    g66["Betriebsphase und Abnahme (1)"]
-    g67["Nachkontrolle bei abgeschalteter Zweitfreigabe (2)"]
-    g68["Sicherungsläufe (1)"]
-    g69["Notizen zur Person (1)"]
-    g70["Externe Ablage: Dokumentablage, Vereins-Export, Import-Ordner (7)"]
-    g71["Systemmails im Kommunikationsverlauf (1)"]
-    g72["Berichte: Exportprotokoll und Jahresbericht (2)"]
-    g73["Zusammenfassung „Zu erledigen“ per E-Mail (1)"]
-    g74["Einheitliche Tabellennamen (1)"]
-    g75["Datenschutzvorgänge (2)"]
-    g76["Nachweis der Datenschutzinformation (1)"]
-    g77["Verpflichtung auf Vertraulichkeit (1)"]
-    g78["Auslagenerstattung (2)"]
-    g79["Verarbeitungssperre (1)"]
-    g80["Namensantrag und Zugriffsprotokoll (2)"]
-    g81["Exportvorlagen (1)"]
-    g82["Vereins-Export auf Anforderung (1)"]
-    g83["Spenden und Zuwendungsbestätigungen (6)"]
-    g84["Ausgangsrechnungen (6)"]
-    g85["Verrechnung von Spenden und Portal-Dateien (2)"]
-    g86["Kalender-Abo (1)"]
+    g53["Freigabe zurücknehmen (1)"]
+    g54["Mahnwesen (5)"]
+    g55["Anmeldung zur Versammlung im Portal (1)"]
+    g56["Anträge zur Versammlung und Brief nach Rückläufer (1)"]
+    g57["Helfererinnerung und kurze Formulare (1)"]
+    g58["Partner zusammenführen und Massenänderungen (3)"]
+    g59["Stammdatenpflege: gleiche E-Mail und gleiche IBAN (2)"]
+    g60["Haushaltsplan (2)"]
+    g61["Regelwerke und Formularfassungen (6)"]
+    g62["Vorstandskommunikation (5)"]
+    g63["Tests, Wiedervorlagen, Rückzahlungen, Antragstellerzugang (4)"]
+    g64["Weiterbelastete Rücklastschriftgebühr (1)"]
+    g65["Überweisungsdatei (2)"]
+    g66["Ausbuchung uneinbringlicher Forderungen (1)"]
+    g67["Betriebsphase und Abnahme (1)"]
+    g68["Nachkontrolle bei abgeschalteter Zweitfreigabe (2)"]
+    g69["Sicherungsläufe (1)"]
+    g70["Notizen zur Person (1)"]
+    g71["Externe Ablage: Dokumentablage, Vereins-Export, Import-Ordner (7)"]
+    g72["Systemmails im Kommunikationsverlauf (1)"]
+    g73["Berichte: Exportprotokoll und Jahresbericht (2)"]
+    g74["Zusammenfassung „Zu erledigen“ per E-Mail (1)"]
+    g75["Einheitliche Tabellennamen (1)"]
+    g76["Datenschutzvorgänge (2)"]
+    g77["Nachweis der Datenschutzinformation (1)"]
+    g78["Verpflichtung auf Vertraulichkeit (1)"]
+    g79["Auslagenerstattung (2)"]
+    g80["Verarbeitungssperre (1)"]
+    g81["Namensantrag und Zugriffsprotokoll (2)"]
+    g82["Exportvorlagen (1)"]
+    g83["Vereins-Export auf Anforderung (1)"]
+    g84["Spenden und Zuwendungsbestätigungen (6)"]
+    g85["Ausgangsrechnungen (6)"]
+    g86["Verrechnung von Spenden und Portal-Dateien (2)"]
+    g87["Kalender-Abo (1)"]
     g5 -->|6| g4
     g5 -->|1| g7
     g5 -->|1| g9
@@ -117,7 +118,7 @@ flowchart LR
     g9 -->|1| g11
     g9 -->|1| g21
     g9 -->|1| g25
-    g9 -->|1| g72
+    g9 -->|1| g73
     g10 -->|1| g4
     g10 -->|1| g11
     g11 -->|1| g4
@@ -220,83 +221,84 @@ flowchart LR
     g50 -->|2| g39
     g51 -->|1| g39
     g52 -->|1| g51
-    g53 -->|2| g7
-    g53 -->|1| g14
-    g53 -->|1| g39
-    g54 -->|1| g7
-    g54 -->|1| g43
+    g53 -->|1| g51
+    g54 -->|2| g7
+    g54 -->|1| g14
+    g54 -->|1| g39
     g55 -->|1| g7
     g55 -->|1| g43
     g56 -->|1| g7
-    g56 -->|1| g29
-    g57 -->|3| g7
-    g57 -->|1| g8
-    g58 -->|1| g7
-    g59 -->|2| g4
-    g59 -->|1| g20
-    g59 -->|1| g31
-    g60 -->|1| g3
-    g60 -->|1| g8
-    g60 -->|1| g9
-    g60 -->|1| g13
-    g60 -->|1| g14
+    g56 -->|1| g43
+    g57 -->|1| g7
+    g57 -->|1| g29
+    g58 -->|3| g7
+    g58 -->|1| g8
+    g59 -->|1| g7
+    g60 -->|2| g4
     g60 -->|1| g20
-    g60 -->|1| g25
-    g60 -->|1| g28
-    g60 -->|1| g78
-    g61 -->|1| g7
+    g60 -->|1| g31
+    g61 -->|1| g3
+    g61 -->|1| g8
     g61 -->|1| g9
-    g61 -->|2| g20
-    g61 -->|2| g25
-    g62 -->|2| g5
-    g62 -->|1| g6
+    g61 -->|1| g13
+    g61 -->|1| g14
+    g61 -->|1| g20
+    g61 -->|1| g25
+    g61 -->|1| g28
+    g61 -->|1| g79
     g62 -->|1| g7
-    g62 -->|2| g9
-    g62 -->|1| g18
-    g62 -->|1| g20
-    g62 -->|1| g21
+    g62 -->|1| g9
+    g62 -->|2| g20
     g62 -->|2| g25
-    g62 -->|1| g29
-    g62 -->|2| g61
-    g63 -->|1| g14
-    g63 -->|1| g17
-    g64 -->|1| g4
-    g64 -->|1| g27
-    g64 -->|1| g62
-    g64 -->|1| g78
-    g65 -->|1| g14
-    g65 -->|1| g20
-    g69 -->|1| g7
-    g71 -->|1| g7
-    g72 -->|1| g9
-    g75 -->|1| g7
-    g75 -->|1| g39
+    g63 -->|2| g5
+    g63 -->|1| g6
+    g63 -->|1| g7
+    g63 -->|2| g9
+    g63 -->|1| g18
+    g63 -->|1| g20
+    g63 -->|1| g21
+    g63 -->|2| g25
+    g63 -->|1| g29
+    g63 -->|2| g62
+    g64 -->|1| g14
+    g64 -->|1| g17
+    g65 -->|1| g4
+    g65 -->|1| g27
+    g65 -->|1| g63
+    g65 -->|1| g79
+    g66 -->|1| g14
+    g66 -->|1| g20
+    g70 -->|1| g7
+    g72 -->|1| g7
+    g73 -->|1| g9
     g76 -->|1| g7
     g76 -->|1| g39
-    g78 -->|1| g4
-    g78 -->|1| g5
-    g78 -->|1| g7
-    g78 -->|1| g9
-    g78 -->|1| g12
-    g78 -->|1| g20
-    g78 -->|1| g31
+    g77 -->|1| g7
+    g77 -->|1| g39
+    g79 -->|1| g4
+    g79 -->|1| g5
     g79 -->|1| g7
-    g79 -->|1| g75
-    g80 -->|2| g7
-    g83 -->|1| g5
-    g83 -->|3| g7
-    g83 -->|1| g9
-    g83 -->|1| g16
-    g83 -->|1| g18
-    g83 -->|2| g31
-    g83 -->|1| g78
-    g84 -->|2| g4
-    g84 -->|2| g7
-    g84 -->|2| g9
-    g84 -->|1| g14
-    g85 -->|1| g5
-    g85 -->|1| g9
-    g85 -->|1| g83
+    g79 -->|1| g9
+    g79 -->|1| g12
+    g79 -->|1| g20
+    g79 -->|1| g31
+    g80 -->|1| g7
+    g80 -->|1| g76
+    g81 -->|2| g7
+    g84 -->|1| g5
+    g84 -->|3| g7
+    g84 -->|1| g9
+    g84 -->|1| g16
+    g84 -->|1| g18
+    g84 -->|2| g31
+    g84 -->|1| g79
+    g85 -->|2| g4
+    g85 -->|2| g7
+    g85 -->|2| g9
+    g85 -->|1| g14
+    g86 -->|1| g5
+    g86 -->|1| g9
+    g86 -->|1| g84
 ```
 
 ## Abschnitte
@@ -355,6 +357,7 @@ Je Abschnitt eine eigene Seite mit dem Diagramm seiner Tabellen:
 - [Kommunikation: Anhänge an Mails und Briefen](datenmodell-diagramme/kommunikation-anhaenge-an-mails-und-briefen.md) (3 Tabellen)
 - [Kommunikation: Ausgang mit Freigabe für Einzelnachrichten](datenmodell-diagramme/kommunikation-ausgang-mit-freigabe-fuer-einzelnachrichten.md) (1 Tabelle)
 - [Bearbeiten vor dem Versand](datenmodell-diagramme/bearbeiten-vor-dem-versand.md) (1 Tabelle)
+- [Freigabe zurücknehmen](datenmodell-diagramme/freigabe-zuruecknehmen.md) (1 Tabelle)
 - [Mahnwesen](datenmodell-diagramme/mahnwesen.md) (5 Tabellen)
 - [Anmeldung zur Versammlung im Portal](datenmodell-diagramme/anmeldung-zur-versammlung-im-portal.md) (1 Tabelle)
 - [Anträge zur Versammlung und Brief nach Rückläufer](datenmodell-diagramme/antraege-zur-versammlung-und-brief-nach-ruecklaeufer.md) (1 Tabelle)

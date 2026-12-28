@@ -102,7 +102,7 @@ final class Korrespondenz
      * gehören muss; null bei einer Nachricht ohne Partner (Weiterleitung an Benutzer oder freie Adresse, Kontaktantwort),
      * die nur der Postausgang zeigt.
      *
-     * @return ?array{nachricht: \stdClass, bearbeitungen: list<\stdClass>, ereignisse: list<\stdClass>, anlagen: list<\stdClass>, ruecklaeufer: list<int>, html: ?string}
+     * @return ?array{nachricht: \stdClass, bearbeitungen: list<\stdClass>, ruecknahmen: list<\stdClass>, ereignisse: list<\stdClass>, anlagen: list<\stdClass>, ruecklaeufer: list<int>, html: ?string}
      */
     public function nachricht(int $nachrichtId, ?int $partnerId, int $userId): ?array
     {
@@ -142,6 +142,7 @@ final class Korrespondenz
         return [
             'nachricht' => $n,
             'bearbeitungen' => app(Nachrichtbearbeitung::class)->verlauf($nachrichtId),
+            'ruecknahmen' => app(Freigaberuecknahme::class)->verlauf($nachrichtId),
             'ereignisse' => array_values(DB::table('nachricht_zustellung')->where('nachricht_id', $nachrichtId)->orderBy('id')
                 ->get(['ereignis', 'zeitpunkt', 'detail'])->all()),
             // Anhänge als genaue Dokumentversion (nachricht_anlage); verlinkt nur, was die Person sehen darf
