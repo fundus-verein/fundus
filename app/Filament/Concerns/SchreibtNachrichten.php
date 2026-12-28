@@ -36,7 +36,7 @@ use Illuminate\Support\HtmlString;
  * „sofort versenden“, Vorschau und Testmail. Partneransicht (Mail, Brief) und Posteingang (Antworten) bauen ihn hier,
  * damit beide gleich aussehen und sich gleich verhalten (1.12.2026).
  *
- * Die Seite braucht dazu ZeigtMailvorschau, ZeigtPdf und MeldetRegelverstoesse. Ausgang und Aussendung nutzen nur die
+ * Die Seite braucht dazu ZeigtMailvorschau, ZeigtPdf und MeldetRegelverstoesse. Ausgang, Postausgang und Aussendung nutzen nur die
  * Bausteine betreffUndText(), vorschauKnopf() und vorschauZeigen(), weil dort Empfänger und Vorlage schon feststehen.
  */
 trait SchreibtNachrichten

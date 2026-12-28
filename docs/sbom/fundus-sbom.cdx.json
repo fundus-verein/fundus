@@ -4112,10 +4112,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/egulias/email-validator@4.0.5",
+            "bom-ref": "pkg:composer/egulias/email-validator@4.0.7",
             "group": "egulias",
             "name": "email-validator",
-            "version": "4.0.5",
+            "version": "4.0.7",
             "scope": "required",
             "description": "A library for validating emails against several RFCs",
             "licenses": [
@@ -4125,16 +4125,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/egulias/email-validator@4.0.5",
+            "purl": "pkg:composer/egulias/email-validator@4.0.7",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/9bef884e12278a7b89b64adbfb9379c021d3c102"
+                    "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/e5e9c9f956ab8539002cc7c5569f119cd7b599b5"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/egulias/EmailValidator.git",
-                    "comment": "Commit 9bef884e12278a7b89b64adbfb9379c021d3c102"
+                    "comment": "Commit e5e9c9f956ab8539002cc7c5569f119cd7b599b5"
                 }
             ],
             "properties": [
@@ -5266,10 +5266,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/league/commonmark@2.11.1",
+            "bom-ref": "pkg:composer/league/commonmark@2.12.0",
             "group": "league",
             "name": "commonmark",
-            "version": "2.11.1",
+            "version": "2.12.0",
             "scope": "required",
             "description": "Highly-extensible PHP Markdown parser which fully supports the CommonMark spec and GitHub-Flavored Markdown (GFM)",
             "licenses": [
@@ -5279,16 +5279,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/league/commonmark@2.11.1",
+            "purl": "pkg:composer/league/commonmark@2.12.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/8e4f42619bc20a38add5d6b901420d5fea19b98d"
+                    "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/10aa7e58cf977bd51c3207d9b2535681b1d3d0c6"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/thephpleague/commonmark.git",
-                    "comment": "Commit 8e4f42619bc20a38add5d6b901420d5fea19b98d"
+                    "comment": "Commit 10aa7e58cf977bd51c3207d9b2535681b1d3d0c6"
                 }
             ],
             "properties": [
@@ -5810,10 +5810,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/nesbot/carbon@3.16.0",
+            "bom-ref": "pkg:composer/nesbot/carbon@3.17.0",
             "group": "nesbot",
             "name": "carbon",
-            "version": "3.16.0",
+            "version": "3.17.0",
             "scope": "required",
             "description": "An API extension for DateTime that supports 281 different languages.",
             "licenses": [
@@ -5823,16 +5823,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/nesbot/carbon@3.16.0",
+            "purl": "pkg:composer/nesbot/carbon@3.17.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c"
+                    "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/05dde16e4a413e72ac500454b4890fb5e4c27057"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/CarbonPHP/carbon.git",
-                    "comment": "Commit 17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c"
+                    "comment": "Commit 05dde16e4a413e72ac500454b4890fb5e4c27057"
                 }
             ],
             "properties": [
@@ -5844,10 +5844,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/nette/php-generator@v4.2.5",
+            "bom-ref": "pkg:composer/nette/php-generator@v4.2.6",
             "group": "nette",
             "name": "php-generator",
-            "version": "v4.2.5",
+            "version": "v4.2.6",
             "scope": "required",
             "description": "🐘 Nette PHP Generator: generates PHP code from objects. Classes, enums, functions and whole files, with namespaces resolved for you, and always up to date with the latest PHP.",
             "licenses": [
@@ -5855,16 +5855,16 @@
                     "expression": "BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only"
                 }
             ],
-            "purl": "pkg:composer/nette/php-generator@v4.2.5",
+            "purl": "pkg:composer/nette/php-generator@v4.2.6",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/nette/php-generator/zipball/b12e0c7a10124c8695dc5bb5d5714403df62567b"
+                    "url": "https://api.github.com/repos/nette/php-generator/zipball/c8370353122485f4c4bc87151abcf886c87013eb"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/nette/php-generator.git",
-                    "comment": "Commit b12e0c7a10124c8695dc5bb5d5714403df62567b"
+                    "comment": "Commit c8370353122485f4c4bc87151abcf886c87013eb"
                 }
             ],
             "properties": [
@@ -5908,27 +5908,27 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/nette/utils@v4.1.6",
+            "bom-ref": "pkg:composer/nette/utils@v4.1.7",
             "group": "nette",
             "name": "utils",
-            "version": "v4.1.6",
+            "version": "v4.1.7",
             "scope": "required",
-            "description": "🛠  Nette Utils: lightweight utilities for string & array manipulation, image handling, safe JSON encoding/decoding, validation, slug or strong password generating etc.",
+            "description": "🛠 Nette Utils: small, well-tested helpers you would otherwise write yourself. Strings and arrays with UTF-8 in mind, safe JSON, images, validators, the file system and more.",
             "licenses": [
                 {
                     "expression": "BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only"
                 }
             ],
-            "purl": "pkg:composer/nette/utils@v4.1.6",
+            "purl": "pkg:composer/nette/utils@v4.1.7",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/nette/utils/zipball/6bf24518accf32cf845bca305e0b92078700fd01"
+                    "url": "https://api.github.com/repos/nette/utils/zipball/08d394957db169a7295fcd455f63af200721610d"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/nette/utils.git",
-                    "comment": "Commit 6bf24518accf32cf845bca305e0b92078700fd01"
+                    "comment": "Commit 08d394957db169a7295fcd455f63af200721610d"
                 }
             ],
             "properties": [

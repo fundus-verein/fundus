@@ -23,12 +23,14 @@ use App\Kassenbuch\Kontoumsaetze;
 use App\Kassenbuch\Richtung;
 use App\Kassenbuch\Sphaere;
 use App\Kommunikation\Ausgang;
+use App\Kommunikation\Freigaberuecknahme;
 use App\Kommunikation\Vorlagen;
 use App\Lastschrift\Bankverbindungen;
 use App\Lastschrift\Mandate;
 use App\Mitglieder\Mitgliederverwaltung;
 use App\Mitglieder\Mitgliedsarten;
 use App\Mitglieder\Mitgliedsnummer;
+use App\Partner\Anschriftenart;
 use App\Partner\Partnerverwaltung;
 use App\Vereinsparameter\Vereinsparameter;
 use App\Zugang\Rolle;
@@ -327,5 +329,34 @@ final class MahnungenTest extends TestCase
         $this->assertSame([$ich], array_map(fn ($x): string => $x->getAddress(), $mail->getTo()));
         $this->assertStringContainsString('Dora', (string) $mail->getTextBody());
         $this->assertSame(0, DB::table('mahnung')->count(), 'Die Testmail erzeugt keine Mahnung.');
+    }
+
+    /** Die nächste Stufe beruht auf dem Tag der Freigabe: Danach bleibt sie (Fachkonzept 11.3, E-57) */
+    #[Test]
+    public function freigabe_einer_mahnung_laesst_sich_bis_zur_naechsten_stufe_zuruecknehmen(): void
+    {
+        $dora = $this->mitglied('Dora');
+        app(Partnerverwaltung::class)->anschriftHinzufuegen($dora['partner'], Anschriftenart::Wohnanschrift, '2026-01-01', ['strasse' => 'Testweg 1', 'plz' => '68159', 'ort' => 'Mannheim']);
+        app(Beitragslauf::class)->ausfuehren($this->kasse, $this->art, 2026, null);
+        Carbon::setTestNow('2026-12-16 10:00:00');
+        $this->anmelden(Rolle::Vorsitz);
+        $brief = app(Vorlagen::class)->anlegen('mahnung', 'brief', '2026-01-01', 'Mahnung (Brief, Test)', '{{mahnstufe}}', "{{briefanrede}},\n\noffen sind {{betrag}}.");
+        $kasse = $this->anmelden(Rolle::Kasse)->id;
+        $mahnungen = app(Mahnungen::class);
+        $this->assertSame(1, $mahnungen->erzeugen($kasse, ['brief' => $brief])['erzeugt']);
+        $id = (int) DB::table('mahnung')->value('nachricht_id');
+        app(Ausgang::class)->freigeben($kasse, [$id]);
+        $this->assertCount(1, $mahnungen->vonPartner($dora['partner']));
+
+        // Zurückgenommen: wieder „im Ausgang“, also nicht gemahnt und nicht noch einmal fällig
+        app(Freigaberuecknahme::class)->zuruecknehmen($kasse, $id);
+        $this->assertSame([], $mahnungen->vonPartner($dora['partner']));
+        $this->assertSame([], $mahnungen->faellig('2027-01-13'));
+
+        app(Ausgang::class)->freigeben($kasse, [$id]);
+        Carbon::setTestNow('2026-12-31 10:00:00');
+        $mahnungen->vermerken($kasse, $dora['partner'], (int) $mahnungen->stufen('2026-12-31')[1]['id'], 'angerufen (Test)', '2026-12-31');
+        $this->expectExceptionMessage('Mahnung der nächsten Stufe');
+        app(Freigaberuecknahme::class)->zuruecknehmen($kasse, $id);
     }
 }

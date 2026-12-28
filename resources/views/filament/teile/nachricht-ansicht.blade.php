@@ -27,6 +27,13 @@
                     @endforeach
                 </td></tr>
             @endif
+            @if ($daten['ruecknahmen'] !== [])
+                <tr><td style="{{ $feld }}">Freigabe zurückgenommen</td><td>
+                    @foreach ($daten['ruecknahmen'] as $r)
+                        <div>{{ date('d.m.Y H:i', strtotime($r->zurueckgenommen_am)) }} {{ $r->name }}@if ($r->grund): {{ $r->grund }}@endif <span style="opacity: .7;">· freigegeben {{ date('d.m.Y H:i', strtotime($r->freigegeben_am)) }} {{ $r->freigegeben_von_name }}</span></div>
+                    @endforeach
+                </td></tr>
+            @endif
             @if ($daten['ereignisse'] !== [])
                 <tr><td style="{{ $feld }}">Zustellung</td><td>
                     @foreach ($daten['ereignisse'] as $e)

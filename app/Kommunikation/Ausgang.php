@@ -31,7 +31,8 @@ use Illuminate\Support\Facades\DB;
  * oder Rundmail). Verwerfen darf der Ersteller immer, die Nachricht bleibt als „verworfen“ im Verlauf.
  *
  * Solange eine Nachricht offen ist, lässt sie sich bearbeiten (Nachrichtbearbeitung, 25.11.2026). Auch Mahnungen und
- * Vorabankündigungen warten hier; erst freigegeben zählen sie als gemahnt bzw. angekündigt.
+ * Vorabankündigungen warten hier; erst freigegeben zählen sie als gemahnt bzw. angekündigt. Die Freigabe eines Briefs
+ * lässt sich zurücknehmen, bis er gedruckt ist (Freigaberuecknahme, E-57); er wartet dann wieder hier.
  *
  * Liegt eine Nachricht länger als kommunikation.ausgang_erinnerung_stunden, erinnert erinnern() den Ersteller per
  * E-Mail, einmal je Nachricht; der Zeitplan ruft das alle zehn Minuten auf.
@@ -141,7 +142,8 @@ final class Ausgang
      * Offene Nachrichten im Ausgang, älteste zuerst, mit Empfänger und Ersteller.
      *
      * @return list<\stdClass> nachricht_id, partner_id, empfaenger, zweck, zweck_bezeichnung, kanal, ziel, betreff,
-     *                         inhalt_text, erstellt_von, erstellt_von_name, abgelegt_am, bearbeiter, bearbeitet (Text), ueberholt, frist
+     *                         inhalt_text, erstellt_von, erstellt_von_name, abgelegt_am, bearbeiter, bearbeitet (Text),
+     *                         zurueckgenommen (wer die Freigabe zuletzt zurücknahm), ueberholt, frist
      */
     public function offen(?int $erstelltVon = null): array
     {
@@ -150,6 +152,7 @@ final class Ausgang
                     n.kanal, n.ziel, n.betreff, n.inhalt_text, a.erstellt_von, u.name as erstellt_von_name, a.abgelegt_am,
                     array_to_json(array(select distinct b.bearbeitet_von from nachricht_bearbeitung b where b.nachricht_id = a.nachricht_id)) as bearbeiter,
                     (select string_agg(distinct w.name, ', ') from nachricht_bearbeitung b join users w on w.id = b.bearbeitet_von where b.nachricht_id = a.nachricht_id) as bearbeitet,
+                    (select w.name from nachricht_ruecknahme r join users w on w.id = r.zurueckgenommen_von where r.nachricht_id = a.nachricht_id order by r.id desc limit 1) as zurueckgenommen,
                     (select l.faelligkeit::text from vorabankuendigung v join lastschriftlauf l on l.id = v.lastschriftlauf_id where v.nachricht_id = n.id) as einzug_am
                from nachricht_ausgang a
                join nachricht n on n.id = a.nachricht_id
@@ -236,7 +239,9 @@ final class Ausgang
                from nachricht_ausgang a
                join nachricht n on n.id = a.nachricht_id
                join users u on u.id = a.erstellt_von
-              where a.abgelegt_am <= ?::timestamptz - make_interval(hours => ?)
+              -- Nach einer zurückgenommenen Freigabe zählt die Zeit von da an
+              where greatest(a.abgelegt_am, (select max(r.zurueckgenommen_am) from nachricht_ruecknahme r where r.nachricht_id = a.nachricht_id))
+                    <= ?::timestamptz - make_interval(hours => ?)
                 and a.entschieden_am is null and a.erinnert_am is null
               order by a.erstellt_von, a.abgelegt_am',
             [now()->toIso8601String(), $stunden],

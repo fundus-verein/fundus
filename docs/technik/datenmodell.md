@@ -1998,7 +1998,15 @@ Indizes: nur die Primärschlüssel. Der Ausgang enthält wenige offene Nachricht
 
 Regeln in der Datenbank: Trigger `nachricht_bearbeiten_pruefen` (nur die Inhaltsspalten, nur solange die Nachricht unentschieden im Ausgang liegt, nur mit einem Eintrag in `nachricht_bearbeitung` aus derselben Transaktion; sperrt gegen eine gleichzeitige Freigabe; `kanal`, `ziel` und die Vorlagenfassung nur beim Wechsel des Versandwegs zum anderen Kanal, mit einem Eintrag, dessen `kanal_vorher` der bisherige Kanal ist; Dienst `App\Kommunikation\Versandwegwechsel`, das Ziel kommt aus `Kanalwahl::fuerKanal`, Vorabankündigungen und Aussendungen ausgenommen); Trigger `aussendung_empfaenger_text_pruefen` (nur der eigene Text und `herausgenommen_grund`, nur vor der Entscheidung); Löschen bleibt verboten. Frühere Fassungen stehen im Änderungsprotokoll. Im Dienst `App\Kommunikation\Nachrichtbearbeitung`: Pflichtangaben zu Mandat und Vorabankündigung bleiben stehen; `Ausgang::ueberholt()` hält Mahnungen und Vorabankündigungen zurück, deren Betrag oder Lauf sich geändert hat.
 
-Indizes: `nachricht_bearbeitung_nachricht_index (nachricht_id)`, `vorabankuendigung_lauf_mandat_index` und `mahnung_forderung_forderung_index` (Fremdschlüssel, E-47; die beiden letzten ersetzen eindeutige Schlüssel).
+### Freigabe zurücknehmen (E-57, Migration `2027_05_11_100000_nachricht_freigabe_zuruecknehmen`)
+
+| Tabelle | Muster | Rechte `fundus_app` | Zweck |
+|---|---|---|---|
+| `nachricht_ruecknahme` | Ereignis, unveränderlich, im Änderungsprotokoll | anfügen | die Freigabe eines Briefs wurde zurückgenommen: `nachricht_id`, die Freigabe davor (`freigegeben_am`, `freigegeben_von`), `zurueckgenommen_am`, `zurueckgenommen_von`, `grund` (freiwillig) |
+
+Regeln in der Datenbank: Der Trigger `einmal_setzen` an `nachricht_ausgang` gilt weiter für alles außer dem Leeren einer Entscheidung. Das prüft `nachricht_ausgang_ruecknahme_pruefen` → `pruefe_nachricht_ausgang_ruecknahme()`: nur eine Freigabe, nie ein Verwerfen; nur ein Brief; nicht, solange er in einem gültigen Briefstapel steht (mit derselben Sperre wie beim Stapeln); nur mit einem Eintrag in `nachricht_ruecknahme` aus derselben Transaktion, der die bisherige Freigabe nennt. Im Dienst `App\Kommunikation\Freigaberuecknahme`: nicht nach „gedruckt“, nicht bei offener Neufassung, nicht, wenn der Einzug schon in einer Lastschriftdatei steht oder es eine höhere Mahnstufe gibt; ein ungedruckter Stapel wird vorher mit `Briefstapel::ohneBrief()` ersetzt. Die Erinnerung an den Ersteller zählt ab der letzten Rücknahme. Index: `nachricht_ruecknahme_nachricht_index` (Fremdschlüssel, E-47).
+
+Indizes zum Bearbeiten: `nachricht_bearbeitung_nachricht_index (nachricht_id)`, `vorabankuendigung_lauf_mandat_index` und `mahnung_forderung_forderung_index` (Fremdschlüssel, E-47; die beiden letzten ersetzen eindeutige Schlüssel).
 
 ## Pflege von Dokumentklassen und Belegarten (Fachkonzept 11.7, 10.6, 5.12, Migration `2026_12_07_100000_katalogpflege_dokumente_belege`)
 

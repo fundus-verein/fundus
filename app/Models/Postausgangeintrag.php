@@ -54,6 +54,20 @@ final class Postausgangeintrag extends Model
         return self::query()->fromRaw($sql, $bindungen);
     }
 
+    /**
+     * „postausgang“ ist nur der Name der Unterabfrage, keine Tabelle: Filament frischt die Zeile auf, wenn ein Dialog
+     * anhält (Vorschau, Prüffehler), und liefe sonst auf einen Datenbankfehler.
+     */
+    public function refresh(): static
+    {
+        $neu = self::liste()->whereKey($this->getKey())->first();
+        if ($neu !== null) {
+            $this->setRawAttributes($neu->getAttributes(), true);
+        }
+
+        return $this;
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {

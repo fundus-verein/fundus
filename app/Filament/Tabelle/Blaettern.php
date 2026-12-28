@@ -30,7 +30,7 @@ trait Blaettern
     /**
      * Fenster einer Zeile mit ‹ › unten; die Taste Enter auf einer markierten Zeile öffnet es
      *
-     * @param  (\Closure(): list<Action>)|null  $weitere  Knöpfe vor ‹ ›
+     * @param  (\Closure(Model|array<string, mixed>|null): list<Action>)|null  $weitere  Knöpfe vor ‹ ›; bekommt die Zeile als Rückfall, solange das Fenster nicht offen ist (geoeffneteZeile)
      */
     protected function mitBlaettern(Action $fenster, ?\Closure $weitere = null): Action
     {
@@ -39,7 +39,7 @@ trait Blaettern
         return Tastatur::markieren($fenster, 'oeffnen')
             // Sonst bekäme „‹“ den Fokus und zeigte beim Öffnen seinen Tooltip
             ->modalAutofocus(false)
-            ->extraModalFooterActions(fn (): array => [...($weitere === null ? [] : $weitere()),
+            ->extraModalFooterActions(fn (Model|array|null $record): array => [...($weitere === null ? [] : $weitere($record)),
                 $this->blaetternAktion($name, -1), $this->blaetternAktion($name, 1)]);
     }
 

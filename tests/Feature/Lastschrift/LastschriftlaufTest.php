@@ -32,6 +32,7 @@ use App\Kassenbuch\Kontoumsaetze;
 use App\Kassenbuch\Richtung;
 use App\Kassenbuch\Sphaere;
 use App\Kommunikation\Ausgang;
+use App\Kommunikation\Freigaberuecknahme;
 use App\Kommunikation\Mustertexte;
 use App\Kommunikation\Nachrichtbearbeitung;
 use App\Kommunikation\Vorlagen;
@@ -48,6 +49,7 @@ use App\Mitglieder\Mitgliederverwaltung;
 use App\Mitglieder\Mitgliedsarten;
 use App\Models\Kontoumsatz;
 use App\Models\Mitgliedschaft;
+use App\Partner\Anschriftenart;
 use App\Partner\Partnerverwaltung;
 use App\Portal\EigeneBeitraege;
 use App\Vereinsparameter\Vereinsparameter;
@@ -1832,5 +1834,31 @@ final class LastschriftlaufTest extends TestCase
         }
         $this->parameter(['lastschrift.einreicherlimit' => '5000.00'], '2026-01-01');
         $this->assertSame([], $this->laeufe->vorschau('2026-12-07', '2026-12-31')['hindernisse']);
+    }
+
+    /** Die Lastschriftdatei beruht auf der Ankündigung: Danach bleibt ihre Freigabe (Fachkonzept 11.3, E-57) */
+    #[Test]
+    public function freigabe_der_vorabankuendigung_laesst_sich_bis_zur_datei_zuruecknehmen(): void
+    {
+        $a = $this->mitglied('Erst');
+        app(Partnerverwaltung::class)->anschriftHinzufuegen($a['partner'], Anschriftenart::Wohnanschrift, '2026-01-01', ['strasse' => 'Testweg 1', 'plz' => '68159', 'ort' => 'Mannheim']);
+        $this->beitragslauf();
+        $lauf = $this->freigegebenerLauf();
+        $this->anmelden(Rolle::Vorsitz);
+        $vorlage = app(Vorlagen::class)->anlegen('vorabankuendigung', 'brief', '2026-01-01', 'Vorab (Test)', 'Lastschrift', 'Wir ziehen {{betrag}} am {{faelligkeit}} ein, Mandat {{mandatsreferenz}}, {{glaeubiger_id}}.');
+        $kasse = $this->anmelden(Rolle::Kasse)->id;
+        $vorab = app(Vorabankuendigungen::class);
+        $vorab->erzeugen($kasse, $lauf, ['brief' => $vorlage]);
+        $id = (int) DB::table('vorabankuendigung')->value('nachricht_id');
+        app(Ausgang::class)->freigeben($kasse, [$id]);
+        $this->assertSame([1, 0], [$vorab->stand($lauf)['angekuendigt'], $vorab->stand($lauf)['im_ausgang']]);
+
+        app(Freigaberuecknahme::class)->zuruecknehmen($kasse, $id);
+        $this->assertSame([0, 1], [$vorab->stand($lauf)['angekuendigt'], $vorab->stand($lauf)['im_ausgang']]);
+
+        app(Ausgang::class)->freigeben($kasse, [$id]);
+        app(Lastschriftdateien::class)->erzeugen($kasse, $lauf, $this->einzugskonto());
+        $this->expectExceptionMessage('schon in einer Lastschriftdatei');
+        app(Freigaberuecknahme::class)->zuruecknehmen($kasse, $id);
     }
 }

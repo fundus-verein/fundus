@@ -56,6 +56,7 @@ final class HandabfragenTest extends TestCase
             'Portal/EigeneBeitraege.php' => 'Termin des Laufs, der die Forderung bindet; die Beträge kommen aus dem Mitgliedskonto',
             'Beitraege/Mitgliedskonto.php' => 'liest die Gründe der Gutschriften als Liste, nicht den Betrag',
             'Filament/Ablauf/Lastschriftablauf.php' => 'Schritte der Ablaufanzeige, keine Abfrage',
+            'Kommunikation/Freigaberuecknahme.php' => 'Stand des Laufs zur Vorabankündigung (Datei schon erzeugt?), kein Betrag einer Forderung',
         ],
         'partner_anschrift' => [
             'Adressen/Adressabgleich.php' => 'prüft jede einzelne Anschrift, nicht die geltende',

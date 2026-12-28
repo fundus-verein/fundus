@@ -6,7 +6,7 @@ Teil der [ER-Diagramme](../datenmodell-diagramme.md); Bedeutung der Tabellen und
 
 Tabellen: `nachricht_ausgang`.
 
-Verwiesen wird hierher außerdem von: `nachricht_bearbeitung` (Bearbeiten vor dem Versand).
+Verwiesen wird hierher außerdem von: `nachricht_bearbeitung` (Bearbeiten vor dem Versand), `nachricht_ruecknahme` (Freigabe zurücknehmen).
 
 ```mermaid
 erDiagram
