@@ -6,7 +6,10 @@ namespace App\Filament\Seiten\PostUndDokumente;
 
 use App\Filament\Ablauf\Ablaufstand;
 use App\Filament\Bereiche\PostUndDokumente;
+use App\Filament\Concerns\EntscheidetImAusgang;
+use App\Filament\Concerns\SchreibtNachrichten;
 use App\Filament\Concerns\ZeigtKorrespondenz;
+use App\Filament\Concerns\ZeigtMailvorschau;
 use App\Filament\Concerns\ZeigtPdf;
 use App\Filament\Dialogbreite;
 use App\Filament\Listenseite;
@@ -15,6 +18,7 @@ use App\Filament\Tabelle\Blaettern;
 use App\Filament\Tabelle\FiltertNachPartner;
 use App\Filament\Tabelle\NachPartner;
 use App\Filament\Tabelle\Spalte;
+use App\Kommunikation\Ausgang;
 use App\Kommunikation\Postausgang;
 use App\Kommunikation\Vorlagen;
 use App\Models\Postausgangeintrag;
@@ -43,16 +47,22 @@ use function Filament\Support\original_request;
  * Mails, Antworten auf Kontaktanfragen), dazu Systemmails. Am Partner steht dieselbe Post im Kommunikationsverlauf; hier fehlt sonst die
  * Gesamtansicht.
  *
- * Nur lesen. Der Ausgang bleibt die Arbeitsliste für die Freigabe (1.12.2026, eigener Reiter): Zeilen im Stand
- * „im Ausgang“ führen mit einem Knopf dorthin. Wer die Seite sieht, regeln dieselben Rechte wie beim Ausgang
+ * Wartende Nachrichten (Stand „im Ausgang“) lassen sich hier bearbeiten, freigeben und verwerfen wie im Ausgang, bei
+ * Briefen lässt sich die Freigabe bis zum Druck zurücknehmen (28.12.2026). Der Ausgang bleibt die Arbeitsliste, die nur
+ * Wartendes zeigt, mit Sammelaktionen und Versandweg. Wer die Seite sieht, regeln dieselben Rechte wie beim Ausgang
  * (1.12.2026); eingegangene Mails (Rückläufer, weitergeleitete Mail) zeigt der Dialog weiter nur, wer ihre
  * Dokumentklasse sehen darf.
  */
 final class Postausgangliste extends Listenseite implements FiltertNachPartner
 {
     use Blaettern;
+    use EntscheidetImAusgang {
+        ausgangGeaendert as private listeNeuLesen;
+    }
     use NachPartner;
+    use SchreibtNachrichten;
     use ZeigtKorrespondenz;
+    use ZeigtMailvorschau;
     use ZeigtPdf;
 
     protected static ?string $cluster = PostUndDokumente::class;
@@ -196,12 +206,12 @@ final class Postausgangliste extends Listenseite implements FiltertNachPartner
                     Spalte::kurz('ziel', 'Adresse')->searchable(),
                 ),
                 ...Spalte::zweizeilig(
-                    Spalte::kurz('betreff', 'Betreff', '12rem')->searchable(),
+                    Spalte::kurz('betreff', 'Betreff', '10.5rem')->searchable(),
                     Spalte::kurz('art', 'Art'),
                 ),
                 ...Spalte::zweizeilig(
                     Spalte::status('kanal', 'Kanal', Vorlagen::KANAL),
-                    Spalte::kurz('aussendung', 'Aussendung', '10rem'),
+                    Spalte::kurz('aussendung', 'Aussendung', '9rem'),
                 ),
                 // Stand mit „seit“ im Tooltip, darunter dieselbe Schrittleiste wie bei allen Abläufen, klein (Baukasten
                 // „Ablauf“, 18.12.2026); zweizeilig, damit die Liste auf 1280 px passt
@@ -239,11 +249,12 @@ final class Postausgangliste extends Listenseite implements FiltertNachPartner
                     ->modalContent(fn (Postausgangeintrag $record): View => $this->ansicht($record))
                     // Anhänge öffnen über dem Fenster (ZeigtDokument); Filament braucht das Fenster als Aktion dieses Fensters
                     ->registerModalActions([$this->dokumentFensterAction()])
-                    ->modalSubmitAction(false)->modalCancelActionLabel('Schließen'), fn (): array => $this->fensterKnoepfe()),
-                Action::make('zumAusgang')->label('Zum Ausgang')->icon('heroicon-o-arrow-right-circle')->iconButton()->color('warning')
-                    ->tooltip('Liegt im Ausgang: dort freigeben oder verwerfen')
-                    ->visible(fn (Postausgangeintrag $record): bool => $record->stand === 'ausgang' && Ausgangliste::canAccess())
-                    ->url(Ausgangliste::getUrl()),
+                    ->modalSubmitAction(false)->modalCancelActionLabel('Schließen'), fn (mixed $record): array => $this->fensterKnoepfe($record instanceof Postausgangeintrag ? $record : null)),
+                // Wie im Ausgang, ohne Umweg dorthin (28.12.2026)
+                ...array_map(fn (Action $a): Action => $a->visible(fn (Postausgangeintrag $record): bool => $record->stand === 'ausgang'),
+                    [$this->bearbeitenKnopf(), $this->freigebenKnopf(), $this->verwerfenKnopf()]),
+                $this->zuruecknehmenDialog(Action::make('zuruecknehmen'), fn (mixed $record): ?int => $record instanceof Postausgangeintrag ? $record->nachricht_id : null)->iconButton()
+                    ->visible(fn (Postausgangeintrag $record): bool => self::mitRuecknahme($record)),
             ])
             // Ausgang, Briefstapel, Aussendungen und Briefempfänger haben keinen eigenen Reiter mehr (18.12.2026)
             ->headerActions([
@@ -260,6 +271,36 @@ final class Postausgangliste extends Listenseite implements FiltertNachPartner
             ->emptyStateDescription('Hier steht jede Mail und jeder Brief, sobald Fundus sie erzeugt hat, mit dem Stand des Versands.'));
     }
 
+    /**
+     * Wartende Nachrichten, einmal je Anfrage gelesen: Jede Zeile fragt mehrmals (Knöpfe, Tooltips).
+     *
+     * @var array<int, array<string, mixed>>|null
+     */
+    private ?array $wartende = null;
+
+    protected function wartendeNachricht(mixed $zeile): ?array
+    {
+        if (! $zeile instanceof Postausgangeintrag || $zeile->nachricht_id === null) {
+            return null;
+        }
+        $this->wartende ??= collect(app(Ausgang::class)->offen())->mapWithKeys(fn (\stdClass $n): array => [(int) $n->nachricht_id => (array) $n])->all();
+
+        return $this->wartende[(int) $zeile->nachricht_id] ?? null;
+    }
+
+    protected function ausgangGeaendert(): void
+    {
+        $this->wartende = null;
+        $this->nachrichtGelesen = [];
+        $this->listeNeuLesen();
+    }
+
+    /** Freigegebener Einzelbrief vor dem Druck; Briefe einer Aussendung haben deren Freigabe */
+    private static function mitRuecknahme(Postausgangeintrag $zeile): bool
+    {
+        return in_array($zeile->stand, ['brief_offen', 'im_stapel'], true) && $zeile->aussendung_id === null;
+    }
+
     /** Inhalt des Fensters „Ansehen“ je Quelle; die Nachricht im selben Dialog wie am Partner */
     private function ansicht(Postausgangeintrag $record): View
     {
@@ -269,14 +310,15 @@ final class Postausgangliste extends Listenseite implements FiltertNachPartner
     }
 
     /**
-     * Knöpfe unten im Fenster der gerade gezeigten Zeile (nach ←/→ die neue, Blaettern::geoeffneteZeile): Brief als
-     * PDF und Rückläufer wie am Partner, bei einer Weiterleitung die weitergeleitete Mail.
+     * Knöpfe unten im Fenster der gerade gezeigten Zeile (nach ←/→ die neue, Blaettern::geoeffneteZeile): bei einer
+     * wartenden Nachricht Freigeben, Bearbeiten und Verwerfen, bei einem freigegebenen Brief „Freigabe zurücknehmen“,
+     * dazu Brief als PDF und Rückläufer wie am Partner, bei einer Weiterleitung die weitergeleitete Mail.
      *
      * @return list<Action>
      */
-    private function fensterKnoepfe(): array
+    private function fensterKnoepfe(?Postausgangeintrag $sonst = null): array
     {
-        $zeile = $this->geoeffneteZeile('ansehen');
+        $zeile = $this->geoeffneteZeile('ansehen', $sonst);
         if (! $zeile instanceof Postausgangeintrag) {
             return [];
         }
@@ -284,7 +326,13 @@ final class Postausgangliste extends Listenseite implements FiltertNachPartner
         if ($zeile->quelle !== 'nachricht') {
             return [];
         }
-        $knoepfe = $this->nachrichtKnoepfe($this->nachrichtDaten((int) $zeile->nachricht_id));
+        $knoepfe = match (true) {
+            $zeile->stand === 'ausgang' => array_values($this->fensterImAusgang()),
+            self::mitRuecknahme($zeile) => [$this->zuruecknehmenDialog(Action::make('fensterZuruecknehmen'),
+                fn (): int => (int) $zeile->nachricht_id, fn () => $this->fensterNeuZeigen())],
+            default => [],
+        };
+        array_push($knoepfe, ...$this->nachrichtKnoepfe($this->nachrichtDaten((int) $zeile->nachricht_id)));
         // Bei einer Weiterleitung die Mail, die weitergeleitet wurde (nur wer ihre Dokumentklasse sehen darf, ZeigtEingangsmail)
         if ($zeile->eingangsmail_id !== null) {
             $knoepfe[] = Action::make('weitergeleiteteMail')->label('Weitergeleitete Mail ansehen')->icon('heroicon-o-envelope-open')->color('gray')

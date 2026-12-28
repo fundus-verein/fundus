@@ -189,4 +189,63 @@ final class PostausgangTest extends TestCase
             ->assertCanSeeTableRecords(Postausgangeintrag::liste()->where('nachricht_id', $brief)->get())
             ->assertCountTableRecords(1);
     }
+
+    /** Seit 28.12.2026 ohne Umweg über den Ausgang: Bearbeiten, Freigeben und Verwerfen in Zeile und Fenster */
+    #[Test]
+    public function wartendes_laesst_sich_gleich_hier_bearbeiten_und_entscheiden(): void
+    {
+        $eins = $this->nachricht('email', 'Erste Mail');
+        $zwei = $this->nachricht('brief', 'Ein Brief');
+        $drei = $this->nachricht('email', 'Dritte Mail');
+        $fenster = TestAction::make('ansehen')->table('n'.$eins);
+
+        $seite = Livewire::test(Postausgangliste::class)
+            ->callAction(TestAction::make('bearbeiten')->table('n'.$eins), ['betreff' => 'Aus der Zeile', 'text' => 'Neuer Text'])
+            ->assertHasNoErrors()->assertSee('Aus der Zeile')
+            // Die Vorschau hält den Dialog an: Filament frischt dabei die Zeile auf (Postausgangeintrag::refresh)
+            ->mountAction([$fenster, TestAction::make('fensterBearbeiten')])
+            ->fillForm(['betreff' => 'Aus dem Fenster', 'text' => 'Noch neuer'])
+            ->callMountedAction(['vorschau' => true])
+            ->assertActionMounted([$fenster, TestAction::make('fensterBearbeiten'), TestAction::make('mailAnsicht')])
+            ->call('unmountAction', false)
+            ->callMountedAction()
+            ->assertHasNoErrors()->assertActionMounted($fenster)->assertSee('Aus dem Fenster')
+            ->call('unmountAction')
+            ->callAction([$fenster, TestAction::make('fensterFreigeben')])
+            ->assertHasNoErrors()->assertActionNotMounted($fenster)
+            ->callAction(TestAction::make('freigeben')->table('n'.$zwei))
+            ->callAction(TestAction::make('verwerfen')->table('n'.$drei), ['grund' => 'doppelt'])
+            ->assertHasNoErrors();
+        $this->assertSame(['Aus dem Fenster' => 'wartet', 'Ein Brief' => 'brief_offen', 'Dritte Mail' => 'verworfen'],
+            array_replace(['Aus dem Fenster' => null, 'Ein Brief' => null, 'Dritte Mail' => null], $this->staende()));
+
+        // Entschiedenes hat die Knöpfe nicht mehr
+        foreach (['bearbeiten', 'freigeben', 'verwerfen'] as $knopf) {
+            $seite->assertActionHidden(TestAction::make($knopf)->table('n'.$eins));
+        }
+        $seite->assertActionHidden(TestAction::make('zuruecknehmen')->table('n'.$eins))
+            ->assertActionVisible(TestAction::make('zuruecknehmen')->table('n'.$zwei));
+    }
+
+    #[Test]
+    public function freigabe_eines_briefs_zuruecknehmen_und_danach_bearbeiten(): void
+    {
+        $id = $this->nachricht('brief', 'Ein Brief');
+        app(Ausgang::class)->freigeben($this->ich->id, [$id]);
+        $fenster = TestAction::make('ansehen')->table('n'.$id);
+
+        Livewire::test(Postausgangliste::class)
+            ->callAction([$fenster, TestAction::make('fensterZuruecknehmen')], ['grund' => 'Tippfehler'])
+            ->assertHasNoErrors()
+            ->assertActionMounted($fenster)->assertSee('Tippfehler')
+            ->call('unmountAction')
+            ->callAction(TestAction::make('bearbeiten')->table('n'.$id), ['betreff' => 'Berichtigt', 'text' => 'Ohne Tippfehler.'])
+            ->assertHasNoErrors()
+            ->callAction(TestAction::make('freigeben')->table('n'.$id))
+            ->assertHasNoErrors()
+            ->callAction(TestAction::make('zuruecknehmen')->table('n'.$id))
+            ->assertHasNoErrors();
+        $this->assertSame(['Berichtigt' => 'ausgang'], $this->staende());
+        $this->assertSame(2, DB::table('nachricht_ruecknahme')->where('nachricht_id', $id)->count());
+    }
 }
