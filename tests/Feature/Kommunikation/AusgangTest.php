@@ -500,6 +500,29 @@ final class AusgangTest extends TestCase
         $this->assertSame('freigegeben', DB::table('nachricht_ausgang')->where('nachricht_id', $ids[2])->value('entscheidung'));
     }
 
+    /** „Bearbeiten“ im Fenster „Ansehen“ (28.12.2026): Vorschau speichert nichts, danach zeigt das Fenster den neuen Text */
+    #[Test]
+    public function bearbeiten_im_fenster_ansehen(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('verwaltung'));
+        $id = (string) $this->nachricht();
+        $fenster = TestAction::make('ansehen')->table($id);
+
+        $seite = Livewire::test(Ausgangliste::class)
+            ->mountAction([$fenster, TestAction::make('fensterBearbeiten')])
+            ->assertSchemaStateSet(['betreff' => 'Ihr Helferdienst'])
+            ->fillForm(['betreff' => 'Aus dem Fenster', 'text' => 'Neuer Text'])
+            ->callMountedAction(['vorschau' => true]);
+        $this->assertSame('Ihr Helferdienst', DB::table('nachricht')->where('id', $id)->value('betreff'), 'die Vorschau speichert nichts');
+        $seite->assertHasNoErrors()->assertActionMounted([$fenster, TestAction::make('fensterBearbeiten'), TestAction::make('mailAnsicht')])
+            ->call('unmountAction', false)
+            ->callMountedAction()
+            ->assertHasNoErrors()
+            ->assertActionMounted($fenster)
+            ->assertSee('Aus dem Fenster');
+        $this->assertSame('Aus dem Fenster', DB::table('nachricht')->where('id', $id)->value('betreff'));
+    }
+
     /** Die Vier-Augen-Regel gilt im Fenster wie in der Zeile: eigene Nachricht ausgegraut, verwerfen geht */
     #[Test]
     public function im_fenster_gilt_die_vier_augen_regel(): void
