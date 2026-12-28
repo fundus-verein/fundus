@@ -4,6 +4,17 @@ Alle Änderungen an Fundus, neueste oben, je Tag und je Pull Request mit dem Mer
 
 Jede Version bekommt beim Release ein **„in Betrieb ab“-Datum** und den Namen der Person, die die Dokumentation geprüft hat (Fachkonzept 19.1 Regeln 2 und 3). Versionen erscheinen hier, sobald ein Tag `v…` gesetzt ist.
 
+## 28. Dezember 2026
+
+### [#6](https://github.com/fundus-verein/fundus/pull/6) Post im Postausgang bearbeiten, Freigabe eines Briefs zurücknehmen
+
+Commit [`4faf8936`](https://github.com/fundus-verein/fundus/commit/4faf8936b996692bb4ea56f927501b8b29467061)
+
+- Neu: Post & Dokumente › Postausgang: Mails und Briefe, die auf die Freigabe warten, lassen sich gleich hier bearbeiten, freigeben und verwerfen, in der Zeile und im Fenster „Ansehen“. Der Umweg über den Ausgang entfällt.
+- Neu: Post & Dokumente › Postausgang: „Freigabe zurücknehmen“ holt einen freigegebenen Einzelbrief zurück in den Ausgang, solange er nicht gedruckt ist. Liegt er schon in einem Briefstapel, setzt Fundus den Stapel ohne ihn neu.
+- Geändert: Ausgang: „Bearbeiten“ steht auch im Fenster „Ansehen“; danach zeigt das Fenster gleich den neuen Text.
+- Sicherheit: Aktualisierte Bausteine nach neuen Sicherheitsmeldungen: Prüfung von E-Mail-Adressen (egulias/email-validator, Schwere hoch), Textformatierung (league/commonmark), Datumsrechnung (nesbot/carbon) und Hilfsfunktionen (nette/utils, nette/php-generator, Schwere hoch).
+
 ## 25. Dezember 2026
 
 ### [#5](https://github.com/fundus-verein/fundus/pull/5) Tests laufen lokal, in der Cloud und auf GitHub gleich
