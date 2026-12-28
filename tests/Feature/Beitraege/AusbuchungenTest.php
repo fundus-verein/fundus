@@ -199,7 +199,7 @@ final class AusbuchungenTest extends TestCase
         $this->assertSame('wirksam', DB::scalar('select ausbuchung_stand(?)', [$dritte]));
         $this->assertTrue((bool) DB::table('ausbuchung')->where('id', $dritte)->value('ohne_zweitfreigabe'));
         $this->assertSame([], app(Mahnungen::class)->faellig());
-        $this->assertSame('Korrektur', DB::table('aenderungsprotokoll')->where('tabelle', 'ausbuchung')->orderBy('id')->value('aenderungsart'));
+        $this->assertSame('Korrektur', DB::table('aenderungsprotokoll')->where('tabelle', 'ausbuchung')->orderBy('lfd_nr')->value('aenderungsart'));
     }
 
     #[Test]
