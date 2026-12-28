@@ -5844,10 +5844,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/nette/php-generator@v4.2.5",
+            "bom-ref": "pkg:composer/nette/php-generator@v4.2.6",
             "group": "nette",
             "name": "php-generator",
-            "version": "v4.2.5",
+            "version": "v4.2.6",
             "scope": "required",
             "description": "🐘 Nette PHP Generator: generates PHP code from objects. Classes, enums, functions and whole files, with namespaces resolved for you, and always up to date with the latest PHP.",
             "licenses": [
@@ -5855,16 +5855,16 @@
                     "expression": "BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only"
                 }
             ],
-            "purl": "pkg:composer/nette/php-generator@v4.2.5",
+            "purl": "pkg:composer/nette/php-generator@v4.2.6",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/nette/php-generator/zipball/b12e0c7a10124c8695dc5bb5d5714403df62567b"
+                    "url": "https://api.github.com/repos/nette/php-generator/zipball/c8370353122485f4c4bc87151abcf886c87013eb"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/nette/php-generator.git",
-                    "comment": "Commit b12e0c7a10124c8695dc5bb5d5714403df62567b"
+                    "comment": "Commit c8370353122485f4c4bc87151abcf886c87013eb"
                 }
             ],
             "properties": [
