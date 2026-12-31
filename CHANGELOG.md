@@ -6,6 +6,10 @@ Jede Version bekommt beim Release ein **„in Betrieb ab“-Datum** und den Name
 
 ## 31. Dezember 2026
 
+### [#8](https://github.com/fundus-verein/fundus/pull/8) Bump dunglas/frankenphp
+
+Commit [`2b090e5b`](https://github.com/fundus-verein/fundus/commit/2b090e5b09374ac50b83da28899f8cc27477581c)
+
 ### [#7](https://github.com/fundus-verein/fundus/pull/7) Bump ollama/ollama
 
 Commit [`6149c09b`](https://github.com/fundus-verein/fundus/commit/6149c09b9687efa9d07089561b5e202a14c5670c)
