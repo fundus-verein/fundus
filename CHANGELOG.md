@@ -6,6 +6,10 @@ Jede Version bekommt beim Release ein **„in Betrieb ab“-Datum** und den Name
 
 ## 31. Dezember 2026
 
+### [#7](https://github.com/fundus-verein/fundus/pull/7) Bump ollama/ollama
+
+Commit [`6149c09b`](https://github.com/fundus-verein/fundus/commit/6149c09b9687efa9d07089561b5e202a14c5670c)
+
 ### [#11](https://github.com/fundus-verein/fundus/pull/11) Livewire 4.4.14 und zwei weitere Pakete nach Sicherheitsmeldungen aktualisiert
 
 Commit [`18c58a47`](https://github.com/fundus-verein/fundus/commit/18c58a4719d4add2d741aba6536d0c37fb02a95b)
