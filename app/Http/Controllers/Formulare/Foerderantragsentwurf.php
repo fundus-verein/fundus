@@ -57,7 +57,7 @@ final class Foerderantragsentwurf
         $einreichen = $aktion === 'einreichen';
         $stichtag = now()->toDateString();
         // Die bestätigte Adresse kommt vom Entwurf, nicht aus dem Formular
-        $request->merge([...Foerderantragsformular::vorbereiten($request->all()), 'email' => $entwurf['email']]);
+        $request->merge([...Foerderantragsformular::vorbereiten($request->input()), 'email' => $entwurf['email']]);
         $geprueft = $request->validate(
             $einreichen ? Foerderantragsformular::regeln($stichtag) : Foerderantragsformular::entwurfRegeln($stichtag),
             Foerderantragsformular::meldungen(),

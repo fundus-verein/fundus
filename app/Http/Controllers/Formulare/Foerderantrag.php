@@ -39,7 +39,7 @@ final class Foerderantrag
         }
         Formularschutz::zeitPruefen($request);
 
-        $request->merge(Foerderantragsformular::vorbereiten($request->all()));
+        $request->merge(Foerderantragsformular::vorbereiten($request->input()));
 
         // „Als Entwurf speichern“ (13.3): nur die Adresse ist Pflicht; der Link kommt per Mail, Anlagen folgen dort
         if ($request->input('aktion') === 'entwurf') {
