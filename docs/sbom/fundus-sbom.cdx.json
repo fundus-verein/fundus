@@ -4656,10 +4656,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/guzzlehttp/guzzle@8.8.1",
+            "bom-ref": "pkg:composer/guzzlehttp/guzzle@8.9.1",
             "group": "guzzlehttp",
             "name": "guzzle",
-            "version": "8.8.1",
+            "version": "8.9.1",
             "scope": "required",
             "description": "Guzzle is a PHP HTTP client library",
             "licenses": [
@@ -4669,16 +4669,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/guzzlehttp/guzzle@8.8.1",
+            "purl": "pkg:composer/guzzlehttp/guzzle@8.9.1",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/guzzle/guzzle/zipball/fbc5dc33a2e3acbac915b72caa9a61340c4103e4"
+                    "url": "https://api.github.com/repos/guzzle/guzzle/zipball/69dc6662a952afe802faaf64798b6c3da5697fda"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/guzzle/guzzle.git",
-                    "comment": "Commit fbc5dc33a2e3acbac915b72caa9a61340c4103e4"
+                    "comment": "Commit 69dc6662a952afe802faaf64798b6c3da5697fda"
                 }
             ],
             "properties": [
@@ -4690,10 +4690,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/guzzlehttp/promises@3.2.0",
+            "bom-ref": "pkg:composer/guzzlehttp/promises@3.3.0",
             "group": "guzzlehttp",
             "name": "promises",
-            "version": "3.2.0",
+            "version": "3.3.0",
             "scope": "required",
             "description": "Guzzle promises library",
             "licenses": [
@@ -4703,16 +4703,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/guzzlehttp/promises@3.2.0",
+            "purl": "pkg:composer/guzzlehttp/promises@3.3.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/guzzle/promises/zipball/a201cc78db93065f891278f86eaeaa1c97c5a158"
+                    "url": "https://api.github.com/repos/guzzle/promises/zipball/04fb16461c6bc5222e5285fd226bf723d8df09fe"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/guzzle/promises.git",
-                    "comment": "Commit a201cc78db93065f891278f86eaeaa1c97c5a158"
+                    "comment": "Commit 04fb16461c6bc5222e5285fd226bf723d8df09fe"
                 }
             ],
             "properties": [
@@ -4724,10 +4724,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/guzzlehttp/psr7@3.7.0",
+            "bom-ref": "pkg:composer/guzzlehttp/psr7@3.8.0",
             "group": "guzzlehttp",
             "name": "psr7",
-            "version": "3.7.0",
+            "version": "3.8.0",
             "scope": "required",
             "description": "PSR-7 message implementation that also provides common utility methods",
             "licenses": [
@@ -4737,16 +4737,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/guzzlehttp/psr7@3.7.0",
+            "purl": "pkg:composer/guzzlehttp/psr7@3.8.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/guzzle/psr7/zipball/97cc897a292daba6e5d89d864d9012edb8d2d2f4"
+                    "url": "https://api.github.com/repos/guzzle/psr7/zipball/82a3b59c8ce7768139eb23cc8cf12749466f7252"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/guzzle/psr7.git",
-                    "comment": "Commit 97cc897a292daba6e5d89d864d9012edb8d2d2f4"
+                    "comment": "Commit 82a3b59c8ce7768139eb23cc8cf12749466f7252"
                 }
             ],
             "properties": [
@@ -5028,10 +5028,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/laravel/framework@v13.48.0",
+            "bom-ref": "pkg:composer/laravel/framework@v13.49.0",
             "group": "laravel",
             "name": "framework",
-            "version": "v13.48.0",
+            "version": "v13.49.0",
             "scope": "required",
             "description": "The Laravel Framework.",
             "licenses": [
@@ -5041,16 +5041,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/laravel/framework@v13.48.0",
+            "purl": "pkg:composer/laravel/framework@v13.49.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/laravel/framework/zipball/f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f"
+                    "url": "https://api.github.com/repos/laravel/framework/zipball/c784622ee7ca60c909fe97bd02acbd26bc1df6ac"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/laravel/framework.git",
-                    "comment": "Commit f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f"
+                    "comment": "Commit c784622ee7ca60c909fe97bd02acbd26bc1df6ac"
                 }
             ],
             "properties": [
@@ -5266,10 +5266,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/league/commonmark@2.12.0",
+            "bom-ref": "pkg:composer/league/commonmark@2.13.2",
             "group": "league",
             "name": "commonmark",
-            "version": "2.12.0",
+            "version": "2.13.2",
             "scope": "required",
             "description": "Highly-extensible PHP Markdown parser which fully supports the CommonMark spec and GitHub-Flavored Markdown (GFM)",
             "licenses": [
@@ -5279,16 +5279,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/league/commonmark@2.12.0",
+            "purl": "pkg:composer/league/commonmark@2.13.2",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/10aa7e58cf977bd51c3207d9b2535681b1d3d0c6"
+                    "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/1c5249bb58fd1996c3d28ebcd4c3458f45d0de66"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/thephpleague/commonmark.git",
-                    "comment": "Commit 10aa7e58cf977bd51c3207d9b2535681b1d3d0c6"
+                    "comment": "Commit 1c5249bb58fd1996c3d28ebcd4c3458f45d0de66"
                 }
             ],
             "properties": [
@@ -6246,10 +6246,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/phpoffice/phpspreadsheet@5.13.0",
+            "bom-ref": "pkg:composer/phpoffice/phpspreadsheet@5.14.0",
             "group": "phpoffice",
             "name": "phpspreadsheet",
-            "version": "5.13.0",
+            "version": "5.14.0",
             "scope": "required",
             "description": "PHPSpreadsheet - Read, Create and Write Spreadsheet documents in PHP - Spreadsheet engine",
             "licenses": [
@@ -6259,16 +6259,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/phpoffice/phpspreadsheet@5.13.0",
+            "purl": "pkg:composer/phpoffice/phpspreadsheet@5.14.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/PHPOffice/PhpSpreadsheet/zipball/5b1987f100a008392e774da82413fb08c9ff13dd"
+                    "url": "https://api.github.com/repos/PHPOffice/PhpSpreadsheet/zipball/b1228021e744ac7c9815651642e6906ff4cf95cd"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/PHPOffice/PhpSpreadsheet.git",
-                    "comment": "Commit 5b1987f100a008392e774da82413fb08c9ff13dd"
+                    "comment": "Commit b1228021e744ac7c9815651642e6906ff4cf95cd"
                 }
             ],
             "properties": [
@@ -7669,10 +7669,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/clock@v8.2.0",
+            "bom-ref": "pkg:composer/symfony/clock@v8.2.3",
             "group": "symfony",
             "name": "clock",
-            "version": "v8.2.0",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Decouples applications from the system clock",
             "licenses": [
@@ -7682,16 +7682,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/clock@v8.2.0",
+            "purl": "pkg:composer/symfony/clock@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/clock/zipball/7e6b34563da2870b8041066a12f21e2f69101458"
+                    "url": "https://api.github.com/repos/symfony/clock/zipball/edbe94a5a8e5002cb0e8f627c664ed438151c98a"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/clock.git",
-                    "comment": "Commit 7e6b34563da2870b8041066a12f21e2f69101458"
+                    "comment": "Commit edbe94a5a8e5002cb0e8f627c664ed438151c98a"
                 }
             ],
             "properties": [
@@ -7703,10 +7703,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/console@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/console@v8.2.3",
             "group": "symfony",
             "name": "console",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Eases the creation of beautiful and testable command line interfaces",
             "licenses": [
@@ -7716,16 +7716,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/console@v8.2.2",
+            "purl": "pkg:composer/symfony/console@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/console/zipball/a4d1531da6c392a76233dc52f6e3ab610f6dae20"
+                    "url": "https://api.github.com/repos/symfony/console/zipball/e118ac57813062a47ec6aa20e9a11c08f0aa850c"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/console.git",
-                    "comment": "Commit a4d1531da6c392a76233dc52f6e3ab610f6dae20"
+                    "comment": "Commit e118ac57813062a47ec6aa20e9a11c08f0aa850c"
                 }
             ],
             "properties": [
@@ -7737,10 +7737,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/css-selector@v8.2.1",
+            "bom-ref": "pkg:composer/symfony/css-selector@v8.2.3",
             "group": "symfony",
             "name": "css-selector",
-            "version": "v8.2.1",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Converts CSS selectors to XPath expressions",
             "licenses": [
@@ -7750,16 +7750,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/css-selector@v8.2.1",
+            "purl": "pkg:composer/symfony/css-selector@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/css-selector/zipball/8eac8b05530c233c73fd63e939dcab1e60a028fc"
+                    "url": "https://api.github.com/repos/symfony/css-selector/zipball/1e9328bee5948ed2b04ceda6cc405b11a575c8ba"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/css-selector.git",
-                    "comment": "Commit 8eac8b05530c233c73fd63e939dcab1e60a028fc"
+                    "comment": "Commit 1e9328bee5948ed2b04ceda6cc405b11a575c8ba"
                 }
             ],
             "properties": [
@@ -7805,10 +7805,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/error-handler@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/error-handler@v8.2.3",
             "group": "symfony",
             "name": "error-handler",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Provides tools to manage errors and ease debugging PHP code",
             "licenses": [
@@ -7818,16 +7818,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/error-handler@v8.2.2",
+            "purl": "pkg:composer/symfony/error-handler@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/error-handler/zipball/dd65a93638ad2f6f6fc722e01027eda23d1b94b8"
+                    "url": "https://api.github.com/repos/symfony/error-handler/zipball/4e5cfd4c43ef004b0438c12abeed9899f3df868b"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/error-handler.git",
-                    "comment": "Commit dd65a93638ad2f6f6fc722e01027eda23d1b94b8"
+                    "comment": "Commit 4e5cfd4c43ef004b0438c12abeed9899f3df868b"
                 }
             ],
             "properties": [
@@ -7907,10 +7907,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/finder@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/finder@v8.2.3",
             "group": "symfony",
             "name": "finder",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Finds files and directories via an intuitive fluent interface",
             "licenses": [
@@ -7920,16 +7920,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/finder@v8.2.2",
+            "purl": "pkg:composer/symfony/finder@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/finder/zipball/56d63a0e663c8369e06d3a53db022426afc9246a"
+                    "url": "https://api.github.com/repos/symfony/finder/zipball/df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/finder.git",
-                    "comment": "Commit 56d63a0e663c8369e06d3a53db022426afc9246a"
+                    "comment": "Commit df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752"
                 }
             ],
             "properties": [
@@ -7975,10 +7975,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/http-foundation@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/http-foundation@v8.2.3",
             "group": "symfony",
             "name": "http-foundation",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Defines an object-oriented layer for the HTTP specification",
             "licenses": [
@@ -7988,16 +7988,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/http-foundation@v8.2.2",
+            "purl": "pkg:composer/symfony/http-foundation@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/http-foundation/zipball/1508356a5d5a6c23f99137da09ade1b4221eacc4"
+                    "url": "https://api.github.com/repos/symfony/http-foundation/zipball/05abdb74eecea2528f001bcd8fb710f6de8483b5"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/http-foundation.git",
-                    "comment": "Commit 1508356a5d5a6c23f99137da09ade1b4221eacc4"
+                    "comment": "Commit 05abdb74eecea2528f001bcd8fb710f6de8483b5"
                 }
             ],
             "properties": [
@@ -8009,10 +8009,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/http-kernel@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/http-kernel@v8.2.3",
             "group": "symfony",
             "name": "http-kernel",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Provides a structured process for converting a Request into a Response",
             "licenses": [
@@ -8022,16 +8022,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/http-kernel@v8.2.2",
+            "purl": "pkg:composer/symfony/http-kernel@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/http-kernel/zipball/11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164"
+                    "url": "https://api.github.com/repos/symfony/http-kernel/zipball/51bbbde0bc6db7e8546d60fadaf89b58d6cd2142"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/http-kernel.git",
-                    "comment": "Commit 11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164"
+                    "comment": "Commit 51bbbde0bc6db7e8546d60fadaf89b58d6cd2142"
                 }
             ],
             "properties": [
@@ -8043,10 +8043,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/mailer@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/mailer@v8.2.3",
             "group": "symfony",
             "name": "mailer",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Helps sending emails",
             "licenses": [
@@ -8056,16 +8056,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/mailer@v8.2.2",
+            "purl": "pkg:composer/symfony/mailer@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/mailer/zipball/68bb6caafe6257b120ac6d725fb05e1d564f6fd5"
+                    "url": "https://api.github.com/repos/symfony/mailer/zipball/491edfc54ac655c6edb77b2fff9b0314dd5313b8"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/mailer.git",
-                    "comment": "Commit 68bb6caafe6257b120ac6d725fb05e1d564f6fd5"
+                    "comment": "Commit 491edfc54ac655c6edb77b2fff9b0314dd5313b8"
                 }
             ],
             "properties": [
@@ -8077,10 +8077,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/mime@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/mime@v8.2.3",
             "group": "symfony",
             "name": "mime",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Allows manipulating MIME messages",
             "licenses": [
@@ -8090,16 +8090,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/mime@v8.2.2",
+            "purl": "pkg:composer/symfony/mime@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/mime/zipball/22111da90250ee557ebd67161ae7e66cb7b95f90"
+                    "url": "https://api.github.com/repos/symfony/mime/zipball/f42731916f2706b42e3f8081f30eabb445508380"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/mime.git",
-                    "comment": "Commit 22111da90250ee557ebd67161ae7e66cb7b95f90"
+                    "comment": "Commit f42731916f2706b42e3f8081f30eabb445508380"
                 }
             ],
             "properties": [
@@ -8553,10 +8553,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/process@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/process@v8.2.3",
             "group": "symfony",
             "name": "process",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Executes commands in sub-processes",
             "licenses": [
@@ -8566,16 +8566,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/process@v8.2.2",
+            "purl": "pkg:composer/symfony/process@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/process/zipball/c21d3df8c98c303cfe0dc215979fd79a5ebda99d"
+                    "url": "https://api.github.com/repos/symfony/process/zipball/3c4db0b39b5a401d2093e164e33983e550791201"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/process.git",
-                    "comment": "Commit c21d3df8c98c303cfe0dc215979fd79a5ebda99d"
+                    "comment": "Commit 3c4db0b39b5a401d2093e164e33983e550791201"
                 }
             ],
             "properties": [
@@ -8587,10 +8587,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/routing@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/routing@v8.2.3",
             "group": "symfony",
             "name": "routing",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Maps an HTTP request to a set of configuration variables",
             "licenses": [
@@ -8600,16 +8600,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/routing@v8.2.2",
+            "purl": "pkg:composer/symfony/routing@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/routing/zipball/a5496397cbc2be35e9fa19dd5bfccbf35ef73006"
+                    "url": "https://api.github.com/repos/symfony/routing/zipball/4d29273abfdd2e10edc187ce27b04791bd5026bd"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/routing.git",
-                    "comment": "Commit a5496397cbc2be35e9fa19dd5bfccbf35ef73006"
+                    "comment": "Commit 4d29273abfdd2e10edc187ce27b04791bd5026bd"
                 }
             ],
             "properties": [
@@ -8655,10 +8655,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/string@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/string@v8.2.3",
             "group": "symfony",
             "name": "string",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Provides an object-oriented API to strings and deals with bytes, UTF-8 code points and grapheme clusters in a unified way",
             "licenses": [
@@ -8668,16 +8668,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/string@v8.2.2",
+            "purl": "pkg:composer/symfony/string@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/string/zipball/ec5772c79eb8ed2d3467b88ba407f25bec5e1c43"
+                    "url": "https://api.github.com/repos/symfony/string/zipball/693fc199ccb4549df25d488665e397a68913b5ce"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/string.git",
-                    "comment": "Commit ec5772c79eb8ed2d3467b88ba407f25bec5e1c43"
+                    "comment": "Commit 693fc199ccb4549df25d488665e397a68913b5ce"
                 }
             ],
             "properties": [
@@ -8723,10 +8723,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/translation@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/translation@v8.2.3",
             "group": "symfony",
             "name": "translation",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Provides tools to internationalize your application",
             "licenses": [
@@ -8736,16 +8736,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/translation@v8.2.2",
+            "purl": "pkg:composer/symfony/translation@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/translation/zipball/54f1854785d1530bc925058d8e34f424bc53fded"
+                    "url": "https://api.github.com/repos/symfony/translation/zipball/4d9794b72c7e1c069e44af642083b8b3ada141ea"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/translation.git",
-                    "comment": "Commit 54f1854785d1530bc925058d8e34f424bc53fded"
+                    "comment": "Commit 4d9794b72c7e1c069e44af642083b8b3ada141ea"
                 }
             ],
             "properties": [
@@ -8757,10 +8757,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/uid@v8.2.1",
+            "bom-ref": "pkg:composer/symfony/uid@v8.2.3",
             "group": "symfony",
             "name": "uid",
-            "version": "v8.2.1",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Provides an object-oriented API to generate and represent UIDs",
             "licenses": [
@@ -8770,16 +8770,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/uid@v8.2.1",
+            "purl": "pkg:composer/symfony/uid@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/uid/zipball/980a866e9a9c5259235525251f1a427d102e4359"
+                    "url": "https://api.github.com/repos/symfony/uid/zipball/038d04a73270d2c6bffcb2e0c976ca47c3c68358"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/uid.git",
-                    "comment": "Commit 980a866e9a9c5259235525251f1a427d102e4359"
+                    "comment": "Commit 038d04a73270d2c6bffcb2e0c976ca47c3c68358"
                 }
             ],
             "properties": [
@@ -8791,10 +8791,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/var-dumper@v8.2.1",
+            "bom-ref": "pkg:composer/symfony/var-dumper@v8.2.3",
             "group": "symfony",
             "name": "var-dumper",
-            "version": "v8.2.1",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Provides mechanisms for walking through any arbitrary PHP variable",
             "licenses": [
@@ -8804,16 +8804,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/var-dumper@v8.2.1",
+            "purl": "pkg:composer/symfony/var-dumper@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/var-dumper/zipball/83dab7c8b27fd78a4394c5ae91411003bf9a5252"
+                    "url": "https://api.github.com/repos/symfony/var-dumper/zipball/ed72342217888314fc29dd200b119a49cc9be73e"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/var-dumper.git",
-                    "comment": "Commit 83dab7c8b27fd78a4394c5ae91411003bf9a5252"
+                    "comment": "Commit ed72342217888314fc29dd200b119a49cc9be73e"
                 }
             ],
             "properties": [
@@ -8961,10 +8961,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/voku/portable-ascii@2.1.1",
+            "bom-ref": "pkg:composer/voku/portable-ascii@2.1.2",
             "group": "voku",
             "name": "portable-ascii",
-            "version": "2.1.1",
+            "version": "2.1.2",
             "scope": "required",
             "description": "Portable ASCII library - performance optimized (ascii) string functions for php.",
             "licenses": [
@@ -8974,16 +8974,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/voku/portable-ascii@2.1.1",
+            "purl": "pkg:composer/voku/portable-ascii@2.1.2",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/voku/portable-ascii/zipball/8e1051fe39379367aecf014f41744ce7539a856f"
+                    "url": "https://api.github.com/repos/voku/portable-ascii/zipball/50c513ec5ab7a47b81b6fce04a61eba791f37f55"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/voku/portable-ascii.git",
-                    "comment": "Commit 8e1051fe39379367aecf014f41744ce7539a856f"
+                    "comment": "Commit 50c513ec5ab7a47b81b6fce04a61eba791f37f55"
                 }
             ],
             "properties": [
