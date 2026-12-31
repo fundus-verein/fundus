@@ -6,6 +6,12 @@ Jede Version bekommt beim Release ein **„in Betrieb ab“-Datum** und den Name
 
 ## 31. Dezember 2026
 
+### [#13](https://github.com/fundus-verein/fundus/pull/13) Laravel 13.49.0 einspielen, Upload von Anlagen daran anpassen
+
+Commit [`fb4bf9f8`](https://github.com/fundus-verein/fundus/commit/fb4bf9f8a32744d9f71eefae2ea5a11a715f0a69)
+
+- Geändert: Aktualisierte Bausteine: Laravel 13.49.0, league/commonmark 2.13.2, PhpSpreadsheet 5.14.0 und die dazugehörigen Pakete. Das Hochladen von Anlagen zum Förderantrag ist an die strengere Prüfung von Laravel angepasst; für Antragstellende ändert sich nichts.
+
 ### [#10](https://github.com/fundus-verein/fundus/pull/10) Abhängigkeiten aktualisiert: 6 Pakete der Gruppe npm
 
 Commit [`8cf2512c`](https://github.com/fundus-verein/fundus/commit/8cf2512cb50705484f81ecaf4b62e53b34a07a1f)
