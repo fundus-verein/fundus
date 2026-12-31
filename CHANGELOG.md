@@ -4,6 +4,15 @@ Alle Änderungen an Fundus, neueste oben, je Tag und je Pull Request mit dem Mer
 
 Jede Version bekommt beim Release ein **„in Betrieb ab“-Datum** und den Namen der Person, die die Dokumentation geprüft hat (Fachkonzept 19.1 Regeln 2 und 3). Versionen erscheinen hier, sobald ein Tag `v…` gesetzt ist.
 
+## 31. Dezember 2026
+
+### [#11](https://github.com/fundus-verein/fundus/pull/11) Livewire 4.4.14 und zwei weitere Pakete nach Sicherheitsmeldungen aktualisiert
+
+Commit [`18c58a47`](https://github.com/fundus-verein/fundus/commit/18c58a4719d4add2d741aba6536d0c37fb02a95b)
+
+- Sicherheit: Kritische Sicherheitslücke in der Oberflächentechnik geschlossen (livewire/livewire 4.4.14). In Fundus kam nur an die Lücke heran, wer an der Verwaltung angemeldet war; Portal und öffentliche Formulare waren nicht betroffen. Laufende Installationen trotzdem zeitnah aktualisieren.
+- Sicherheit: Aktualisierte Bausteine nach neuen Sicherheitsmeldungen: nette/php-generator (Schwere hoch) und openspout/openspout (Schwere mittel). Die bisherige Ausnahme für OpenSpout entfällt damit.
+
 ## 28. Dezember 2026
 
 ### [#6](https://github.com/fundus-verein/fundus/pull/6) Post im Postausgang bearbeiten, Freigabe eines Briefs zurücknehmen
