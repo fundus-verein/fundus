@@ -6,6 +6,10 @@ Jede Version bekommt beim Release ein **„in Betrieb ab“-Datum** und den Name
 
 ## 31. Dezember 2026
 
+### [#10](https://github.com/fundus-verein/fundus/pull/10) Abhängigkeiten aktualisiert: 6 Pakete der Gruppe npm
+
+Commit [`8cf2512c`](https://github.com/fundus-verein/fundus/commit/8cf2512cb50705484f81ecaf4b62e53b34a07a1f)
+
 ### [#8](https://github.com/fundus-verein/fundus/pull/8) Bump dunglas/frankenphp
 
 Commit [`2b090e5b`](https://github.com/fundus-verein/fundus/commit/2b090e5b09374ac50b83da28899f8cc27477581c)
