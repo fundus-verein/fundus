@@ -25,7 +25,7 @@
 # PHP 8.4 und Node 26 müssen zu PHP_VERSION und NODE_VERSION in .github/workflows/ci.yml passen.
 
 # -----------------------------------------------------------------------------
-FROM dunglas/frankenphp:1-php8.4@sha256:50b1f31c3e88c9e5fb76e7e3892fe0bb2e40fc5262fbb45de81d678b865a5e6b AS basis
+FROM dunglas/frankenphp:1-php8.4@sha256:51d70a261599592f30930de11aff2621e81853121349b7a0becea105ed46052f AS basis
 
 # PHP-Erweiterungen: pdo_pgsql (Datenbank), intl (deutsche Formate),
 # zip (XLSX/ODS-Dateien), gd (Bilder, Logo), bcmath (exakte Beträge),
