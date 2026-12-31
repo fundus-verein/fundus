@@ -32,7 +32,7 @@
             },
             {
                 "name": "fundus:composer-content-hash",
-                "value": "b49a97e2a0de38c2a2c2f1ad83f4bb49"
+                "value": "62e488c355fbef1e4988a1406b98f93a"
             }
         ]
     },
@@ -5572,10 +5572,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/livewire/livewire@v4.4.13",
+            "bom-ref": "pkg:composer/livewire/livewire@v4.4.14",
             "group": "livewire",
             "name": "livewire",
-            "version": "v4.4.13",
+            "version": "v4.4.14",
             "scope": "required",
             "description": "A front-end framework for Laravel.",
             "licenses": [
@@ -5585,16 +5585,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/livewire/livewire@v4.4.13",
+            "purl": "pkg:composer/livewire/livewire@v4.4.14",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/livewire/livewire/zipball/d51410aeccd61d16cf00ec584ca474ceb87195a9"
+                    "url": "https://api.github.com/repos/livewire/livewire/zipball/bc405ddd36eea5f08a60113ea79d3030ba3b9911"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/livewire/livewire.git",
-                    "comment": "Commit d51410aeccd61d16cf00ec584ca474ceb87195a9"
+                    "comment": "Commit bc405ddd36eea5f08a60113ea79d3030ba3b9911"
                 }
             ],
             "properties": [
@@ -5844,10 +5844,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/nette/php-generator@v4.2.6",
+            "bom-ref": "pkg:composer/nette/php-generator@v4.2.7",
             "group": "nette",
             "name": "php-generator",
-            "version": "v4.2.6",
+            "version": "v4.2.7",
             "scope": "required",
             "description": "🐘 Nette PHP Generator: generates PHP code from objects. Classes, enums, functions and whole files, with namespaces resolved for you, and always up to date with the latest PHP.",
             "licenses": [
@@ -5855,16 +5855,16 @@
                     "expression": "BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only"
                 }
             ],
-            "purl": "pkg:composer/nette/php-generator@v4.2.6",
+            "purl": "pkg:composer/nette/php-generator@v4.2.7",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/nette/php-generator/zipball/c8370353122485f4c4bc87151abcf886c87013eb"
+                    "url": "https://api.github.com/repos/nette/php-generator/zipball/0af52e45f94ed9513fef5dae030e306bfbe4a713"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/nette/php-generator.git",
-                    "comment": "Commit c8370353122485f4c4bc87151abcf886c87013eb"
+                    "comment": "Commit 0af52e45f94ed9513fef5dae030e306bfbe4a713"
                 }
             ],
             "properties": [
@@ -6042,10 +6042,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/openspout/openspout@v4.33.0",
+            "bom-ref": "pkg:composer/openspout/openspout@v4.33.3",
             "group": "openspout",
             "name": "openspout",
-            "version": "v4.33.0",
+            "version": "v4.33.3",
             "scope": "required",
             "description": "PHP Library to read and write spreadsheet files (CSV, XLSX and ODS), in a fast and scalable way",
             "licenses": [
@@ -6055,16 +6055,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/openspout/openspout@v4.33.0",
+            "purl": "pkg:composer/openspout/openspout@v4.33.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/openspout/openspout/zipball/8ddddbb3ece300a84bb13205e40686b78c39fde7"
+                    "url": "https://api.github.com/repos/openspout/openspout/zipball/8c00c83f67ea785308aedd449fc1bd9a1f466491"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/openspout/openspout.git",
-                    "comment": "Commit 8ddddbb3ece300a84bb13205e40686b78c39fde7"
+                    "comment": "Commit 8c00c83f67ea785308aedd449fc1bd9a1f466491"
                 }
             ],
             "properties": [

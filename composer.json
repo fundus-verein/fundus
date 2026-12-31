@@ -17,7 +17,7 @@
         "khanamiryan/qrcode-detector-decoder": "^2.0",
         "laravel/framework": "^13.17",
         "league/commonmark": "^2.11.1",
-        "livewire/livewire": "^4.4.13",
+        "livewire/livewire": "^4.4.14",
         "phpoffice/phpspreadsheet": "^5",
         "symfony/html-sanitizer": "^8.1",
         "webklex/php-imap": "^6.2",
@@ -95,11 +95,6 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
-        },
-        "audit": {
-            "ignore": {
-                "GHSA-84qc-g7hh-cwgg": "OpenSpout-Reader, Speicher bei präparierter XLSX/ODS. Fundus liest mit PhpSpreadsheet; OpenSpout kommt nur über Filament (Export, kein Reader). Fix ab 5.16.1, Filament verlangt noch ^4.23. Entfernen, sobald Filament OpenSpout 5 zulässt (23.12.2026)."
-            }
         }
     },
     "minimum-stability": "stable",
