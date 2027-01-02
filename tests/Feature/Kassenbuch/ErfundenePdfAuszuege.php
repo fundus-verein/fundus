@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Kassenbuch;
 
 /**
- * Erfundene Kontoauszüge als PDF mit Textebene, aufgebaut wie die einer Sparkasse: Konto und IBAN im Kopf, je ein
+ * Erfundene Kontoauszüge als PDF mit Textebene, aufgebaut wie bei vielen Banken: Konto und IBAN im Kopf, je ein
  * Kontostand am Anfang (Schluss des vorigen Auszugs) und am Ende. Das PDF schreiben wir selbst, damit der Test die
  * echte Kette mit pdftotext prüft und keine fremde Datei im Repository liegt.
  */

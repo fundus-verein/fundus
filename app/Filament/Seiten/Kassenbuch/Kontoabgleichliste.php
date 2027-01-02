@@ -190,7 +190,7 @@ final class Kontoabgleichliste extends Listenseite
         $differenz = $ist === null ? null : Betrag::cent($ist) - Betrag::cent($system);
         $farbe = $differenz === null ? 'var(--gray-500)' : ($differenz === 0 ? 'var(--success-600)' : 'var(--danger-600)');
 
-        return '<div style="display: flex; gap: 2rem; font-size: 0.875rem;">'
+        return '<div style="display: flex; flex-wrap: wrap; gap: .25rem 2rem; font-size: 0.875rem; white-space: nowrap;">'
             .'<span>'.e($wortSystem).': <strong>'.e(Anzeige::euro($system)).'</strong></span>'
             .'<span>'.e($wortIst).': <strong>'.e(Anzeige::euro($ist)).'</strong></span>'
             .'<span style="color: '.$farbe.';">Differenz: <strong>'.($differenz === null ? '–' : e(Anzeige::euro(Betrag::euro($differenz)))).'</strong></span>'

@@ -9,10 +9,10 @@ use App\Beitraege\Beitragseingaenge;
 use App\Filament\Auswahlfeld;
 use App\Filament\Begruendungsfeld;
 use App\Filament\Bereiche\Kassenbuch;
+use App\Filament\Concerns\PrueftPdfAuszuege;
 use App\Filament\Concerns\RuftBankAb;
 use App\Filament\Concerns\ZeigtZaehler;
 use App\Filament\Dialogbreite;
-use App\Filament\Dokumentvorschau;
 use App\Filament\Listenseite;
 use App\Filament\Querverweise;
 use App\Filament\Seiten\BeitraegeUndLastschrift\Lastschriftseite;
@@ -54,7 +54,6 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Html;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
-use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -76,6 +75,7 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
  */
 final class Kontoumsatzliste extends Listenseite
 {
+    use PrueftPdfAuszuege;
     use RuftBankAb;
     use ZeigtZaehler;
 
@@ -850,8 +850,7 @@ final class Kontoumsatzliste extends Listenseite
             DB::transaction(function () use ($dateien, &$summe, &$pdfs): void {
                 foreach ($dateien as $datei) {
                     if (self::istPdf($datei['pfad'])) {
-                        $id = app(PdfKontoauszuege::class)->hochladen($datei['pfad'], $datei['name']);
-                        $pdfs[$id] = app(PdfKontoauszuege::class)->angaben($id)->bis ?? '9999';
+                        $pdfs[] = app(PdfKontoauszuege::class)->hochladen($datei['pfad'], $datei['name']);
 
                         continue;
                     }
@@ -868,64 +867,13 @@ final class Kontoumsatzliste extends Listenseite
                 ->body($summe['doppelt'] === 0 ? null : $summe['doppelt'].' schon vorhandene übersprungen.')
                 ->send();
         }
-        asort($pdfs);
 
-        return array_keys($pdfs);
+        return app(PdfKontoauszuege::class)->nachZeitraum($pdfs);
     }
 
     private static function istPdf(string $pfad): bool
     {
         return str_contains((string) file_get_contents($pfad, length: 1024), '%PDF-');
-    }
-
-    /**
-     * Einen hochgeladenen PDF-Kontoauszug prüfen und speichern (10.7): links die PDF, rechts die erkannten Angaben. Bei
-     * mehreren folgt danach der nächste. Wer abbricht, findet die übrigen unter Dokumente als offen und macht dort weiter.
-     */
-    public function auszugPruefenAction(): Action
-    {
-        $eintrag = fn (array $arguments): ?\stdClass => Dokumentvorschau::eintrag((int) ($arguments['dokument'] ?? 0));
-
-        return Action::make('auszugPruefen')
-            ->recht(Recht::KassenbuchBuchen)
-            ->modalHeading(fn (array $arguments): string => 'Kontoauszug prüfen: '.($eintrag($arguments)->titel ?? 'Dokument'))
-            ->modalDescription(fn (array $arguments): string => 'Bitte die Angaben mit der PDF vergleichen; nach dem Speichern sind sie unveränderlich.'
-                .(($rest = count((array) ($arguments['rest'] ?? []))) === 0 ? '' : ($rest === 1 ? ' Danach folgt noch 1 Auszug.' : " Danach folgen noch {$rest} Auszüge."))
-                .' „Später“ lässt den Auszug unter Dokumente offen.')
-            ->modalWidth(Dialogbreite::BREIT)->modalSubmitActionLabel('Speichern')->modalCancelActionLabel('Später')
-            ->schema(fn (array $arguments): array => ($d = $eintrag($arguments)) === null ? [] : [
-                Grid::make(['default' => 1, 'lg' => 9])->columnSpanFull()->schema([
-                    View::make('filament.teile.dokument-vorschau')->columnSpan(['lg' => 5])
-                        ->viewData(Dokumentvorschau::daten((int) $d->id, (int) $d->version_id, $d->mime, Dokumentvorschau::OHNE_VORSCHAU)),
-                    Grid::make(['default' => 1, 'md' => 2])->columnSpan(['lg' => 4])->schema(Auszugsfelder::felder()),
-                ]),
-            ])
-            ->vorbelegen(fn (array $arguments): array => ($d = $eintrag($arguments)) === null ? [] : Auszugsfelder::werte((int) $d->id))
-            ->action(function (array $data, array $arguments) use ($eintrag): void {
-                $d = $eintrag($arguments) ?? abort(404);
-                $angaben = Auszugsfelder::angaben($data);
-                if (! $this->regelnBeachten(fn () => app(PdfKontoauszuege::class)->speichern((int) $d->id, ...$angaben, titelSetzen: true))) {
-                    return;
-                }
-                Auszugsfelder::melden($angaben);
-                $this->flushCachedTableRecords();
-                $rest = array_values(array_map(intval(...), (array) ($arguments['rest'] ?? [])));
-                if ($rest !== []) {
-                    $this->auszuegePruefen($rest);
-                }
-            });
-    }
-
-    /**
-     * Den Prüfdialog für das erste Dokument öffnen, die übrigen folgen nach dem Speichern.
-     *
-     * @param  non-empty-list<int>  $dokumente
-     */
-    private function auszuegePruefen(array $dokumente): void
-    {
-        // Das Dokument steht auch im Kontext: Filament vergleicht nach dem Speichern nur Name und Kontext und hielte den
-        // nächsten Auszug sonst für denselben Dialog und schlösse ihn
-        $this->replaceMountedAction('auszugPruefen', ['dokument' => $dokumente[0], 'rest' => array_slice($dokumente, 1)], ['dokument' => $dokumente[0]]);
     }
 
     private static function zahl(mixed $wert): ?int

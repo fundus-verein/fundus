@@ -74,6 +74,24 @@ final class PdfKontoauszuege
         }
     }
 
+    /**
+     * Dokumente nach dem Ende ihres Auszugs ordnen, nicht Erkannte zuletzt: So prüft man sie in der Reihenfolge der Bank,
+     * und der Hinweis auf fehlende Nummern stimmt schon beim ersten.
+     *
+     * @param  list<int>  $dokumente
+     * @return list<int>
+     */
+    public function nachZeitraum(array $dokumente): array
+    {
+        $ende = [];
+        foreach ($dokumente as $id) {
+            $ende[$id] = $this->angaben($id)->bis ?? '9999';
+        }
+        asort($ende);
+
+        return array_keys($ende);
+    }
+
     /** Lässt sich das Dokument als PDF-Auszug erfassen: eine PDF, zu der es noch keinen Auszug gibt? */
     public static function erfassbar(int $dokumentId): bool
     {
@@ -111,9 +129,9 @@ final class PdfKontoauszuege
         $endsaldo = Betrag::pruefen($endsaldo);
 
         return DB::transaction(function () use ($dokumentId, $geldkontoId, $nummer, $jahr, $von, $bis, $endsaldo, $abgleich, $erklaerung, $titelSetzen): int {
-            $alterTitel = DB::table('dokument')->where('id', $dokumentId)->lockForUpdate()->value('titel');
-            if (! self::erfassbar($dokumentId)) {
-                throw new \DomainException('Dieses Dokument ist keine PDF oder schon als Kontoauszug erfasst.');
+            $dokument = DB::table('dokument')->where('id', $dokumentId)->lockForUpdate()->first(['titel', 'dokumentklasse']);
+            if ($dokument?->dokumentklasse !== 'kontoauszug' || ! self::erfassbar($dokumentId)) {
+                throw new \DomainException('Dieses Dokument ist keine PDF der Klasse „Kontoauszug“ oder schon als Auszug erfasst.');
             }
             if (DB::table('geldkonto')->where('id', $geldkontoId)->value('kontoart') === Kontoart::Barkasse->value) {
                 throw new \DomainException('Zur Barkasse gibt es keinen Kontoauszug.');
@@ -147,7 +165,7 @@ final class PdfKontoauszuege
             }
             // Nach dem Hochladen trägt das Dokument nur, was erkannt wurde; jetzt steht alles fest
             $titel = self::titel(Kontoauszugansicht::konto($geldkontoId, $bis), $nummer, $jahr);
-            if ($titelSetzen && $titel !== $alterTitel) {
+            if ($titelSetzen && $titel !== $dokument->titel) {
                 $this->dokumente->titelAendern($dokumentId, $titel);
             }
 

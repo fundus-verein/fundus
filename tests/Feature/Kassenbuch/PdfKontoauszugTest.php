@@ -9,6 +9,7 @@ use App\Dokumente\Eingangsweg;
 use App\Filament\Querverweise;
 use App\Filament\Seiten\Kassenbuch\Kontoumsatzliste;
 use App\Filament\Seiten\PostUndDokumente\Dokumentliste;
+use App\Kassenbuch\Belege;
 use App\Kassenbuch\Geldkonten;
 use App\Kassenbuch\Geschaeftsjahre;
 use App\Kassenbuch\Kontoart;
@@ -213,6 +214,34 @@ final class PdfKontoauszugTest extends TestCase
         $this->assertSame(2, DB::table('kontoabgleich')->where('differenz', 0)->count());
         $this->assertSame(1, DB::table('dokument')->where('titel', 'Kontoauszug Testgiro Nr. 3/2026 (PDF)')->count());
         $this->assertSame([], Storage::disk('local')->allFiles('hochladen'));
+    }
+
+    /** PDFs aus der Zeit davor sind meist schon Beleg und damit erledigt; sie lassen sich trotzdem verbinden */
+    #[Test]
+    public function schon_abgelegte_auszuege_nachtraeglich_erfassen(): void
+    {
+        $this->umsaetzeEinlesen();
+        $ablegen = fn (string $titel, string ...$a): int => app(Dokumente::class)->ablegen(
+            self::pdfDatei(self::pdfMitText(self::auszugszeilen(...$a))), 'alt.pdf', $titel, Eingangsweg::Upload, '2026-05-02', 'kontoauszug');
+        $april = $ablegen('April', '4', '2026', '31.03.2026', '1.105,32', '30.04.2026', '1.112,32');
+        $maerz = $ablegen('März');
+        $jahr = (int) DB::table('geschaeftsjahr')->value('id');
+        $beleg = app(Belege::class)->anlegen($jahr, 'kontoauszug', '2026-03-31', 'Testbank', null, $maerz);
+        $this->assertFalse(Dokument::liste()->findOrFail($maerz)->offen);
+
+        Livewire::withQueryParams(['reiter' => 'alle'])->test(Dokumentliste::class)
+            ->removeTableFilters()
+            ->selectTableRecords([$april, $maerz])
+            ->callAction(TestAction::make('auszuegeErfassen')->table()->bulk())
+            ->assertSchemaStateSet(['auszug_nummer' => '3'])
+            ->callMountedAction()->assertHasNoActionErrors()
+            ->assertSchemaStateSet(['auszug_nummer' => '4'])
+            ->callMountedAction()->assertHasNoActionErrors();
+
+        $this->assertSame([$maerz, $april], DB::table('kontoauszug')->where('art', 'pdf')->orderBy('von')->pluck('dokument_id')->all());
+        $this->assertNull(DB::table('beleg')->where('id', $beleg)->value('storniert_am'));
+        // Ein eigener Titel bleibt
+        $this->assertSame('März', DB::table('dokument')->where('id', $maerz)->value('titel'));
     }
 
     #[Test]
