@@ -1596,7 +1596,7 @@
             "type": "library",
             "bom-ref": "npm:node_modules/argparse",
             "name": "argparse",
-            "version": "3.0.4",
+            "version": "3.0.5",
             "licenses": [
                 {
                     "license": {
@@ -1607,14 +1607,14 @@
             "hashes": [
                 {
                     "alg": "SHA-512",
-                    "content": "7f058add9ab6da5e172498f1e667011c68a4224fa126a3bedf674f9b426eafbfabb46e71d6c70e8d27dd4fd64a7961cfa6cc9afe5d071cae2d0c8981913aedbc"
+                    "content": "535757872264a736b53495ccc957c24d6b442daa374c5c5bf015b4eb401db0714d08eb5f4713c2081f6f413b61bc0249bfb59d497d7014173aaf8ff2ff37a2cb"
                 }
             ],
-            "purl": "pkg:npm/argparse@3.0.4",
+            "purl": "pkg:npm/argparse@3.0.5",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://registry.npmjs.org/argparse/-/argparse-3.0.4.tgz"
+                    "url": "https://registry.npmjs.org/argparse/-/argparse-3.0.5.tgz"
                 }
             ],
             "properties": [
@@ -1668,7 +1668,7 @@
             "type": "library",
             "bom-ref": "npm:node_modules/enhanced-resolve",
             "name": "enhanced-resolve",
-            "version": "5.27.2",
+            "version": "5.29.0",
             "licenses": [
                 {
                     "license": {
@@ -1679,14 +1679,14 @@
             "hashes": [
                 {
                     "alg": "SHA-512",
-                    "content": "0a9a779ee688ed976012cbd53facf3934f2ec6b7c64d25270f08a3bfa3d97def2a1e371462fe57f5b245ef5593b791f039e69e55a9dd7fdcc008ae23716ae837"
+                    "content": "28ce05fcb738554a0c66050e69d8a14b38a1e04f1560186a002c0f16694f32fcd8435595cdaaaee28b703903ec579e22039ecb46b0e9c0839a91c5a2a93dbad2"
                 }
             ],
-            "purl": "pkg:npm/enhanced-resolve@5.27.2",
+            "purl": "pkg:npm/enhanced-resolve@5.29.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.2.tgz"
+                    "url": "https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.29.0.tgz"
                 }
             ],
             "properties": [
@@ -2352,7 +2352,7 @@
             "type": "library",
             "bom-ref": "npm:node_modules/linkify-it",
             "name": "linkify-it",
-            "version": "6.1.2",
+            "version": "6.1.3",
             "licenses": [
                 {
                     "license": {
@@ -2363,14 +2363,14 @@
             "hashes": [
                 {
                     "alg": "SHA-512",
-                    "content": "7129ec00774dea5e770e7abc3966618af8ceb52844fdcdfd403b7cf75458980f0a2cdf56b7cb331c4eb757c67b6f6b530039c59e9e7f8bf634ec31d1cc45274d"
+                    "content": "c877310ea60b287d7352d1b3a96b62eda2060b04f9bab9e7803f3002256ccbc315ff13686e9c6cf611ce454b5af6b1bcf87f57673b3303c86cf6b3a518d19e08"
                 }
             ],
-            "purl": "pkg:npm/linkify-it@6.1.2",
+            "purl": "pkg:npm/linkify-it@6.1.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://registry.npmjs.org/linkify-it/-/linkify-it-6.1.2.tgz"
+                    "url": "https://registry.npmjs.org/linkify-it/-/linkify-it-6.1.3.tgz"
                 }
             ],
             "properties": [
@@ -2388,7 +2388,7 @@
             "type": "library",
             "bom-ref": "npm:node_modules/magic-string",
             "name": "magic-string",
-            "version": "1.4.5",
+            "version": "1.5.4",
             "licenses": [
                 {
                     "license": {
@@ -2399,14 +2399,14 @@
             "hashes": [
                 {
                     "alg": "SHA-512",
-                    "content": "a0b2c2dbe62f4147c06bebf1a2e7c4ff273589c6fceccf625c846a02847fd84844ffc71bdd217ff868b4736072d41fb9573d9edaf42d52f1e2bb5fbadd99e1fb"
+                    "content": "877861f78b36837efa16fcf9f049b2428a6eeb2fa5c33945b75ea23127e19bc598f4d302c5b06ccd2fe7eafac553c1f065939cf8835ac8bfa4a938bac1c3ad3f"
                 }
             ],
-            "purl": "pkg:npm/magic-string@1.4.5",
+            "purl": "pkg:npm/magic-string@1.5.4",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz"
+                    "url": "https://registry.npmjs.org/magic-string/-/magic-string-1.5.4.tgz"
                 }
             ],
             "properties": [
@@ -2424,7 +2424,7 @@
             "type": "library",
             "bom-ref": "npm:node_modules/markdown-it",
             "name": "markdown-it",
-            "version": "15.2.1",
+            "version": "15.3.0",
             "licenses": [
                 {
                     "license": {
@@ -2435,14 +2435,14 @@
             "hashes": [
                 {
                     "alg": "SHA-512",
-                    "content": "3c26134be464521ba93778ab259eb133669bb84d1c05d1be3e9cb17fe51339deade66e33092fa205ccb6b643923e64b172961147b56f74828fd4721fdb719bad"
+                    "content": "a61b906fbc9fdedacd2d2b983958e1db510b6afbf0a2e4c3f6316ac6f818e15cd87566dcbf4bf689c39ee1ec267264ef978a615710c5268adf21905aee632395"
                 }
             ],
-            "purl": "pkg:npm/markdown-it@15.2.1",
+            "purl": "pkg:npm/markdown-it@15.3.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://registry.npmjs.org/markdown-it/-/markdown-it-15.2.1.tgz"
+                    "url": "https://registry.npmjs.org/markdown-it/-/markdown-it-15.3.0.tgz"
                 }
             ],
             "properties": [
@@ -3000,7 +3000,7 @@
             "type": "library",
             "bom-ref": "npm:node_modules/prosemirror-transform",
             "name": "prosemirror-transform",
-            "version": "1.13.0",
+            "version": "1.14.0",
             "licenses": [
                 {
                     "license": {
@@ -3011,14 +3011,14 @@
             "hashes": [
                 {
                     "alg": "SHA-512",
-                    "content": "bd623b679f9b85485cecdb71e332c050a294313301105b435cb537ddf896a8e732ab74cc6610744d1b50c1655524f7f8e6b18007a0d1c5cdba1096be3da19d00"
+                    "content": "8e52bc6b71823e493b2ac14f47a2391614972fb3eec1c22c92f5d710561fe868ab09a5e1ec321f9043be7d580748144b548223b8438feda6637aefd110935838"
                 }
             ],
-            "purl": "pkg:npm/prosemirror-transform@1.13.0",
+            "purl": "pkg:npm/prosemirror-transform@1.14.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://registry.npmjs.org/prosemirror-transform/-/prosemirror-transform-1.13.0.tgz"
+                    "url": "https://registry.npmjs.org/prosemirror-transform/-/prosemirror-transform-1.14.0.tgz"
                 }
             ],
             "properties": [
@@ -3036,7 +3036,7 @@
             "type": "library",
             "bom-ref": "npm:node_modules/prosemirror-view",
             "name": "prosemirror-view",
-            "version": "1.45.0",
+            "version": "1.46.0",
             "licenses": [
                 {
                     "license": {
@@ -3047,14 +3047,14 @@
             "hashes": [
                 {
                     "alg": "SHA-512",
-                    "content": "42333dc48225b3b93fefa84a4ec5e8c1d530f988892d685291c8eb0c8270e8442b7bff33a45d4d8b7891051a8fe7a9c8d107a664d940102b9c76ab667a0950d4"
+                    "content": "ae89a5d7dddd4f05e2d491f12e30964b1aab035584aae842137733a576ce6300ce97418a15744139952af3cb41fc5c5a5687433ee90c179055eb6ca38e7562b0"
                 }
             ],
-            "purl": "pkg:npm/prosemirror-view@1.45.0",
+            "purl": "pkg:npm/prosemirror-view@1.46.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://registry.npmjs.org/prosemirror-view/-/prosemirror-view-1.45.0.tgz"
+                    "url": "https://registry.npmjs.org/prosemirror-view/-/prosemirror-view-1.46.0.tgz"
                 }
             ],
             "properties": [
@@ -4994,10 +4994,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/laravel/agent-detector@v2.0.5",
+            "bom-ref": "pkg:composer/laravel/agent-detector@v2.0.6",
             "group": "laravel",
             "name": "agent-detector",
-            "version": "v2.0.5",
+            "version": "v2.0.6",
             "scope": "excluded",
             "description": "Detect if code is running in an AI agent or automated development environment",
             "licenses": [
@@ -5007,16 +5007,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/laravel/agent-detector@v2.0.5",
+            "purl": "pkg:composer/laravel/agent-detector@v2.0.6",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/laravel/agent-detector/zipball/9e0d78ab6848d34f3ce5a438ca99ae082afd910a"
+                    "url": "https://api.github.com/repos/laravel/agent-detector/zipball/5bafe197b525a493b41b58a35bc9133c56d5b0fe"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/laravel/agent-detector.git",
-                    "comment": "Commit 9e0d78ab6848d34f3ce5a438ca99ae082afd910a"
+                    "comment": "Commit 5bafe197b525a493b41b58a35bc9133c56d5b0fe"
                 }
             ],
             "properties": [
@@ -5028,10 +5028,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/laravel/framework@v13.49.0",
+            "bom-ref": "pkg:composer/laravel/framework@v13.50.0",
             "group": "laravel",
             "name": "framework",
-            "version": "v13.49.0",
+            "version": "v13.50.0",
             "scope": "required",
             "description": "The Laravel Framework.",
             "licenses": [
@@ -5041,16 +5041,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/laravel/framework@v13.49.0",
+            "purl": "pkg:composer/laravel/framework@v13.50.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/laravel/framework/zipball/c784622ee7ca60c909fe97bd02acbd26bc1df6ac"
+                    "url": "https://api.github.com/repos/laravel/framework/zipball/695d9d48b17aca2eb2830e51bb21ec864c70a085"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/laravel/framework.git",
-                    "comment": "Commit c784622ee7ca60c909fe97bd02acbd26bc1df6ac"
+                    "comment": "Commit 695d9d48b17aca2eb2830e51bb21ec864c70a085"
                 }
             ],
             "properties": [
@@ -5266,10 +5266,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/league/commonmark@2.13.2",
+            "bom-ref": "pkg:composer/league/commonmark@2.13.3",
             "group": "league",
             "name": "commonmark",
-            "version": "2.13.2",
+            "version": "2.13.3",
             "scope": "required",
             "description": "Highly-extensible PHP Markdown parser which fully supports the CommonMark spec and GitHub-Flavored Markdown (GFM)",
             "licenses": [
@@ -5279,16 +5279,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/league/commonmark@2.13.2",
+            "purl": "pkg:composer/league/commonmark@2.13.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/1c5249bb58fd1996c3d28ebcd4c3458f45d0de66"
+                    "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/cec95a471f788e9af85f8e1b1b2fc510d9d09445"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/thephpleague/commonmark.git",
-                    "comment": "Commit 1c5249bb58fd1996c3d28ebcd4c3458f45d0de66"
+                    "comment": "Commit cec95a471f788e9af85f8e1b1b2fc510d9d09445"
                 }
             ],
             "properties": [
@@ -5776,40 +5776,6 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/myclabs/deep-copy@1.14.0",
-            "group": "myclabs",
-            "name": "deep-copy",
-            "version": "1.14.0",
-            "scope": "excluded",
-            "description": "Create deep copies (clones) of your objects",
-            "licenses": [
-                {
-                    "license": {
-                        "id": "MIT"
-                    }
-                }
-            ],
-            "purl": "pkg:composer/myclabs/deep-copy@1.14.0",
-            "externalReferences": [
-                {
-                    "type": "distribution",
-                    "url": "https://api.github.com/repos/myclabs/DeepCopy/zipball/8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae"
-                },
-                {
-                    "type": "vcs",
-                    "url": "https://github.com/myclabs/DeepCopy.git",
-                    "comment": "Commit 8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae"
-                }
-            ],
-            "properties": [
-                {
-                    "name": "fundus:verwendung",
-                    "value": "Entwicklung"
-                }
-            ]
-        },
-        {
-            "type": "library",
             "bom-ref": "pkg:composer/nesbot/carbon@3.17.0",
             "group": "nesbot",
             "name": "carbon",
@@ -6212,10 +6178,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/php-di/php-di@7.1.1",
+            "bom-ref": "pkg:composer/php-di/php-di@7.1.3",
             "group": "php-di",
             "name": "php-di",
-            "version": "7.1.1",
+            "version": "7.1.3",
             "scope": "required",
             "description": "The dependency injection container for humans",
             "licenses": [
@@ -6225,16 +6191,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/php-di/php-di@7.1.1",
+            "purl": "pkg:composer/php-di/php-di@7.1.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/PHP-DI/PHP-DI/zipball/f88054cc052e40dbe7b383c8817c19442d480352"
+                    "url": "https://api.github.com/repos/PHP-DI/PHP-DI/zipball/355f110f31b825364888ece5f46d7b089d4a8622"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/PHP-DI/PHP-DI.git",
-                    "comment": "Commit f88054cc052e40dbe7b383c8817c19442d480352"
+                    "comment": "Commit 355f110f31b825364888ece5f46d7b089d4a8622"
                 }
             ],
             "properties": [
@@ -6348,10 +6314,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/phpstan/phpstan@2.4.0",
+            "bom-ref": "pkg:composer/phpstan/phpstan@2.4.1",
             "group": "phpstan",
             "name": "phpstan",
-            "version": "2.4.0",
+            "version": "2.4.1",
             "scope": "excluded",
             "description": "PHPStan - PHP Static Analysis Tool",
             "licenses": [
@@ -6361,11 +6327,11 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/phpstan/phpstan@2.4.0",
+            "purl": "pkg:composer/phpstan/phpstan@2.4.1",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/phpstan/phpstan/zipball/ea68c21b4f16a6969196a8c663dcf58e7bae5504"
+                    "url": "https://api.github.com/repos/phpstan/phpstan/zipball/bbf7021779e4d878e07921175373886dc8464944"
                 }
             ],
             "properties": [
@@ -6377,10 +6343,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/phpunit/php-code-coverage@12.5.8",
+            "bom-ref": "pkg:composer/phpunit/php-code-coverage@12.5.12",
             "group": "phpunit",
             "name": "php-code-coverage",
-            "version": "12.5.8",
+            "version": "12.5.12",
             "scope": "excluded",
             "description": "Library that provides collection, processing, and rendering functionality for PHP code coverage information.",
             "licenses": [
@@ -6390,16 +6356,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/phpunit/php-code-coverage@12.5.8",
+            "purl": "pkg:composer/phpunit/php-code-coverage@12.5.12",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/7440368d94738d54f2c1de24dbd3871793bbb0dd"
+                    "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/ec02922e836bf1a7245455bd9aa3b65e80f1ede9"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
-                    "comment": "Commit 7440368d94738d54f2c1de24dbd3871793bbb0dd"
+                    "comment": "Commit ec02922e836bf1a7245455bd9aa3b65e80f1ede9"
                 }
             ],
             "properties": [
@@ -6547,10 +6513,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/phpunit/phpunit@12.5.48",
+            "bom-ref": "pkg:composer/phpunit/phpunit@12.5.52",
             "group": "phpunit",
             "name": "phpunit",
-            "version": "12.5.48",
+            "version": "12.5.52",
             "scope": "excluded",
             "description": "The PHP Unit Testing framework.",
             "licenses": [
@@ -6560,16 +6526,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/phpunit/phpunit@12.5.48",
+            "purl": "pkg:composer/phpunit/phpunit@12.5.52",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/6f479ab46541b693771345c3ffeebf9292dae37a"
+                    "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/01efeed9d1975fdc87d3c66ed67b59342c3c1609"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/sebastianbergmann/phpunit.git",
-                    "comment": "Commit 6f479ab46541b693771345c3ffeebf9292dae37a"
+                    "comment": "Commit 01efeed9d1975fdc87d3c66ed67b59342c3c1609"
                 }
             ],
             "properties": [
@@ -7125,10 +7091,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/sebastian/comparator@7.1.8",
+            "bom-ref": "pkg:composer/sebastian/comparator@7.1.9",
             "group": "sebastian",
             "name": "comparator",
-            "version": "7.1.8",
+            "version": "7.1.9",
             "scope": "excluded",
             "description": "Provides the functionality to compare PHP values for equality",
             "licenses": [
@@ -7138,16 +7104,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/sebastian/comparator@7.1.8",
+            "purl": "pkg:composer/sebastian/comparator@7.1.9",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/sebastianbergmann/comparator/zipball/7c65c1e79836812819705b473a90c12399542485"
+                    "url": "https://api.github.com/repos/sebastianbergmann/comparator/zipball/a5d42267255c15dd3a5367f4340d7fc6b240bdec"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/sebastianbergmann/comparator.git",
-                    "comment": "Commit 7c65c1e79836812819705b473a90c12399542485"
+                    "comment": "Commit a5d42267255c15dd3a5367f4340d7fc6b240bdec"
                 }
             ],
             "properties": [
@@ -7159,10 +7125,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/sebastian/complexity@5.0.0",
+            "bom-ref": "pkg:composer/sebastian/complexity@5.0.1",
             "group": "sebastian",
             "name": "complexity",
-            "version": "5.0.0",
+            "version": "5.0.1",
             "scope": "excluded",
             "description": "Library for calculating the complexity of PHP code units",
             "licenses": [
@@ -7172,16 +7138,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/sebastian/complexity@5.0.0",
+            "purl": "pkg:composer/sebastian/complexity@5.0.1",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/sebastianbergmann/complexity/zipball/bad4316aba5303d0221f43f8cee37eb58d384bbb"
+                    "url": "https://api.github.com/repos/sebastianbergmann/complexity/zipball/f742e9514621f7a2b89cb8e2b9881a498c6d391e"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/sebastianbergmann/complexity.git",
-                    "comment": "Commit bad4316aba5303d0221f43f8cee37eb58d384bbb"
+                    "comment": "Commit f742e9514621f7a2b89cb8e2b9881a498c6d391e"
                 }
             ],
             "properties": [
@@ -7295,10 +7261,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/sebastian/global-state@8.0.3",
+            "bom-ref": "pkg:composer/sebastian/global-state@8.0.5",
             "group": "sebastian",
             "name": "global-state",
-            "version": "8.0.3",
+            "version": "8.0.5",
             "scope": "excluded",
             "description": "Snapshotting of global state",
             "licenses": [
@@ -7308,16 +7274,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/sebastian/global-state@8.0.3",
+            "purl": "pkg:composer/sebastian/global-state@8.0.5",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/sebastianbergmann/global-state/zipball/b164d3274d6537ab462591c5755f76a8f5b1aae9"
+                    "url": "https://api.github.com/repos/sebastianbergmann/global-state/zipball/0a382ece2a977cf1b5a8af3751acc4f8aeb829fb"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/sebastianbergmann/global-state.git",
-                    "comment": "Commit b164d3274d6537ab462591c5755f76a8f5b1aae9"
+                    "comment": "Commit 0a382ece2a977cf1b5a8af3751acc4f8aeb829fb"
                 }
             ],
             "properties": [
@@ -7635,10 +7601,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/staabm/side-effects-detector@1.0.5",
+            "bom-ref": "pkg:composer/staabm/side-effects-detector@1.0.6",
             "group": "staabm",
             "name": "side-effects-detector",
-            "version": "1.0.5",
+            "version": "1.0.6",
             "scope": "excluded",
             "description": "A static analysis tool to detect side effects in PHP code",
             "licenses": [
@@ -7648,16 +7614,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/staabm/side-effects-detector@1.0.5",
+            "purl": "pkg:composer/staabm/side-effects-detector@1.0.6",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/staabm/side-effects-detector/zipball/d8334211a140ce329c13726d4a715adbddd0a163"
+                    "url": "https://api.github.com/repos/staabm/side-effects-detector/zipball/8436dff88fffa0ad10c9cb00adc79d2ce258032f"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/staabm/side-effects-detector.git",
-                    "comment": "Commit d8334211a140ce329c13726d4a715adbddd0a163"
+                    "comment": "Commit 8436dff88fffa0ad10c9cb00adc79d2ce258032f"
                 }
             ],
             "properties": [
@@ -7941,10 +7907,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/html-sanitizer@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/html-sanitizer@v8.2.3",
             "group": "symfony",
             "name": "html-sanitizer",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Provides an object-oriented API to sanitize untrusted HTML input for safe insertion into a document's DOM.",
             "licenses": [
@@ -7954,16 +7920,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/html-sanitizer@v8.2.2",
+            "purl": "pkg:composer/symfony/html-sanitizer@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/html-sanitizer/zipball/722b1c3e63315e10e33e7a893936642a0bf88f87"
+                    "url": "https://api.github.com/repos/symfony/html-sanitizer/zipball/411cd671762ebbfb00c2bd437019c0d48aeda511"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/html-sanitizer.git",
-                    "comment": "Commit 722b1c3e63315e10e33e7a893936642a0bf88f87"
+                    "comment": "Commit 411cd671762ebbfb00c2bd437019c0d48aeda511"
                 }
             ],
             "properties": [
