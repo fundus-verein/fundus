@@ -12,11 +12,11 @@ use App\Filament\Seiten\Kassenbuch\Kontoumsatzliste;
 use App\Filament\Seiten\Mitglieder\PartnerAnsicht;
 use App\Filament\Seiten\PostUndDokumente\Dokumentliste;
 use App\Filament\Seiten\Vorstand\Beschlussliste;
+use App\Models\Kontoumsatz;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\Page;
 use Filament\Tables\Filters\Filter;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Links zwischen den Listen: vom Kontoumsatz zur Buchung, von der Buchung zum Beleg, vom Dokument
@@ -154,14 +154,15 @@ final class Querverweise
 
     /**
      * Vom Kontoumsatz oder der Buchung zurück zur Datei der Bank: das Fenster „Ansehen“ des Dokuments „Kontoauszug“,
-     * aus dem der Umsatz eingelesen wurde. Null bei einem von Hand erfassten Umsatz.
+     * aus dem der Umsatz eingelesen wurde. Liegt der Umsatz im Zeitraum eines PDF-Auszugs, führt der Weg dorthin: Das ist
+     * das Papier der Bank, und es zeigt dieselben Umsätze (10.7). Null, wenn es beides nicht gibt.
      */
     public static function auszugZumUmsatz(int $umsatzId): ?string
     {
-        $dokumentId = DB::table('kontoumsatz as u')->join('kontoauszug as k', 'k.id', '=', 'u.kontoauszug_id')
-            ->where('u.id', $umsatzId)->value('k.dokument_id');
+        $umsatz = Kontoumsatz::liste()->whereKey($umsatzId)->first();
+        $dokumentId = $umsatz->pdf_dokument_id ?? $umsatz?->auszug_dokument_id;
 
-        return $dokumentId !== null ? self::dokument((int) $dokumentId) : null;
+        return $dokumentId !== null ? self::dokument($dokumentId) : null;
     }
 
     public static function beleg(int $belegId): ?string

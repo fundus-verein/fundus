@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 final class Kontoauszugansicht
 {
     /**
-     * @return list<array{id: int, geldkonto_id: int, geldkonto: string, von: string, bis: string, auszugsnummer: ?string,
+     * @return list<array{id: int, geldkonto_id: int, geldkonto: string, von: string, bis: string, art: string, auszugsnummer: ?string,
      *                    anfangssaldo: ?string, endsaldo: ?string, umsaetze: list<Kontoumsatz>}>
      */
     public static function zumDokument(int $dokumentId): array
@@ -24,9 +24,6 @@ final class Kontoauszugansicht
         $auszuege = DB::table('kontoauszug as k')
             ->where('k.dokument_id', $dokumentId)
             ->orderBy('k.von')->orderBy('k.id')
-            ->select('k.*')
-            ->selectRaw('(select z.bezeichnung from geldkonto_zustand z where z.geldkonto_id = k.geldkonto_id
-                           order by z.gueltig @> k.bis desc, lower(z.gueltig) desc limit 1) as geldkonto')
             ->get();
 
         $ergebnis = [];
@@ -34,13 +31,17 @@ final class Kontoauszugansicht
             $ergebnis[] = [
                 'id' => (int) $a->id,
                 'geldkonto_id' => (int) $a->geldkonto_id,
-                'geldkonto' => (string) ($a->geldkonto ?? 'Konto '.$a->geldkonto_id),
+                'geldkonto' => self::konto((int) $a->geldkonto_id, (string) $a->bis),
                 'von' => (string) $a->von,
                 'bis' => (string) $a->bis,
-                'auszugsnummer' => $a->auszugsnummer,
+                'art' => (string) $a->art,
+                'auszugsnummer' => $a->auszugsjahr === null ? $a->auszugsnummer : $a->auszugsnummer.'/'.$a->auszugsjahr,
                 'anfangssaldo' => $a->anfangssaldo,
                 'endsaldo' => $a->endsaldo,
-                'umsaetze' => array_values(Kontoumsatz::liste()->where('kontoumsatz.kontoauszug_id', $a->id)
+                'umsaetze' => array_values(($a->art === 'pdf'
+                    // Eine PDF liefert keine Umsätze; zu ihr gehören alle des Kontos in ihrem Zeitraum (10.7)
+                    ? Kontoumsatz::liste()->where('kontoumsatz.geldkonto_id', $a->geldkonto_id)->whereBetween('kontoumsatz.buchungstag', [$a->von, $a->bis])
+                    : Kontoumsatz::liste()->where('kontoumsatz.kontoauszug_id', $a->id))
                     ->orderBy('buchungstag')->orderBy('id')->get()->all()),
             ];
         }
@@ -52,7 +53,9 @@ final class Kontoauszugansicht
      * Ein Kontoumsatz mit allem, was die Bank dazu geliefert hat, und dem Auszug, aus dem er stammt (Fenster „Kontoumsatz“
      * über dem Buchungsfenster, Fachkonzept 10.7, 24.11.2026). Von Hand erfasste Umsätze haben keinen Auszug.
      *
-     * @return array{umsatz: Kontoumsatz, auszuege: list<array{id: int, geldkonto_id: int, geldkonto: string, von: string, bis: string,
+     * Dazu die PDF-Auszüge der Bank, in deren Zeitraum der Umsatz liegt; die gibt es auch zu von Hand erfassten.
+     *
+     * @return array{umsatz: Kontoumsatz, pdfs: list<\stdClass>, auszuege: list<array{id: int, geldkonto_id: int, geldkonto: string, von: string, bis: string, art: string,
      *                    auszugsnummer: ?string, anfangssaldo: ?string, endsaldo: ?string, umsaetze: list<Kontoumsatz>}>}|null
      */
     public static function zumUmsatz(int $umsatzId): ?array
@@ -67,6 +70,17 @@ final class Kontoauszugansicht
             fn (array $a): bool => $a['id'] === (int) $umsatz->kontoauszug_id,
         ));
 
-        return ['umsatz' => $umsatz, 'auszuege' => $auszuege];
+        $pdfs = array_values(DB::table('kontoauszug')->where('art', 'pdf')->where('geldkonto_id', $umsatz->geldkonto_id)
+            ->where('von', '<=', $umsatz->buchungstag)->where('bis', '>=', $umsatz->buchungstag)
+            ->orderBy('von')->get(['dokument_id', 'auszugsnummer', 'auszugsjahr'])->all());
+
+        return ['umsatz' => $umsatz, 'pdfs' => $pdfs, 'auszuege' => $auszuege];
+    }
+
+    /** Bezeichnung des Kontos am Ende des Auszugs, sonst die jüngste */
+    public static function konto(int $geldkontoId, string $bis): string
+    {
+        return (string) (DB::table('geldkonto_zustand')->where('geldkonto_id', $geldkontoId)
+            ->orderByRaw('gueltig @> ?::date desc, lower(gueltig) desc', [$bis])->value('bezeichnung') ?? 'Konto '.$geldkontoId);
     }
 }
