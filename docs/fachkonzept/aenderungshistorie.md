@@ -4,6 +4,11 @@ Was sich von Fassung zu Fassung geändert hat, neueste oben. Für die Arbeit bra
 
 Den früheren Wortlaut der mit v1.55 aufgelösten Nachträge zeigt [nachtraege-bis-v1.54.md](nachtraege-bis-v1.54.md).
 
+### Änderungen gegenüber v1.60
+**PDF-Kontoauszüge der Bank hochladen, gebaut.**
+- 10.7: PDF-Auszug als Nachweis neben camt; erkennen ohne KI, prüfen, Endsaldo als Kontoabgleich, jede Nummer einmal, Verweise zwischen PDF und Umsätzen.
+- 11.7: Felder beim Einordnen, Ansicht mit Umsätzen, erledigt ohne Beleg.
+
 ### Änderungen gegenüber v1.59
 **Post im Postausgang bearbeiten und Freigabe eines Briefs zurücknehmen, gebaut** (E-57).
 - 11.3: wartende Nachrichten im Postausgang bearbeiten, freigeben und verwerfen; „Bearbeiten“ im Fenster „Ansehen“; Freigabe eines ungedruckten Einzelbriefs zurücknehmen.

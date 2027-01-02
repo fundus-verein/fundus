@@ -34,6 +34,7 @@ use App\Kassenbuch\Erkennung\Belegerkennung;
 use App\Kassenbuch\Geschaeftsjahre;
 use App\Kassenbuch\Kontoauszuege;
 use App\Kassenbuch\Kontoumsaetze;
+use App\Kassenbuch\PdfKontoauszuege;
 use App\Kassenbuch\Sphaere;
 use App\Kommunikation\Aussendungen;
 use App\Kommunikation\Briefsatz;
@@ -403,6 +404,28 @@ final class HandbuchDatenSeeder extends Seeder
         $this->als(self::KASSE, function (): void {
             $ergebnis = app(Kontoauszuege::class)->einlesen(resource_path('muster/kontoauszug-demo-maerz-2027.xml'), 'kontoauszug-demo-maerz-2027.xml');
             $this->melden('Handbuch: Kontoauszug März 2027 eingelesen ('.$ergebnis['neu'].' Umsätze).');
+        });
+        $this->pdfKontoauszug();
+    }
+
+    /** Derselbe Monat als PDF der Bank, noch nicht geprüft: für das Bild „Kontoauszug prüfen“ (10.7) */
+    private function pdfKontoauszug(): void
+    {
+        $this->als(self::KASSE, function (): void {
+            $pfad = (string) tempnam(sys_get_temp_dir(), 'handbuch');
+            file_put_contents($pfad, DemoDatenSeeder::pdf([
+                'Demo-Bank', 'Kontoauszug 3/2027', 'Girokonto 202051, DE02 1203 0000 0000 2020 51', '',
+                'Kontostand am 28.02.2027, Auszug Nr. 2          7.080,50', '',
+                '01.03.2027   Paula Demo, Mitgliedsbeitrag          24,00', '01.03.2027   Sammelgutschrift          72,00',
+                '04.03.2027   Rücklastschrift          -27,00', '10.03.2027   Familie Beispiel, Spende          50,00',
+                '31.03.2027   Kontoführung März          -4,90', '',
+                'Kontostand am 31.03.2027 um 20:05 Uhr          7.194,60',
+            ]));
+            try {
+                app(PdfKontoauszuege::class)->hochladen($pfad, 'auszug-2027-03.pdf');
+            } finally {
+                @unlink($pfad);
+            }
         });
     }
 

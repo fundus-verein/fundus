@@ -51,6 +51,8 @@ erDiagram
         fundus.betrag anfangssaldo
         fundus.betrag endsaldo
         timestamptz eingelesen_am
+        text art
+        smallint auszugsjahr
     }
     kontoumsatz {
         bigint id PK
