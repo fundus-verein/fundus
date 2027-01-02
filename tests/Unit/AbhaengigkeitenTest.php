@@ -29,7 +29,7 @@ final class AbhaengigkeitenTest extends TestCase
             preg_match_all('/^use ([A-Za-z0-9_\\\\]+)/m', $datei->getContents(), $t);
             foreach ($t[1] as $klasse) {
                 foreach ($nurEntwicklung as $raum => $paket) {
-                    if (str_starts_with($klasse, $raum) && ! str_starts_with($klasse, 'Database\\')) {
+                    if (is_string($raum) && str_starts_with($klasse, $raum) && ! str_starts_with($klasse, 'Database\\')) {
                         $funde[] = $datei->getRelativePathname().': '.$klasse.' ('.$paket.')';
                     }
                 }

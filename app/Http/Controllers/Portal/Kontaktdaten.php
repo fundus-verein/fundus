@@ -82,7 +82,7 @@ final class Kontaktdaten
                 return back()->withInput()->withErrors(['strasse' => 'Der Vorschlag gilt nicht mehr. Bitte noch einmal prüfen.']);
             }
             $werte = [...$werte, ...array_intersect_key($vorschlag->felder(), array_flip(['strasse', 'plz', 'ort']))];
-            $pruefung = ($pruefung ?? 'nicht geprüft').', Vorschlag übernommen';
+            $pruefung .= ', Vorschlag übernommen';
         } elseif ($entscheidung === 'eingabe') {
             $pruefung = ($pruefung ?? 'nicht geprüft').', Eingabe bestätigt';
         }
