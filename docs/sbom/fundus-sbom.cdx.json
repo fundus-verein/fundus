@@ -4994,10 +4994,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/laravel/agent-detector@v2.0.5",
+            "bom-ref": "pkg:composer/laravel/agent-detector@v2.0.6",
             "group": "laravel",
             "name": "agent-detector",
-            "version": "v2.0.5",
+            "version": "v2.0.6",
             "scope": "excluded",
             "description": "Detect if code is running in an AI agent or automated development environment",
             "licenses": [
@@ -5007,16 +5007,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/laravel/agent-detector@v2.0.5",
+            "purl": "pkg:composer/laravel/agent-detector@v2.0.6",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/laravel/agent-detector/zipball/9e0d78ab6848d34f3ce5a438ca99ae082afd910a"
+                    "url": "https://api.github.com/repos/laravel/agent-detector/zipball/5bafe197b525a493b41b58a35bc9133c56d5b0fe"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/laravel/agent-detector.git",
-                    "comment": "Commit 9e0d78ab6848d34f3ce5a438ca99ae082afd910a"
+                    "comment": "Commit 5bafe197b525a493b41b58a35bc9133c56d5b0fe"
                 }
             ],
             "properties": [
@@ -5028,10 +5028,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/laravel/framework@v13.49.0",
+            "bom-ref": "pkg:composer/laravel/framework@v13.50.0",
             "group": "laravel",
             "name": "framework",
-            "version": "v13.49.0",
+            "version": "v13.50.0",
             "scope": "required",
             "description": "The Laravel Framework.",
             "licenses": [
@@ -5041,16 +5041,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/laravel/framework@v13.49.0",
+            "purl": "pkg:composer/laravel/framework@v13.50.0",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/laravel/framework/zipball/c784622ee7ca60c909fe97bd02acbd26bc1df6ac"
+                    "url": "https://api.github.com/repos/laravel/framework/zipball/695d9d48b17aca2eb2830e51bb21ec864c70a085"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/laravel/framework.git",
-                    "comment": "Commit c784622ee7ca60c909fe97bd02acbd26bc1df6ac"
+                    "comment": "Commit 695d9d48b17aca2eb2830e51bb21ec864c70a085"
                 }
             ],
             "properties": [
@@ -5266,10 +5266,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/league/commonmark@2.13.2",
+            "bom-ref": "pkg:composer/league/commonmark@2.13.3",
             "group": "league",
             "name": "commonmark",
-            "version": "2.13.2",
+            "version": "2.13.3",
             "scope": "required",
             "description": "Highly-extensible PHP Markdown parser which fully supports the CommonMark spec and GitHub-Flavored Markdown (GFM)",
             "licenses": [
@@ -5279,16 +5279,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/league/commonmark@2.13.2",
+            "purl": "pkg:composer/league/commonmark@2.13.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/1c5249bb58fd1996c3d28ebcd4c3458f45d0de66"
+                    "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/cec95a471f788e9af85f8e1b1b2fc510d9d09445"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/thephpleague/commonmark.git",
-                    "comment": "Commit 1c5249bb58fd1996c3d28ebcd4c3458f45d0de66"
+                    "comment": "Commit cec95a471f788e9af85f8e1b1b2fc510d9d09445"
                 }
             ],
             "properties": [
@@ -5776,40 +5776,6 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/myclabs/deep-copy@1.14.0",
-            "group": "myclabs",
-            "name": "deep-copy",
-            "version": "1.14.0",
-            "scope": "excluded",
-            "description": "Create deep copies (clones) of your objects",
-            "licenses": [
-                {
-                    "license": {
-                        "id": "MIT"
-                    }
-                }
-            ],
-            "purl": "pkg:composer/myclabs/deep-copy@1.14.0",
-            "externalReferences": [
-                {
-                    "type": "distribution",
-                    "url": "https://api.github.com/repos/myclabs/DeepCopy/zipball/8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae"
-                },
-                {
-                    "type": "vcs",
-                    "url": "https://github.com/myclabs/DeepCopy.git",
-                    "comment": "Commit 8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae"
-                }
-            ],
-            "properties": [
-                {
-                    "name": "fundus:verwendung",
-                    "value": "Entwicklung"
-                }
-            ]
-        },
-        {
-            "type": "library",
             "bom-ref": "pkg:composer/nesbot/carbon@3.17.0",
             "group": "nesbot",
             "name": "carbon",
@@ -6212,10 +6178,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/php-di/php-di@7.1.1",
+            "bom-ref": "pkg:composer/php-di/php-di@7.1.3",
             "group": "php-di",
             "name": "php-di",
-            "version": "7.1.1",
+            "version": "7.1.3",
             "scope": "required",
             "description": "The dependency injection container for humans",
             "licenses": [
@@ -6225,16 +6191,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/php-di/php-di@7.1.1",
+            "purl": "pkg:composer/php-di/php-di@7.1.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/PHP-DI/PHP-DI/zipball/f88054cc052e40dbe7b383c8817c19442d480352"
+                    "url": "https://api.github.com/repos/PHP-DI/PHP-DI/zipball/355f110f31b825364888ece5f46d7b089d4a8622"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/PHP-DI/PHP-DI.git",
-                    "comment": "Commit f88054cc052e40dbe7b383c8817c19442d480352"
+                    "comment": "Commit 355f110f31b825364888ece5f46d7b089d4a8622"
                 }
             ],
             "properties": [
@@ -6348,10 +6314,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/phpstan/phpstan@2.4.0",
+            "bom-ref": "pkg:composer/phpstan/phpstan@2.4.1",
             "group": "phpstan",
             "name": "phpstan",
-            "version": "2.4.0",
+            "version": "2.4.1",
             "scope": "excluded",
             "description": "PHPStan - PHP Static Analysis Tool",
             "licenses": [
@@ -6361,11 +6327,11 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/phpstan/phpstan@2.4.0",
+            "purl": "pkg:composer/phpstan/phpstan@2.4.1",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/phpstan/phpstan/zipball/ea68c21b4f16a6969196a8c663dcf58e7bae5504"
+                    "url": "https://api.github.com/repos/phpstan/phpstan/zipball/bbf7021779e4d878e07921175373886dc8464944"
                 }
             ],
             "properties": [
@@ -6377,10 +6343,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/phpunit/php-code-coverage@12.5.8",
+            "bom-ref": "pkg:composer/phpunit/php-code-coverage@12.5.12",
             "group": "phpunit",
             "name": "php-code-coverage",
-            "version": "12.5.8",
+            "version": "12.5.12",
             "scope": "excluded",
             "description": "Library that provides collection, processing, and rendering functionality for PHP code coverage information.",
             "licenses": [
@@ -6390,16 +6356,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/phpunit/php-code-coverage@12.5.8",
+            "purl": "pkg:composer/phpunit/php-code-coverage@12.5.12",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/7440368d94738d54f2c1de24dbd3871793bbb0dd"
+                    "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/ec02922e836bf1a7245455bd9aa3b65e80f1ede9"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
-                    "comment": "Commit 7440368d94738d54f2c1de24dbd3871793bbb0dd"
+                    "comment": "Commit ec02922e836bf1a7245455bd9aa3b65e80f1ede9"
                 }
             ],
             "properties": [
@@ -6547,10 +6513,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/phpunit/phpunit@12.5.48",
+            "bom-ref": "pkg:composer/phpunit/phpunit@12.5.52",
             "group": "phpunit",
             "name": "phpunit",
-            "version": "12.5.48",
+            "version": "12.5.52",
             "scope": "excluded",
             "description": "The PHP Unit Testing framework.",
             "licenses": [
@@ -6560,16 +6526,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/phpunit/phpunit@12.5.48",
+            "purl": "pkg:composer/phpunit/phpunit@12.5.52",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/6f479ab46541b693771345c3ffeebf9292dae37a"
+                    "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/01efeed9d1975fdc87d3c66ed67b59342c3c1609"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/sebastianbergmann/phpunit.git",
-                    "comment": "Commit 6f479ab46541b693771345c3ffeebf9292dae37a"
+                    "comment": "Commit 01efeed9d1975fdc87d3c66ed67b59342c3c1609"
                 }
             ],
             "properties": [
@@ -7125,10 +7091,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/sebastian/comparator@7.1.8",
+            "bom-ref": "pkg:composer/sebastian/comparator@7.1.9",
             "group": "sebastian",
             "name": "comparator",
-            "version": "7.1.8",
+            "version": "7.1.9",
             "scope": "excluded",
             "description": "Provides the functionality to compare PHP values for equality",
             "licenses": [
@@ -7138,16 +7104,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/sebastian/comparator@7.1.8",
+            "purl": "pkg:composer/sebastian/comparator@7.1.9",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/sebastianbergmann/comparator/zipball/7c65c1e79836812819705b473a90c12399542485"
+                    "url": "https://api.github.com/repos/sebastianbergmann/comparator/zipball/a5d42267255c15dd3a5367f4340d7fc6b240bdec"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/sebastianbergmann/comparator.git",
-                    "comment": "Commit 7c65c1e79836812819705b473a90c12399542485"
+                    "comment": "Commit a5d42267255c15dd3a5367f4340d7fc6b240bdec"
                 }
             ],
             "properties": [
@@ -7159,10 +7125,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/sebastian/complexity@5.0.0",
+            "bom-ref": "pkg:composer/sebastian/complexity@5.0.1",
             "group": "sebastian",
             "name": "complexity",
-            "version": "5.0.0",
+            "version": "5.0.1",
             "scope": "excluded",
             "description": "Library for calculating the complexity of PHP code units",
             "licenses": [
@@ -7172,16 +7138,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/sebastian/complexity@5.0.0",
+            "purl": "pkg:composer/sebastian/complexity@5.0.1",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/sebastianbergmann/complexity/zipball/bad4316aba5303d0221f43f8cee37eb58d384bbb"
+                    "url": "https://api.github.com/repos/sebastianbergmann/complexity/zipball/f742e9514621f7a2b89cb8e2b9881a498c6d391e"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/sebastianbergmann/complexity.git",
-                    "comment": "Commit bad4316aba5303d0221f43f8cee37eb58d384bbb"
+                    "comment": "Commit f742e9514621f7a2b89cb8e2b9881a498c6d391e"
                 }
             ],
             "properties": [
@@ -7295,10 +7261,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/sebastian/global-state@8.0.3",
+            "bom-ref": "pkg:composer/sebastian/global-state@8.0.5",
             "group": "sebastian",
             "name": "global-state",
-            "version": "8.0.3",
+            "version": "8.0.5",
             "scope": "excluded",
             "description": "Snapshotting of global state",
             "licenses": [
@@ -7308,16 +7274,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/sebastian/global-state@8.0.3",
+            "purl": "pkg:composer/sebastian/global-state@8.0.5",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/sebastianbergmann/global-state/zipball/b164d3274d6537ab462591c5755f76a8f5b1aae9"
+                    "url": "https://api.github.com/repos/sebastianbergmann/global-state/zipball/0a382ece2a977cf1b5a8af3751acc4f8aeb829fb"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/sebastianbergmann/global-state.git",
-                    "comment": "Commit b164d3274d6537ab462591c5755f76a8f5b1aae9"
+                    "comment": "Commit 0a382ece2a977cf1b5a8af3751acc4f8aeb829fb"
                 }
             ],
             "properties": [
@@ -7635,10 +7601,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/staabm/side-effects-detector@1.0.5",
+            "bom-ref": "pkg:composer/staabm/side-effects-detector@1.0.6",
             "group": "staabm",
             "name": "side-effects-detector",
-            "version": "1.0.5",
+            "version": "1.0.6",
             "scope": "excluded",
             "description": "A static analysis tool to detect side effects in PHP code",
             "licenses": [
@@ -7648,16 +7614,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/staabm/side-effects-detector@1.0.5",
+            "purl": "pkg:composer/staabm/side-effects-detector@1.0.6",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/staabm/side-effects-detector/zipball/d8334211a140ce329c13726d4a715adbddd0a163"
+                    "url": "https://api.github.com/repos/staabm/side-effects-detector/zipball/8436dff88fffa0ad10c9cb00adc79d2ce258032f"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/staabm/side-effects-detector.git",
-                    "comment": "Commit d8334211a140ce329c13726d4a715adbddd0a163"
+                    "comment": "Commit 8436dff88fffa0ad10c9cb00adc79d2ce258032f"
                 }
             ],
             "properties": [
@@ -7941,10 +7907,10 @@
         },
         {
             "type": "library",
-            "bom-ref": "pkg:composer/symfony/html-sanitizer@v8.2.2",
+            "bom-ref": "pkg:composer/symfony/html-sanitizer@v8.2.3",
             "group": "symfony",
             "name": "html-sanitizer",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "scope": "required",
             "description": "Provides an object-oriented API to sanitize untrusted HTML input for safe insertion into a document's DOM.",
             "licenses": [
@@ -7954,16 +7920,16 @@
                     }
                 }
             ],
-            "purl": "pkg:composer/symfony/html-sanitizer@v8.2.2",
+            "purl": "pkg:composer/symfony/html-sanitizer@v8.2.3",
             "externalReferences": [
                 {
                     "type": "distribution",
-                    "url": "https://api.github.com/repos/symfony/html-sanitizer/zipball/722b1c3e63315e10e33e7a893936642a0bf88f87"
+                    "url": "https://api.github.com/repos/symfony/html-sanitizer/zipball/411cd671762ebbfb00c2bd437019c0d48aeda511"
                 },
                 {
                     "type": "vcs",
                     "url": "https://github.com/symfony/html-sanitizer.git",
-                    "comment": "Commit 722b1c3e63315e10e33e7a893936642a0bf88f87"
+                    "comment": "Commit 411cd671762ebbfb00c2bd437019c0d48aeda511"
                 }
             ],
             "properties": [
