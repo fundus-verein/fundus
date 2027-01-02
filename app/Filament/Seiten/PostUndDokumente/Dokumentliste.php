@@ -16,6 +16,7 @@ use App\Dokumente\Sammelergebnis;
 use App\Dokumente\Sichtbarkeit;
 use App\Filament\Begruendungsfeld;
 use App\Filament\Bereiche\PostUndDokumente;
+use App\Filament\Concerns\PrueftPdfAuszuege;
 use App\Filament\Concerns\ZeigtZaehler;
 use App\Filament\Dokumentvorschau;
 use App\Filament\Listenseite;
@@ -30,6 +31,7 @@ use App\Filament\Tabelle\Spalte;
 use App\Filament\Zwischenablage;
 use App\Kassenbuch\Belege;
 use App\Kassenbuch\Erkennung\Belegerkennung;
+use App\Kassenbuch\PdfKontoauszuege;
 use App\Mitglieder\Aufnahmevorschlaege;
 use App\Models\Dokument;
 use App\Models\Partner;
@@ -82,6 +84,7 @@ final class Dokumentliste extends Listenseite
     use Blaettern;
     use Einordnendialog;
     use HasTabs;
+    use PrueftPdfAuszuege;
     use ZeigtZaehler;
 
     protected static ?string $cluster = PostUndDokumente::class;
@@ -428,6 +431,11 @@ final class Dokumentliste extends Listenseite
                         ->visible(fn (Dokument $record): bool => $record->dokumentklasse === Aufnahmevorschlaege::DOKUMENTKLASSE && $record->bezuege === null)
                         ->recht(Recht::MitgliedAendern, sonst: 'Als Mitglied aufnehmen'),
                     // Kündigung und Stammdatenänderung aus dem Schreiben (11.8): öffnet die Person mit dem passenden Schritt
+                    // PDF-Kontoauszug, der schon Beleg ist: „Ansehen“ zeigt ihn als erledigt, die Umsätze fehlen ihm noch (10.7)
+                    Action::make('auszugErfassen')->label('Als Kontoauszug erfassen')->icon('heroicon-o-building-library')->link()
+                        ->visible(fn (Dokument $record): bool => $record->dokumentklasse === 'kontoauszug' && PdfKontoauszuege::erfassbar($record->id))
+                        ->recht(Recht::KassenbuchBuchen, sonst: 'Als Kontoauszug erfassen')
+                        ->action(fn (Dokument $record) => $this->auszuegePruefen([$record->id])),
                     Action::make('kuendigungErfassen')->label('Kündigung erfassen')->icon('heroicon-o-envelope-open')->link()->recht(Recht::MitgliedAendern)
                         ->visible(fn (Dokument $record): bool => $record->dokumentklasse === 'kuendigung' && self::mitgliedZum($record->id) !== null)
                         ->url(fn (Dokument $record): ?string => self::kuendigungErfassenUrl($record->id)),
@@ -582,6 +590,22 @@ final class Dokumentliste extends Listenseite
                     ->modalDescription(self::KI_HINWEIS)
                     ->modalSubmitActionLabel('Auslesen')
                     ->action(fn (Collection $records) => $this->kiAnfordern(array_values($records->map(fn (mixed $r): int => (int) $r->getKey())->all())))
+                    ->deselectRecordsAfterCompletion(),
+                // Schon abgelegte PDF-Auszüge nachträglich mit den Umsätzen verbinden (10.7), einen nach dem anderen
+                BulkAction::make('auszuegeErfassen')->label('Kontoauszüge prüfen')->icon('heroicon-o-building-library')->color('gray')
+                    ->recht(Recht::KassenbuchBuchen)
+                    ->action(function (Collection $records): void {
+                        $ids = array_values($records->filter(fn (mixed $r): bool => $r instanceof Dokument && $r->dokumentklasse === 'kontoauszug'
+                            && PdfKontoauszuege::erfassbar($r->id))->map(fn (mixed $r): int => (int) $r->getKey())->all());
+                        if (($uebrig = $records->count() - count($ids)) > 0) {
+                            Notification::make()->warning()->title($uebrig === 1 ? '1 Dokument übersprungen' : $uebrig.' Dokumente übersprungen')
+                                ->body('Keine PDF der Klasse „Kontoauszug“ oder schon erfasst.')->send();
+                        }
+                        $ids = app(PdfKontoauszuege::class)->nachZeitraum($ids);
+                        if ($ids !== []) {
+                            $this->auszuegePruefen($ids);
+                        }
+                    })
                     ->deselectRecordsAfterCompletion(),
                 BulkAction::make('mehrereLoeschen')->label('Markierte löschen …')->icon('heroicon-o-trash')->color('danger')
                     ->recht($bearbeiten)

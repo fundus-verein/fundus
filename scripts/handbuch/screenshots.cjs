@@ -680,8 +680,17 @@ const AUFNAHMEN = [
         // Eingelesener Kontoauszug (camt): Umsätze statt XML, Link in die Kontoumsätze. Er ist erledigt, darum „Erledigte: anzeigen“
         datei: 'post-kontoauszug-ansehen', konto: 'kasse', pfad: '/verwaltung/post/dokumente?reiter=bereich-finanzen&tableFilters[erledigt][value]=',
         schritte: async (s) => {
-            await s.locator('table tbody tr', { hasText: 'Kontoauszug Girokonto' }).first().getByRole('button', { name: 'Ansehen' }).click();
+            await s.locator('table tbody tr', { hasText: 'Kontoauszug Girokonto' }).filter({ hasNotText: '(PDF)' }).first().getByRole('button', { name: 'Ansehen' }).click();
             await ruhe(s);
+        },
+    },
+    {
+        // PDF-Kontoauszug prüfen (10.7): dieselben Felder wie nach dem Hochladen unter Kontoumsätze
+        datei: 'kassenbuch-auszug-pdf', konto: 'kasse', pfad: '/verwaltung/post/dokumente?reiter=alle',
+        schritte: async (s) => {
+            await s.locator('table tbody tr', { hasText: '(PDF)' }).first().getByRole('button', { name: 'Ansehen' }).click();
+            await ruhe(s);
+            await pdfImRahmenZeigen(s, 'iframe[name="dokumentvorschau"]');
         },
     },
     {

@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $rueckgabegrund
  * @property string|null $bankgebuehr
  * @property int|null $auszug_dokument_id Dokument „Kontoauszug“ (camt), aus dem der Umsatz eingelesen wurde
+ * @property int|null $pdf_dokument_id PDF-Kontoauszug der Bank, in dessen Zeitraum der Umsatz liegt (10.7)
  */
 final class Kontoumsatz extends Model
 {
@@ -57,6 +58,8 @@ final class Kontoumsatz extends Model
             // auch in einer stornierten Buchung: Dann ist der Umsatz wieder offen, aber nicht mehr berichtigbar
             ->selectRaw('exists (select 1 from buchung_kontoumsatz bk where bk.kontoumsatz_id = kontoumsatz.id) as je_gebucht')
             ->selectRaw('(select k.dokument_id from kontoauszug k where k.id = kontoumsatz.kontoauszug_id) as auszug_dokument_id')
+            ->selectRaw("(select k.dokument_id from kontoauszug k where k.art = 'pdf' and k.geldkonto_id = kontoumsatz.geldkonto_id
+                            and kontoumsatz.buchungstag between k.von and k.bis order by k.von, k.id limit 1) as pdf_dokument_id")
             // Partner zur IBAN der Gegenpartei, nur wenn sie genau einem gehört (Link in der Liste, V2 vom 6.12.2026)
             ->selectRaw('(select min(b.partner_id) from bankverbindung b join bankverbindung_zustand z on z.bankverbindung_id = b.id
                            where z.iban_suchwert = kontoumsatz.gegenpartei_iban_suchwert and b.geloescht_am is null
@@ -95,6 +98,6 @@ final class Kontoumsatz extends Model
 
     protected function casts(): array
     {
-        return ['je_gebucht' => 'boolean', 'auszug_dokument_id' => 'integer'];
+        return ['je_gebucht' => 'boolean', 'auszug_dokument_id' => 'integer', 'pdf_dokument_id' => 'integer'];
     }
 }

@@ -1,5 +1,6 @@
 {{--
-    Umsätze eingelesener Kontoauszüge (camt) eines Dokuments, statt der XML-Datei (Fachkonzept 11.7, 10.7).
+    Umsätze eingelesener Kontoauszüge (camt) eines Dokuments, statt der XML-Datei (Fachkonzept 11.7, 10.7), oder unter
+    einer PDF die Umsätze ihres Zeitraums.
     Erwartet: $auszuege (App\Kassenbuch\Kontoauszugansicht::zumDokument()), $hoehe (CSS für die Höhe),
     optional $markiert (ID eines Umsatzes, der hervorgehoben und ins Bild gerollt wird).
     Gebraucht im Dialog „Ansehen“, beim Lesen wie beim Einordnen, und im Fenster „Kontoumsatz“ über einer Buchung.
@@ -16,11 +17,17 @@
                 @if ($a['auszugsnummer']) · Auszug Nr. {{ $a['auszugsnummer'] }} @endif</strong>
             @if ($a['anfangssaldo'] !== null && $a['endsaldo'] !== null)
                 <span style="opacity: .7;">Saldo {{ Anzeige::euro($a['anfangssaldo']) }} → {{ Anzeige::euro($a['endsaldo']) }}</span>
+            @elseif ($a['endsaldo'] !== null)
+                <span style="opacity: .7;">Endsaldo {{ Anzeige::euro($a['endsaldo']) }}</span>
             @endif
             @if ($link = Querverweise::umsaetzeZumAuszug($a['geldkonto_id'], $a['von'], $a['bis']))
                 <a href="{{ $link }}" style="margin-left: auto; color: var(--primary-600); text-decoration: underline; white-space: nowrap;">In den Kontoumsätzen zeigen</a>
             @endif
         </div>
+        @if ($a['umsaetze'] === [])
+            <p style="opacity: .7;">Zu diesem Zeitraum gibt es noch keine Kontoumsätze. Sie kommen aus der camt-Datei oder dem Bankabruf.</p>
+            @continue
+        @endif
         <table class="fu-tabelle">
             <thead><tr>
                 <th>Tag</th><th style="text-align: right;">Betrag</th>

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Filament\Seiten\Kassenbuch;
 
+use App\Kassenbuch\Kontoauszug\PdfAngaben;
 use App\Kassenbuch\Kontoauszug\Posten;
 use App\Kassenbuch\Kontoauszug\Pruefung;
+use App\Kassenbuch\PdfKontoauszuege;
 use App\Support\Anzeige;
 
 /**
@@ -62,6 +64,22 @@ final class Auszugsvorschau
         }
 
         return $html.'</div>';
+    }
+
+    /** Eine PDF in der Vorschau: was erkannt ist. Geprüft und ergänzt wird es im nächsten Schritt (10.7). */
+    public static function pdf(string $dateiname, PdfAngaben $a): string
+    {
+        $konto = $a->iban === null ? null : PdfKontoauszuege::konto($a->iban, $a->bis);
+        $teile = array_filter([
+            $konto['bezeichnung'] ?? null,
+            $a->nummer === null ? null : 'Auszug Nr. '.$a->nummer.($a->jahr === null ? '' : '/'.$a->jahr),
+            $a->von === null || $a->bis === null ? null : Anzeige::datum($a->von).'–'.Anzeige::datum($a->bis),
+        ]);
+        $html = '<div style="margin-bottom: 0.75rem;"><div style="font-weight: 600;">'.e($dateiname).' (PDF) · '
+            .($teile === [] ? 'nichts erkannt, Angaben im nächsten Schritt' : e(implode(' · ', $teile))).'</div>';
+
+        return $html.($a->iban !== null && $konto === null
+            ? self::meldung("Zur IBAN {$a->iban} gibt es kein Geldkonto. Bitte die IBAN beim Geldkonto eintragen.") : '').'</div>';
     }
 
     private static function zeile(Posten $posten): string

@@ -23,7 +23,7 @@ Kontoauszug einlesen → Umsatz → Buchen (Kategorie, Sphäre) → Beleg zuordn
 
 **Kassenbuch › Kontoumsätze** zeigt die Umsätze aller Geldkonten. Beim Öffnen steht der Filter auf **Stand: zu erledigen**: Man sieht nur Umsätze, die noch gebucht werden müssen. Das **×** am Filter über der Tabelle zeigt alle Umsätze; das gilt genauso in **Kassenbuch** und **Belege**. Neue Umsätze kommen auf zwei Wegen:
 
-- **Kontoauszug einlesen**: die Datei aus dem Online-Banking (camt.053) hochladen. Fundus zeigt eine Vorschau und legt nichts doppelt an, auch wenn dieselbe Datei zweimal eingelesen wird.
+- **Kontoauszug einlesen**: die Datei aus dem Online-Banking (camt.053) hochladen. Fundus zeigt eine Vorschau und legt nichts doppelt an, auch wenn dieselbe Datei zweimal eingelesen wird. Derselbe Knopf nimmt die [PDF-Auszüge der Bank](#pdf-auszüge-der-bank) an. Mehrere Dateien auf einmal gehen auch.
 - **Umsatz erfassen**: von Hand, vor allem für die Barkasse. Barbewegungen werden tagesgenau erfasst.
 
 <img src="bilder/kassenbuch-kontoumsaetze.png" alt="Liste der Kontoumsätze mit dem Filter „Stand: zu erledigen“: nur offene Umsätze">
@@ -40,9 +40,25 @@ Hat die Administration den Bankabruf eingerichtet, holt Fundus die Umsätze der 
 - Die Uhrzeiten und die Zahl der Tage stehen in der Einrichtung unter Vereinsparametern („Bankabruf: Uhrzeiten“, „Bankabruf: Tage zurück“). Ohne Uhrzeiten wird nur auf Knopfdruck abgerufen.
 - Den Kontoauszug (camt.053) kann man weiterhin zusätzlich hochladen, etwa am Monatsende; doppelt wird dadurch nichts.
 
+### PDF-Auszüge der Bank
+
+Den monatlichen Kontoauszug als PDF legst du als Nachweis zu den Umsätzen. Umsätze entstehen daraus nicht; die kommen aus der camt-Datei oder dem Bankabruf.
+
+1. **Kontoauszug einlesen** wählen und eine oder mehrere PDFs hineinziehen. Fundus zeigt gleich, was es erkannt hat. Gehört die IBAN zu keinem Geldkonto, sagt es das und speichert nichts.
+2. Nach **Einlesen** öffnet sich je PDF ein Fenster: links der Auszug, rechts **Konto**, **Auszug Nr.**, **Jahr**, **Von**, **Bis** und **Endsaldo**. Was Fundus nicht sicher lesen konnte, steht gelb oben und bleibt leer; schreib es vom Auszug ab. Das gilt auch für gescannte Auszüge.
+3. Ist **Als Kontoabgleich erfassen** eingeschaltet, vergleicht Fundus den Endsaldo mit dem eigenen Bestand am letzten Tag des Auszugs. Bei einer Differenz verlangt es eine Erklärung. Fehlen nur noch die Umsätze des Monats, schalte den Abgleich hier aus, lies die camt-Datei ein und erfasse ihn danach unter **Kontoabgleich**.
+4. **Speichern**. Bei mehreren PDFs folgt gleich die nächste, die älteste zuerst.
+
+<img src="bilder/kassenbuch-auszug-pdf.png" alt="Dialog Kontoauszug prüfen: links die PDF des Auszugs 3/2027, rechts Konto, Nummer, Jahr, Zeitraum und Endsaldo, darunter der Vergleich mit dem Bestand in Fundus">
+
+- **Vergleiche die Angaben genau:** Nach dem Speichern lassen sie sich nicht mehr ändern.
+- **Später** schließt das Fenster. Die noch nicht geprüften Auszüge liegen dann unter **Post & Dokumente › Ablage** als offen; **Ansehen** zeigt dort dieselben Felder.
+- **Schon abgelegte PDFs** verbindet Fundus nicht von selbst mit den Umsätzen. Markiere sie unter **Post & Dokumente › Ablage** (Filter „Erledigte“ auf „anzeigen“) und wähle **Kontoauszüge prüfen**; sie öffnen sich nacheinander. Ein vorhandener Beleg und seine Buchungen bleiben, wie sie sind. Für einen einzelnen steht unter ⋮ **Als Kontoauszug erfassen**.
+- Jede Auszugsnummer gibt es je Konto und Jahr nur einmal. Fehlt zwischen zwei Auszügen eine Nummer, meldet Fundus das nach dem Speichern.
+
 Die **Gegenpartei** eines Umsatzes öffnet den Partner in der Seitenleiste, wenn ihre IBAN genau einem Partner gehört.
 
-Jede Zeile zeigt Tag und Konto, Betrag und Herkunft, Gegenpartei und Verwendungszweck jeweils übereinander. In der Spalte „Stand“ steht, ob ein Umsatz noch offen oder schon gebucht ist. **Kontoauszug** unter dem Betrag (Herkunft) öffnet die Datei der Bank, aus der der Umsatz eingelesen wurde, mit allen Umsätzen dieses Auszugs ([Post & Dokumente › Ansehen](post-und-dokumente.md#ansehen-und-einordnen)). Der Filter **Zeitraum** (Tag von, Tag bis) zeigt die Umsätze einzelner Tage; so öffnet ihn auch der Link aus dem Kontoauszug, zusammen mit dem Konto.
+Jede Zeile zeigt Tag und Konto, Betrag und Herkunft, Gegenpartei und Verwendungszweck jeweils übereinander. In der Spalte „Stand“ steht, ob ein Umsatz noch offen oder schon gebucht ist. **Kontoauszug** unter dem Betrag (Herkunft) öffnet die Datei der Bank, aus der der Umsatz eingelesen wurde, mit allen Umsätzen dieses Auszugs; gibt es für den Tag einen PDF-Auszug, öffnet sich dieser ([Post & Dokumente › Ansehen](post-und-dokumente.md#ansehen-und-einordnen)). Der Filter **Zeitraum** (Tag von, Tag bis) zeigt die Umsätze einzelner Tage; so öffnet ihn auch der Link aus dem Kontoauszug, zusammen mit dem Konto.
 
 Für offene Umsätze gibt es:
 
@@ -125,7 +141,7 @@ Das Fenster einer Buchung ist der Arbeitsplatz: Alles, was man mit ihr tun kann,
 
 **Nachvollziehen, ohne das Fenster zu verlassen.** Was zur Buchung gehört, öffnet sich als zweites Fenster darüber. **Zurück zur Buchung** schließt es wieder, die Buchung bleibt offen.
 
-- **Kontoumsatz**: Ein Klick auf das Datum oder auf **ansehen** in der Spalte Auszug zeigt alle Angaben der Bank (Konto, Buchungstag, Wertstellung, Gegenpartei mit IBAN, Verwendungszweck, Referenzen, bei einer Rücklastschrift den Grund) und darunter den Kontoauszug, aus dem der Umsatz eingelesen wurde, mit allen seinen Umsätzen. Der eigene ist farbig hervorgehoben. Ein von Hand erfasster Umsatz hat keinen Auszug.
+- **Kontoumsatz**: Ein Klick auf das Datum oder auf **ansehen** in der Spalte Auszug zeigt alle Angaben der Bank (Konto, Buchungstag, Wertstellung, Gegenpartei mit IBAN, Verwendungszweck, Referenzen, bei einer Rücklastschrift den Grund) und darunter den Kontoauszug, aus dem der Umsatz eingelesen wurde, mit allen seinen Umsätzen. Der eigene ist farbig hervorgehoben. Ein von Hand erfasster Umsatz hat keinen solchen Auszug. Liegt der Tag in einem PDF-Auszug der Bank, steht oben unter „Auszug der Bank“ der Link dorthin.
 
   <img src="bilder/kassenbuch-buchung-umsatz.png" alt="Fenster Kontoumsatz über dem Fenster der Buchung: oben Konto, Betrag, Tage, Gegenpartei, IBAN, Verwendungszweck und Referenzen, darunter der Kontoauszug mit allen Umsätzen, der eigene hervorgehoben">
 

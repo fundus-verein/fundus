@@ -9,6 +9,11 @@
 --}}
 @if (($mail ?? null) !== null)
     @include('filament.teile.eingangsmail-ansicht', ['daten' => $mail['daten'], 'id' => $mail['id']])
+@elseif ($adresse !== null && $auszuege !== [])
+    {{-- PDF-Kontoauszug (10.7): oben das Papier der Bank, darunter die Umsätze seines Zeitraums aus Fundus --}}
+    <iframe name="dokumentvorschau" src="{{ $adresse }}" title="Vorschau"
+            style="width: 100%; height: calc(65vh - 9rem); min-height: 14rem; border: 1px solid rgb(0 0 0 / .1); border-radius: .5rem; background: #fff; margin-bottom: .5rem;"></iframe>
+    @include('filament.teile.kontoauszug-umsaetze', ['auszuege' => $auszuege, 'hoehe' => 'height: calc(35vh - 4.5rem); min-height: 8rem;'])
 @elseif ($adresse !== null)
     <iframe name="dokumentvorschau" src="{{ $adresse }}" title="Vorschau"
             style="width: 100%; height: calc(100vh - 13rem); min-height: 20rem; border: 1px solid rgb(0 0 0 / .1); border-radius: .5rem; background: #fff;"></iframe>

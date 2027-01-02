@@ -278,11 +278,15 @@ Migration `2026_11_18_160000_create_kontoauszug`, Dienst `App\Kassenbuch\Kontoau
 | Spalte | Bedeutung |
 |---|---|
 | `geldkonto_id` | Geldkonto, gefunden über die IBAN im Auszug |
-| `dokument_id` | die eingelesene XML-Datei im DMS (Dokumentklasse `kontoauszug`) |
-| `kennung`, `auszugsnummer` | Auszugs-ID der Bank (`Stmt/Id`) und laufende Nummer (`ElctrncSeqNb`) |
+| `art` | `camt` = eingelesene Bankdatei mit Umsätzen (Vorgabe), `pdf` = Auszug der Bank als Nachweis, ohne eigene Umsätze (Migration `2027_05_12_100000_kontoauszug_pdf`) |
+| `dokument_id` | die XML-Datei bzw. PDF im DMS (Dokumentklasse `kontoauszug`) |
+| `kennung`, `auszugsnummer` | Auszugs-ID der Bank (`Stmt/Id`) und laufende Nummer (`ElctrncSeqNb`, bei `pdf` die Zahl vom Auszug ohne führende Null) |
+| `auszugsjahr` | nur bei `pdf`: Jahr zur Nummer, wie es auf dem Auszug steht |
 | `von`, `bis` | Zeitraum laut Auszug; `kontoauszug_zeitraum`: `von <= bis` |
 | `anfangssaldo`, `endsaldo` | Salden laut Bank (`PRCD`/`OPBD`, `CLBD`), numeric(14,2) |
 | `eingelesen_am` | Zeitpunkt des Einlesens; wer, steht im Änderungsprotokoll |
+
+Bei `pdf` verlangt `kontoauszug_pdf_vollstaendig` Nummer, Jahr und Endsaldo. Eindeutige Teilindizes: `kontoauszug_pdf_nummer` (Konto, Jahr, Nummer) und `kontoauszug_pdf_dokument` (je PDF ein Auszug). Dienst `App\Kassenbuch\PdfKontoauszuege`, Leser `App\Kassenbuch\Kontoauszug\PdfAuszugleser` (pdftotext). Die Umsätze zu einer PDF verweisen nicht auf sie, sondern ergeben sich aus Konto und Zeitraum (`Kontoauszugansicht`); so gehören auch später eingelesene dazu.
 
 Unveränderlich. Protokolliert. Rechte **anfügen**.
 

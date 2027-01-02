@@ -1,6 +1,6 @@
 # Fachkonzept Fundus: Kurzfassung aller Kapitel
 
-Version **1.60 (Entwurf)**. Diese Datei wird erzeugt (`php scripts/fachkonzept.php index`), nicht von Hand bearbeiten. Quelle ist der Block „Kurzfassung“ oben in jeder Kapiteldatei.
+Version **1.61 (Entwurf)**. Diese Datei wird erzeugt (`php scripts/fachkonzept.php index`), nicht von Hand bearbeiten. Quelle ist der Block „Kurzfassung“ oben in jeder Kapiteldatei.
 
 Zum Einlesen gedacht. **Verbindlich ist nur der Kapiteltext.** Wer etwas baut oder ändert, liest das betroffene Kapitel (Unterkapitel siehe [README.md](README.md)).
 
@@ -109,13 +109,13 @@ Zum Einlesen gedacht. **Verbindlich ist nur der Kapiteltext.** Wer etwas baut od
 - Eine ausgestellte Bestätigung ist ein unveränderliches Dokument mit fortlaufender Nummer; Korrektur nur über Storno und Neuausstellung.
 
 ## 10. Modul Kassenbuch, Belege und steuerliche Sphären
-[`kapitel/10-kassenbuch-belege-steuerliche-sphaeren.md`](kapitel/10-kassenbuch-belege-steuerliche-sphaeren.md), 74 KB
+[`kapitel/10-kassenbuch-belege-steuerliche-sphaeren.md`](kapitel/10-kassenbuch-belege-steuerliche-sphaeren.md), 76 KB
 
 - Einnahmen-Ausgaben-Aufzeichnung, keine doppelte Buchführung. Das Kassenbuch ist die einzige Quelle für Geldbewegungen.
 - 10.3 Modell: **Kontoumsatz** (Bank) getrennt von **Buchung** mit **Buchungszeilen** (Sphäre, Kategorie, Projekt je Zeile); Belege n:m; Verrechnungsbuchung ohne Geldfluss; Beispiele in 10.4.
 - 10.5: vier steuerliche Sphären plus neutral, durchlaufend und „Geld unterwegs“. Sphäre und Aufteilung sind bis zum Festschreiben nur Vorschlag.
 - 10.6 Belegpflicht (I18, Eigenbeleg, Belegnummern I20); ein Beleg wird vor dem Festschreiben berichtigt, danach durch einen neuen ersetzt (höchstens ein gültiger je Dokument). Eingangsrechnungen werden in der Rangfolge strukturierte Daten, GiroCode, Texterkennung gelesen (I72) und dem passenden Kontoumsatz vorgeschlagen; bezahlt wird per GiroCode für die Banking-App (10.6.2).
-- 10.7 Ablauf: Kontoauszug importieren, Vorschlag, prüfen, Beleg, festschreiben; Ansicht der Buchung als Arbeitsplatz; „Informationen zur Buchung“ immer änderbar; Barkasse (I48, I51); Kontoabgleich. 10.8: Festschreibung, Storno statt Änderung, Frist (I50), Geschäftsjahr (offen → in Prüfung → abgeschlossen, erst nach dem letzten Tag, endgültig; mit Zweitfreigabe), Kassenprüfung, Start 2027 mit Excel-Vorlage und Nacherfassung.
+- 10.7 Ablauf: Kontoauszug importieren (camt) und als PDF der Bank dazulegen, Vorschlag, prüfen, Beleg, festschreiben; Ansicht der Buchung als Arbeitsplatz; „Informationen zur Buchung“ immer änderbar; Barkasse (I48, I51); Kontoabgleich. 10.8: Festschreibung, Storno statt Änderung, Frist (I50), Geschäftsjahr (offen → in Prüfung → abgeschlossen, erst nach dem letzten Tag, endgültig; mit Zweitfreigabe), Kassenprüfung, Start 2027 mit Excel-Vorlage und Nacherfassung.
 - 10.9 bis 10.13: Geldkonten; Rücklagen nach § 62 AO als Zweckbindung (Bewegungen mit Beschluss, Stand nie unter 0, Empfehlung Höchstbetrag freie Rücklage und Projektausgaben beim Auflösen); Mittelverwendungsrechnung immer im Bericht; Auswertungen, Projekte, Haushaltsplan, Auslagen und Ehrenamtspauschale (Beispielverein: aus).
 - 10.14: Jahresberichte für Finanzamt und Kassenprüfung (Bereich „Berichte“: Steuer und Finanzen, Kassenprüfungspaket als ZIP, Prüfer nur im Prüfungszeitraum, Prüfpfad in beide Richtungen: jede Zahl führt zu ihren Buchungszeilen; Blatt „Spenden“ mit Abgleich der Bestätigungen), Datenzugriff nach § 147 Abs. 6 AO. 10.15: Inventar. 10.16: steuerliche Grenzwerte als zeitabhängiger Katalog.
 

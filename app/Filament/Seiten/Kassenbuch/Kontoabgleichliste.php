@@ -180,13 +180,19 @@ final class Kontoabgleichliste extends Listenseite
             return '';
         }
         $system = app(Kontoumsaetze::class)->bestand((int) $konto, $tag);
-        $ist = $this->ist($get);
-        $differenz = $this->differenz($get);
+
+        return self::vergleichszeile($system, $this->ist($get), self::istBarkasse($konto) ? 'gezählt' : 'laut Bank');
+    }
+
+    /** „laut Fundus … laut Bank … Differenz …“; auch beim Erfassen eines PDF-Kontoauszugs (Auszugsfelder) */
+    public static function vergleichszeile(string $system, ?string $ist, string $wortIst, string $wortSystem = 'laut Fundus'): string
+    {
+        $differenz = $ist === null ? null : Betrag::cent($ist) - Betrag::cent($system);
         $farbe = $differenz === null ? 'var(--gray-500)' : ($differenz === 0 ? 'var(--success-600)' : 'var(--danger-600)');
 
-        return '<div style="display: flex; gap: 2rem; font-size: 0.875rem;">'
-            .'<span>laut Fundus: <strong>'.e(Anzeige::euro($system)).'</strong></span>'
-            .'<span>'.(self::istBarkasse($konto) ? 'gezählt' : 'laut Bank').': <strong>'.e(Anzeige::euro($ist)).'</strong></span>'
+        return '<div style="display: flex; flex-wrap: wrap; gap: .25rem 2rem; font-size: 0.875rem; white-space: nowrap;">'
+            .'<span>'.e($wortSystem).': <strong>'.e(Anzeige::euro($system)).'</strong></span>'
+            .'<span>'.e($wortIst).': <strong>'.e(Anzeige::euro($ist)).'</strong></span>'
             .'<span style="color: '.$farbe.';">Differenz: <strong>'.($differenz === null ? '–' : e(Anzeige::euro(Betrag::euro($differenz)))).'</strong></span>'
             .'</div>';
     }

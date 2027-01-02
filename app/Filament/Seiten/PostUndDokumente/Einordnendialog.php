@@ -12,6 +12,7 @@ use App\Filament\Dialogbreite;
 use App\Filament\Dokumentvorschau;
 use App\Filament\Gueltigkeitsfelder;
 use App\Filament\Querverweise;
+use App\Filament\Seiten\Kassenbuch\Auszugsfelder;
 use App\Filament\Seiten\Kassenbuch\Belegliste;
 use App\Filament\Seiten\Kassenbuch\Kassenbuchformular;
 use App\Filament\Seiten\Mitglieder\PartnerAnsicht;
@@ -19,6 +20,7 @@ use App\Filament\Tastatur;
 use App\Kassenbuch\Belegabgleich;
 use App\Kassenbuch\Belege;
 use App\Kassenbuch\Erkennung\Belegerkennung;
+use App\Kassenbuch\PdfKontoauszuege;
 use App\Kommunikation\Anlaesse;
 use App\Kommunikation\Anlassnachrichten;
 use App\Kommunikation\Korrespondenz;
@@ -57,6 +59,7 @@ use Livewire\Attributes\On;
  * darunter, was zur Klasse gehört:
  *   - Rechnung, Quittung, Kontoauszug …: die Belegfelder, vorbelegt aus E-Rechnung, GiroCode oder KI (10.6.1), dazu
  *     optional der passende Kontoumsatz, wie in „Eingang bearbeiten“;
+ *   - Kontoauszug als PDF: Konto, Nummer, Zeitraum und Endsaldo, vorbelegt aus dem Text der PDF (10.7, Auszugsfelder);
  *   - Beitrittserklärung: nach dem Speichern öffnet sich die Aufnahmemaske mit dem KI-Vorschlag (6.1, 11.9). Sie ist
  *     acht Spalten breit und passt nicht in die rechte Hälfte, darum ein eigener Dialog;
  *   - Kündigung: Mitglied (vorbelegt über die Absenderadresse, sonst Vorschläge nach dem Namen), neue Adresse hinterlegen,
@@ -147,18 +150,23 @@ trait Einordnendialog
                     return;
                 }
                 $belegId = null;
-                if (! $this->regelnBeachten(function () use ($data, $record, $art, &$belegId): void {
+                $auszug = $this->auszugAngaben($data, $record, $art);
+                if (! $this->regelnBeachten(function () use ($data, $record, $art, $auszug, &$belegId): void {
                     $belegId = app(Einordnung::class)->einordnen($record->id, $art,
                         titel: ($data['titel'] ?? null) ?: null,
                         beleg: $this->belegAngaben($data, $art),
                         bezug: ($data['partner_id'] ?? null) ? ['partner_id' => (int) $data['partner_id'],
                             'rolle' => Bezugsrolle::from((string) ($data['rolle'] ?? Bezugsrolle::Betrifft->value))] : null,
+                        auszug: $auszug,
                     );
                 })) {
                     return;
                 }
                 Notification::make()->success()->title('Eingeordnet')
                     ->body($belegId === null ? null : 'Beleg '.DB::table('beleg')->where('id', $belegId)->value('belegnummer').' angelegt.')->send();
+                if ($auszug !== null) {
+                    Auszugsfelder::melden($auszug);
+                }
                 $this->flushCachedTableRecords();
 
                 // Kündigung, Papier-Mandat oder Stammdatenänderung mit „Betrifft“: weiter in der Partneransicht im Seitenpanel über
@@ -250,6 +258,21 @@ trait Einordnendialog
         return in_array(DB::table('dokument_version')->where('id', $record->letzte_version_id)->value('mime'), Dokumentliste::ANZEIGBAR, true);
     }
 
+    /** Lässt sich das Dokument als PDF-Kontoauszug erfassen (10.7)? Offene PDF der Klasse „Kontoauszug“, mit dem Recht zu buchen */
+    private function auszugMoeglich(Dokument $record, mixed $art): bool
+    {
+        return $art === 'kontoauszug' && $record->offen && Gate::allows(Recht::KassenbuchBuchen->value) && PdfKontoauszuege::erfassbar($record->id);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{geldkontoId: int, nummer: string, jahr: int, von: string, bis: string, endsaldo: string, abgleich: bool, erklaerung: ?string}|null
+     */
+    private function auszugAngaben(array $data, Dokument $record, string $art): ?array
+    {
+        return ($data['auszug'] ?? false) === true && $this->auszugMoeglich($record, $art) ? Auszugsfelder::angaben($data) : null;
+    }
+
     /** @return array<int, Component|Field> */
     private function einordnenFormular(Dokument $record): array
     {
@@ -257,6 +280,8 @@ trait Einordnendialog
         $belegvorschlag = app(Belegerkennung::class)->zumDokument($record->id);
         $darfBuchen = Gate::allows(Recht::KassenbuchBuchen->value) && $record->beleg_id === null;
         $mitBeleg = fn (Get $get): bool => $darfBuchen && $this->belegartZu($get('dokumentklasse')) !== null && (bool) $get('beleg');
+        $auszugMoeglich = fn (Get $get): bool => $this->auszugMoeglich($record, $get('dokumentklasse'));
+        $mitAuszug = fn (Get $get): bool => (bool) $get('auszug') && $auszugMoeglich($get);
         // Passende Kontoumsätze zu dem, was gerade in den Feldern steht, nicht nur zum KI-Vorschlag beim Öffnen
         // (23.11.2026)
         $suche = Belegliste::umsatzsuche();
@@ -281,12 +306,22 @@ trait Einordnendialog
                     Select::make('dokumentklasse')->label('Dokumentklasse')->options($this->arten())->required()->live()
                         ->hint($vorschlagArt['quelle'] ?? null)
                         ->erlaeuterung('Bestimmt, wer das Dokument sehen darf, wie lange es aufbewahrt wird und wie es weitergeht.')
-                        ->afterStateUpdated(function (Set $set, ?string $state): void {
+                        ->afterStateUpdated(function (Set $set, ?string $state) use ($record): void {
                             $set('belegart', $this->belegartZu($state));
-                            // Rechnung, Quittung, Kontoauszug werden immer gebucht; Vertrag, Bescheid … nur auf Wunsch (10.6)
-                            $set('beleg', in_array($state, Dokument::BELEGPFLICHTIG, true));
+                            $auszug = $this->auszugMoeglich($record, $state);
+                            $set('auszug', $auszug);
+                            foreach ($auszug ? Auszugsfelder::werte($record->id) : [] as $feld => $wert) {
+                                $set($feld, $wert);
+                            }
+                            // Rechnung, Quittung, Kontoauszug werden immer gebucht; Vertrag, Bescheid … nur auf Wunsch (10.6).
+                            // Ein PDF-Kontoauszug ist mit seinen Angaben erledigt, ein Beleg dazu ist möglich, aber nicht nötig (10.7)
+                            $set('beleg', ! $auszug && in_array($state, Dokument::BELEGPFLICHTIG, true));
                         }),
                     TextInput::make('titel')->label('Titel')->required()->maxLength(200),
+                    // PDF-Kontoauszug (10.7): Konto, Nummer, Zeitraum und Endsaldo, vorbelegt aus dem Text der PDF
+                    Toggle::make('auszug')->label('Als Kontoauszug erfassen')->live()->columnSpanFull()->visible($auszugMoeglich)
+                        ->erlaeuterung('Verbindet die PDF mit den Kontoumsätzen ihres Zeitraums. Umsätze entstehen daraus nicht; sie kommen aus der camt-Datei.'),
+                    Group::make(Auszugsfelder::felder())->columns(['default' => 1, 'md' => 2])->columnSpanFull()->visible($mitAuszug),
                     // Beleg (10.6, 10.6.1): dieselben Felder wie „Als Beleg erfassen“
                     Toggle::make('beleg')->label('Beleg im Kassenbuch anlegen')->live()->columnSpanFull()
                         ->visible(fn (Get $get): bool => $darfBuchen && $this->belegartZu($get('dokumentklasse')) !== null),
@@ -317,7 +352,7 @@ trait Einordnendialog
                     Auswahlfeld::partner('partner_id', 'Betrifft (optional)')->columnSpanFull()
                         ->label(fn (Get $get): string => $kuendigung($get) ? 'Mitglied' : 'Betrifft (optional)')
                         ->options(fn (Get $get): array => $kuendigung($get) ? $absender['nach_name'] : [])
-                        ->visible(fn (Get $get): bool => ! $mitBeleg($get) && $get('dokumentklasse') !== Aufnahmevorschlaege::DOKUMENTKLASSE)
+                        ->visible(fn (Get $get): bool => ! $mitBeleg($get) && ! $mitAuszug($get) && $get('dokumentklasse') !== Aufnahmevorschlaege::DOKUMENTKLASSE)
                         ->erlaeuterung('Verknüpft das Dokument mit einem Partner; es erscheint dann in dessen Verlauf.'),
                     // Bei einer Mail: Passt der (ursprüngliche) Absender zum gewählten Partner? Weitergeleitete Mails zählen
                     // mit dem Absender aus dem Original (5.12.2026)
@@ -488,11 +523,14 @@ trait Einordnendialog
         $art = $art !== null && array_key_exists($art, $this->arten()) ? $art : null;
 
         $vorschlag = app(Belegerkennung::class)->zumDokument($record->id);
+        $auszug = $this->auszugMoeglich($record, $art);
 
         return [
             'dokumentklasse' => $art,
             'titel' => $record->titel,
-            'beleg' => in_array($art, Dokument::BELEGPFLICHTIG, true),
+            'auszug' => $auszug,
+            ...($auszug ? Auszugsfelder::werte($record->id) : []),
+            'beleg' => ! $auszug && in_array($art, Dokument::BELEGPFLICHTIG, true),
             'geschaeftsjahr_id' => Belegliste::aktuellesJahr(),
             'belegart' => $this->belegartZu($art),
             'belegdatum' => $record->eingangsdatum,

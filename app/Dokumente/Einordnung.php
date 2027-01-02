@@ -9,6 +9,7 @@ use App\Dokumente\Stapel\Stapelteilung;
 use App\Kassenbuch\Belege;
 use App\Kassenbuch\Belegzuordnung;
 use App\Kassenbuch\Erkennung\Belegerkennung;
+use App\Kassenbuch\PdfKontoauszuege;
 use App\Postfach\Eingangsmails;
 use Illuminate\Support\Facades\DB;
 
@@ -87,6 +88,7 @@ final class Einordnung
     /**
      * @param  array{geschaeftsjahr_id: int, belegart: string, belegdatum: string, aussteller: ?string, betrag: ?string, rechnungsnummer: ?string, zahlungsreferenz?: ?string, iban: ?string, umsatz_id: ?int, kategorie_id: ?int, beschreibung?: ?string}|null  $beleg
      * @param  array{partner_id: int, rolle: Bezugsrolle}|null  $bezug
+     * @param  array{geldkontoId: int, nummer: string, jahr: int, von: string, bis: string, endsaldo: string, abgleich: bool, erklaerung: ?string}|null  $auszug  PDF-Kontoauszug (10.7)
      * @return int|null die ID des neuen Belegs
      */
     public function einordnen(
@@ -96,8 +98,9 @@ final class Einordnung
         ?string $titel = null,
         ?array $beleg = null,
         ?array $bezug = null,
+        ?array $auszug = null,
     ): ?int {
-        return DB::transaction(function () use ($dokumentId, $dokumentklasse, $begruendung, $titel, $beleg, $bezug): ?int {
+        return DB::transaction(function () use ($dokumentId, $dokumentklasse, $begruendung, $titel, $beleg, $bezug, $auszug): ?int {
             $dokument = DB::table('dokument')->where('id', $dokumentId)->lockForUpdate()->first(['dokumentklasse', 'titel']);
             if (! $dokument instanceof \stdClass) {
                 throw new \DomainException('Dieses Dokument gibt es nicht.');
@@ -117,6 +120,10 @@ final class Einordnung
             }
             if ($titel !== null && trim($titel) !== '' && trim($titel) !== $dokument->titel) {
                 $this->dokumente->titelAendern($dokumentId, trim($titel));
+            }
+
+            if ($auszug !== null) {
+                app(PdfKontoauszuege::class)->speichern($dokumentId, ...$auszug);
             }
 
             $belegId = null;

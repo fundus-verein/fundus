@@ -370,14 +370,14 @@ final class KontoauszugImportTest extends TestCase
 
         $datei = fn (): UploadedFile => UploadedFile::fake()->createWithContent('auszug.xml', self::camt053(self::februar()));
         Livewire::test(Kontoumsatzliste::class)
-            ->callAction(TestAction::make('einlesen')->table(), ['datei' => $datei()])
+            ->callAction(TestAction::make('einlesen')->table(), ['dateien' => [$datei()]])
             ->assertHasNoActionErrors()
             ->assertNotified('3 Umsätze eingelesen');
         $this->assertSame(3, DB::table('kontoumsatz')->where('herkunft', 'Import')->count());
         $this->assertSame([], Storage::disk('local')->allFiles('hochladen'));
 
         Livewire::test(Kontoumsatzliste::class)
-            ->callAction(TestAction::make('einlesen')->table(), ['datei' => $datei()])
+            ->callAction(TestAction::make('einlesen')->table(), ['dateien' => [$datei()]])
             ->assertNotified('0 Umsätze eingelesen')
             ->assertTableColumnFormattedStateSet('herkunft', 'Kontoauszug', Kontoumsatz::query()->where('bankreferenz', 'BANK-0001')->sole());
     }
