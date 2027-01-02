@@ -12,6 +12,7 @@ use App\Filament\Bereiche\Kassenbuch;
 use App\Filament\Concerns\RuftBankAb;
 use App\Filament\Concerns\ZeigtZaehler;
 use App\Filament\Dialogbreite;
+use App\Filament\Dokumentvorschau;
 use App\Filament\Listenseite;
 use App\Filament\Querverweise;
 use App\Filament\Seiten\BeitraegeUndLastschrift\Lastschriftseite;
@@ -28,7 +29,9 @@ use App\Kassenbuch\Betrag;
 use App\Kassenbuch\Buchungen;
 use App\Kassenbuch\Buchungsart;
 use App\Kassenbuch\Kontoauszuege;
+use App\Kassenbuch\Kontoauszug\PdfAuszugleser;
 use App\Kassenbuch\Kontoumsaetze;
+use App\Kassenbuch\PdfKontoauszuege;
 use App\Lastschrift\Ruecklastschriften;
 use App\Models\Kontoumsatz;
 use App\Projekte\Projekte;
@@ -51,6 +54,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Html;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -132,7 +136,9 @@ final class Kontoumsatzliste extends Listenseite
                     // „Kontoauszug“ führt zur Datei der Bank (Dokument mit Umsatztabelle, 23.11.2026)
                     Spalte::status('herkunft', 'Herkunft', farben: 'gray')
                         ->formatStateUsing(fn (string $state): string => $state === 'manuell' ? 'von Hand' : 'Kontoauszug')
-                        ->url(fn (Kontoumsatz $record): ?string => $record->auszug_dokument_id !== null ? Querverweise::dokument($record->auszug_dokument_id) : null),
+                        // Gibt es den Auszug der Bank als PDF, führt der Link dorthin, auch bei Umsätzen von Hand (10.7)
+                        ->url(fn (Kontoumsatz $record): ?string => ($dokument = $record->pdf_dokument_id ?? $record->auszug_dokument_id) !== null
+                            ? Querverweise::dokument($dokument) : null),
                 ),
                 ...Spalte::zweizeilig(
                     Spalte::partner('gegenpartei_name', 'Gegenpartei', 'gegenpartei_partner_id')->searchable(),
@@ -297,16 +303,21 @@ final class Kontoumsatzliste extends Listenseite
                 Action::make('einlesen')->label('Kontoauszug einlesen')->icon('heroicon-o-arrow-up-tray')
                     ->recht($buchen)
                     ->modalWidth(Dialogbreite::NORMAL)->modalSubmitActionLabel('Einlesen')
-                    ->modalDescription('Datei aus dem Online-Banking im Format camt.053 oder camt.052 (XML oder ZIP mit mehreren Tagen). '
-                        .'Das Konto ergibt sich aus der IBAN. Schon eingelesene Umsätze werden übersprungen, '
-                        .'darum darf sich der Zeitraum mit dem letzten Auszug überschneiden.')
+                    ->modalDescription('camt.053 oder camt.052 (XML oder ZIP mit mehreren Tagen): bringt die Umsätze; schon eingelesene werden '
+                        .'übersprungen. PDF: der Auszug der Bank als Nachweis; danach prüfst du, was Fundus darauf erkannt hat. '
+                        .'Das Konto ergibt sich aus der IBAN.')
                     ->schema([
-                        Zwischenablage::feld()->label('Kontoauszug')->required()->live()
-                            ->acceptedFileTypes(['application/xml', 'text/xml', 'application/zip', 'application/x-zip-compressed'])
-                            ->erlaeuterung('camt.053 oder camt.052 als XML oder ZIP. Die Datei wird als Dokument „Kontoauszug“ abgelegt.'),
-                        Html::make(fn (Get $get): string => $this->vorschau($get('datei'))),
+                        Zwischenablage::mehrere()->label('Kontoauszüge')->required()->live()
+                            ->acceptedFileTypes(['application/xml', 'text/xml', 'application/zip', 'application/x-zip-compressed', 'application/pdf'])
+                            ->erlaeuterung('Eine oder mehrere Dateien: camt als XML oder ZIP, Auszüge als PDF. Jede wird als Dokument „Kontoauszug“ abgelegt.'),
+                        Html::make(fn (Get $get): string => $this->vorschau($get('dateien'))),
                     ])
-                    ->action(fn (array $data) => Zwischenablage::mitDatei($data, fn (string $pfad, string $name) => $this->einlesen($pfad, $name))),
+                    ->action(function (array $data): void {
+                        $pdfs = Zwischenablage::mitDateien($data, fn (array $dateien): array => $this->einlesen($dateien));
+                        if ($pdfs !== []) {
+                            $this->auszuegePruefen($pdfs);
+                        }
+                    }),
                 // Bankabruf (10.7, 8.12.2026): nur mit eingerichtetem Bank-Container; das Ergebnis kommt über wire:poll
                 $this->bankabrufAktion(),
                 Action::make('erfassen')->label('Umsatz erfassen')->icon('heroicon-o-plus')
@@ -803,32 +814,118 @@ final class Kontoumsatzliste extends Listenseite
         return $angaben;
     }
 
-    /** Vorschau im Dialog, sobald eine Datei hochgeladen ist: was eingelesen würde (10.7). */
-    private function vorschau(mixed $datei): string
+    /** Vorschau im Dialog, sobald Dateien hochgeladen sind: was eingelesen würde (10.7). */
+    private function vorschau(mixed $dateien): string
     {
-        $hochgeladen = collect(is_array($datei) ? $datei : [$datei])->first(fn (mixed $d): bool => $d instanceof TemporaryUploadedFile);
-        if (! $hochgeladen instanceof TemporaryUploadedFile) {
-            return '';
+        $html = '';
+        foreach (is_array($dateien) ? $dateien : [$dateien] as $datei) {
+            if (! $datei instanceof TemporaryUploadedFile) {
+                continue;
+            }
+            $name = $datei->getClientOriginalName();
+            try {
+                $html .= self::istPdf($datei->getRealPath())
+                    ? Auszugsvorschau::pdf($name, app(PdfAuszugleser::class)->lesen($datei->getRealPath()))
+                    : Auszugsvorschau::html(app(Kontoauszuege::class)->vorschau($datei->getRealPath(), $name));
+            } catch (\DomainException $e) {
+                $html .= Auszugsvorschau::meldung($name.': '.$e->getMessage());
+            }
         }
-        try {
-            return Auszugsvorschau::html(app(Kontoauszuege::class)->vorschau($hochgeladen->getRealPath(), $hochgeladen->getClientOriginalName()));
-        } catch (\DomainException $e) {
-            return Auszugsvorschau::meldung($e->getMessage());
-        }
+
+        return $html;
     }
 
-    private function einlesen(string $pfad, string $name): void
+    /**
+     * Umsätze aus camt einlesen, PDFs als Dokument ablegen. Alles oder nichts: Lehnt Fundus eine Datei ab, bleibt der
+     * Dialog offen und keine ist gespeichert.
+     *
+     * @param  list<array{pfad: string, name: string}>  $dateien
+     * @return list<int> Dokumente der PDFs, die jetzt zu prüfen sind, ältester Auszug zuerst
+     */
+    private function einlesen(array $dateien): array
     {
-        $ergebnis = null;
-        if (! $this->regelnBeachten(function () use ($pfad, $name, &$ergebnis): void {
-            $ergebnis = app(Kontoauszuege::class)->einlesen($pfad, $name);
-        }) || $ergebnis === null) {
-            return;
+        $summe = null;
+        $pdfs = [];
+        if (! $this->regelnBeachten(function () use ($dateien, &$summe, &$pdfs): void {
+            DB::transaction(function () use ($dateien, &$summe, &$pdfs): void {
+                foreach ($dateien as $datei) {
+                    if (self::istPdf($datei['pfad'])) {
+                        $id = app(PdfKontoauszuege::class)->hochladen($datei['pfad'], $datei['name']);
+                        $pdfs[$id] = app(PdfKontoauszuege::class)->angaben($id)->bis ?? '9999';
+
+                        continue;
+                    }
+                    $ergebnis = app(Kontoauszuege::class)->einlesen($datei['pfad'], $datei['name']);
+                    $summe = ['neu' => ($summe['neu'] ?? 0) + $ergebnis['neu'], 'doppelt' => ($summe['doppelt'] ?? 0) + $ergebnis['doppelt']];
+                }
+            });
+        })) {
+            return [];
         }
-        Notification::make()->success()
-            ->title($ergebnis['neu'] === 1 ? '1 Umsatz eingelesen' : $ergebnis['neu'].' Umsätze eingelesen')
-            ->body($ergebnis['doppelt'] === 0 ? null : $ergebnis['doppelt'].' schon vorhandene übersprungen.')
-            ->send();
+        if ($summe !== null) {
+            Notification::make()->success()
+                ->title($summe['neu'] === 1 ? '1 Umsatz eingelesen' : $summe['neu'].' Umsätze eingelesen')
+                ->body($summe['doppelt'] === 0 ? null : $summe['doppelt'].' schon vorhandene übersprungen.')
+                ->send();
+        }
+        asort($pdfs);
+
+        return array_keys($pdfs);
+    }
+
+    private static function istPdf(string $pfad): bool
+    {
+        return str_contains((string) file_get_contents($pfad, length: 1024), '%PDF-');
+    }
+
+    /**
+     * Einen hochgeladenen PDF-Kontoauszug prüfen und speichern (10.7): links die PDF, rechts die erkannten Angaben. Bei
+     * mehreren folgt danach der nächste. Wer abbricht, findet die übrigen unter Dokumente als offen und macht dort weiter.
+     */
+    public function auszugPruefenAction(): Action
+    {
+        $eintrag = fn (array $arguments): ?\stdClass => Dokumentvorschau::eintrag((int) ($arguments['dokument'] ?? 0));
+
+        return Action::make('auszugPruefen')
+            ->recht(Recht::KassenbuchBuchen)
+            ->modalHeading(fn (array $arguments): string => 'Kontoauszug prüfen: '.($eintrag($arguments)->titel ?? 'Dokument'))
+            ->modalDescription(fn (array $arguments): string => 'Bitte die Angaben mit der PDF vergleichen; nach dem Speichern sind sie unveränderlich.'
+                .(($rest = count((array) ($arguments['rest'] ?? []))) === 0 ? '' : ($rest === 1 ? ' Danach folgt noch 1 Auszug.' : " Danach folgen noch {$rest} Auszüge."))
+                .' „Später“ lässt den Auszug unter Dokumente offen.')
+            ->modalWidth(Dialogbreite::BREIT)->modalSubmitActionLabel('Speichern')->modalCancelActionLabel('Später')
+            ->schema(fn (array $arguments): array => ($d = $eintrag($arguments)) === null ? [] : [
+                Grid::make(['default' => 1, 'lg' => 9])->columnSpanFull()->schema([
+                    View::make('filament.teile.dokument-vorschau')->columnSpan(['lg' => 5])
+                        ->viewData(Dokumentvorschau::daten((int) $d->id, (int) $d->version_id, $d->mime, Dokumentvorschau::OHNE_VORSCHAU)),
+                    Grid::make(['default' => 1, 'md' => 2])->columnSpan(['lg' => 4])->schema(Auszugsfelder::felder()),
+                ]),
+            ])
+            ->vorbelegen(fn (array $arguments): array => ($d = $eintrag($arguments)) === null ? [] : Auszugsfelder::werte((int) $d->id))
+            ->action(function (array $data, array $arguments) use ($eintrag): void {
+                $d = $eintrag($arguments) ?? abort(404);
+                $angaben = Auszugsfelder::angaben($data);
+                if (! $this->regelnBeachten(fn () => app(PdfKontoauszuege::class)->speichern((int) $d->id, ...$angaben, titelSetzen: true))) {
+                    return;
+                }
+                Auszugsfelder::melden($angaben);
+                $this->flushCachedTableRecords();
+                $rest = array_values(array_map(intval(...), (array) ($arguments['rest'] ?? [])));
+                if ($rest !== []) {
+                    $this->auszuegePruefen($rest);
+                }
+            });
+    }
+
+    /**
+     * Den Prüfdialog für das erste Dokument öffnen, die übrigen folgen nach dem Speichern.
+     *
+     * @param  non-empty-list<int>  $dokumente
+     */
+    private function auszuegePruefen(array $dokumente): void
+    {
+        // Das Dokument steht auch im Kontext: Filament vergleicht nach dem Speichern nur Name und Kontext und hielte den
+        // nächsten Auszug sonst für denselben Dialog und schlösse ihn
+        $this->replaceMountedAction('auszugPruefen', ['dokument' => $dokumente[0], 'rest' => array_slice($dokumente, 1)], ['dokument' => $dokumente[0]]);
     }
 
     private static function zahl(mixed $wert): ?int

@@ -5,6 +5,7 @@
     Höhe so, dass das Fenster auf 1366×768 nicht scrollt; die Umsatztabelle scrollt in sich.
 --}}
 @php
+    use App\Filament\Querverweise;
     use App\Lastschrift\Ruecklastschriften;
     use App\Support\Anzeige;
 @endphp
@@ -38,6 +39,18 @@
             <dt>Bankreferenz</dt><dd>{{ $u->bankreferenz ?? '–' }}</dd>
             <dt>Ende-zu-Ende-Referenz</dt><dd>{{ $u->ende_zu_ende_referenz ?? '–' }}</dd>
             <dt>Herkunft</dt><dd>{{ $u->herkunft === 'Import' ? 'eingelesen aus Kontoauszug' : 'von Hand erfasst' }}</dd>
+            @if ($fenster['pdfs'] !== [])
+                <dt>Auszug der Bank</dt>
+                <dd>
+                    @foreach ($fenster['pdfs'] as $pdf)
+                        @if ($link = Querverweise::dokument((int) $pdf->dokument_id))
+                            <a href="{{ $link }}" style="color: var(--primary-600); text-decoration: underline;">Nr. {{ $pdf->auszugsnummer }}/{{ $pdf->auszugsjahr }} (PDF)</a>
+                        @else
+                            Nr. {{ $pdf->auszugsnummer }}/{{ $pdf->auszugsjahr }} (PDF)
+                        @endif
+                    @endforeach
+                </dd>
+            @endif
             @if ($grund !== null)
                 <dt>Rückgabegrund</dt><dd style="color: var(--danger-600);">{{ $grund }}</dd>
             @endif
