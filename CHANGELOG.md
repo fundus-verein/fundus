@@ -4,6 +4,23 @@ Alle Änderungen an Fundus, neueste oben, je Tag und je Pull Request mit dem Mer
 
 Jede Version bekommt beim Release ein **„in Betrieb ab“-Datum** und den Namen der Person, die die Dokumentation geprüft hat (Fachkonzept 19.1 Regeln 2 und 3). Versionen erscheinen hier, sobald ein Tag `v…` gesetzt ist.
 
+## 2. Januar 2027
+
+### [#14](https://github.com/fundus-verein/fundus/pull/14) PDF-Kontoauszüge hochladen, prüfen und mit Umsätzen verknüpfen
+
+Commit [`ec8007da`](https://github.com/fundus-verein/fundus/commit/ec8007da6a1d37d715f425e25e016b2dc3df0945)
+
+- Neu: Kassenbuch › Kontoumsätze › „Kontoauszug einlesen“ nimmt jetzt auch die monatlichen PDF-Auszüge der Bank, mehrere
+  auf einmal. Fundus erkennt Konto, Auszugsnummer, Zeitraum und Endsaldo; die Kasse prüft sie neben der PDF und speichert.
+  Der Endsaldo lässt sich gleich als Kontoabgleich übernehmen.
+- Neu: Dieselben Felder erscheinen unter Post & Dokumente, wenn eine PDF die Klasse „Kontoauszug“ bekommt. Ein Beleg ist
+  dafür nicht mehr nötig, aber weiter möglich.
+- Neu: Ein PDF-Auszug zeigt alle Kontoumsätze seines Zeitraums, und jeder Umsatz führt zu seinem Auszug. Fundus nimmt jede
+  Auszugsnummer je Konto und Jahr nur einmal an und weist auf fehlende Nummern dazwischen hin.
+- Neu: Schon abgelegte PDF-Auszüge lassen sich in der Ablage markieren und mit „Kontoauszüge prüfen“ nacheinander erfassen, auch
+  wenn sie schon Beleg sind.
+- Geändert: „Kontoauszug einlesen“ nimmt auch mehrere camt-Dateien auf einmal.
+
 ## 31. Dezember 2026
 
 ### [#13](https://github.com/fundus-verein/fundus/pull/13) Laravel 13.49.0 einspielen, Upload von Anlagen daran anpassen
